@@ -4,3 +4,14 @@
 
 [functions]
   directory = "netlify/functions"
+
+# Single-page app: let the app handle /buscar and other routes
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[dev]
+  command = "npm run dev"
+  targetPort = 3000
+  port = 8888
