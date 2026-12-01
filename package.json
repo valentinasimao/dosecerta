@@ -33,12 +33,14 @@
     "vite-tsconfig-paths": "^6.0.2"
   },
   "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.6.3",
     "@tailwindcss/vite": "^4.0.6",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "axe-core": "^4.14.1",
     "fake-indexeddb": "^6.2.8",
     "typescript": "^5.7.2",
     "vite": "^7.1.7",

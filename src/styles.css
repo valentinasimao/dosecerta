@@ -3,15 +3,15 @@
 /* ─── Design tokens ──────────────────────────────── */
 :root {
   --pill: #00C896;
-  --pill-dark: #009E78;
-  --alert: #FF5C5C;
+  --pill-dark: #00785A; /* text green, WCAG AA (was #009E78) */
+  --alert: #C62828; /* WCAG AA for text and badge (was #FF5C5C) */
   --gold: #F5C842;
   --navy: #0D1B2A;
   --navy-mid: #1A2E42;
   --navy-light: #243547;
   --cream: #F9F5EC;
   --cream-dark: #EEE9DC;
-  --text-muted: #7A8FA6;
+  --text-muted: #56697F; /* WCAG AA: ≥4.5:1 on cream and white (was #7A8FA6, 3:1) */
 }
 
 /* ─── Reset ──────────────────────────────────────── */

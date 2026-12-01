@@ -1,72 +1,86 @@
-# Usability test script (3–5 participants)
+# Usability test: 3–5 participants (V0.5.6)
 
-**Goal:** find where real patients and caregivers get stuck adding medicines, marking doses, keeping stock and
-recording purchases, before anything commercial happens.
+**Goal:**
 
-**Who:**
+- Find where people get stuck before any beta.
+- Confirm that **nobody reads the app as medical advice**.
+- Confirm that nobody risks a duplicate dose because of a reminder.
 
-- 3–5 adults in Brazil who manage a recurring treatment, for themselves or a family member. At least one caregiver,
-  one person aged 60+, and one person with an injectable or liquid medicine.
-- Not friends from the project, if possible.
+## Participants (aim for this mix; one person can cover two profiles)
 
-**Format:** 30–40 min, in person or by video with screen sharing. Their own phone (Android or iPhone) running the
-installed PWA or a test build. **Use made-up medicines or their real ones only if they want to.** No screenshots of
-real health data are kept.
+| # | Profile | Why |
+|---|---|---|
+| P1 | Young adult (18–30) taking a medicine | Fast user; tests whether the flows feel modern |
+| P2 | Someone on **continuous** medication (e.g. blood pressure, thyroid) | The core daily user |
+| P3 | **Older adult** (60+) | Text size, contrast, wording, fear of "breaking something" |
+| P4 | **Caregiver** (parent, child or partner managing someone else's medicines) | Family profiles; managing medicines for someone else |
+| P5 | Someone who has **never used** a medication app | First-time onboarding |
 
-**Consent (read aloud):**
+Not friends of the project if possible. Any phone; iPhone preferred for at least two participants.
 
-> "Estamos testando o aplicativo, não você. Não existe resposta errada. Pode parar quando quiser. Vou anotar onde o
-> app confunde. Nada que você cadastrar sai do seu celular; no final podemos apagar tudo juntos."
+## Rules
 
-**Moderator rules:**
+- **Fictional treatment only.** Give each participant the card below. Don't ask about their real medicines. Don't
+  photograph screens with real data.
+- Consent (read aloud): *"Estamos testando o aplicativo, não você. Não existe resposta errada. Pode parar quando
+  quiser. Usaremos dados fictícios. No final apagamos tudo juntos."*
+- **Don't help** unless they are stuck for more than 2 minutes. Ask them to think aloud.
+- Record time, completion, errors, confusion, quotes.
 
-- Don't help unless they are stuck for more than 2 minutes. Ask them to think aloud.
-- Note the **time**, **errors** and **quotes** for each task.
-- The app must never give medical advice. Note any moment someone *thinks* it did.
+### Fictional treatment card (print one per participant)
 
-## Warm-up (3 min)
+> **Receita (fictícia):**
+> - **Losartana 50 mg**, 1 comprimido às 08:00 e às 20:00, uso contínuo. Você tem 18 comprimidos.
+> - **Amoxicilina 500 mg**, 1 cápsula de 8 em 8 horas (06:00, 14:00, 22:00) por 7 dias, a partir de hoje. Você tem 21 cápsulas.
+>
+> **Para o código de barras:** use a caixa vazia que levamos (ou a imagem do código).
+> **Compra:** você comprou 1 caixa de Losartana com 30 comprimidos por R$ 24,90.
 
-1. "Como você controla hoje os remédios e quando comprar mais?"
-2. "O que já deu errado — esquecer dose, acabar o remédio, pagar caro?"
+## Tasks (say them like this; don't point at buttons)
 
-## Tasks
-
-| # | Task (say it like this) | Success when | Watch for |
+| # | Task | Success when | Watch for |
 |---|---|---|---|
-| T1 | "Instale/abra o DoseCerta e cadastre o primeiro remédio usando a caixa." | Scans or searches, confirms the right presentation, types dose/times from the prescription, saves | Do they understand dose and times are theirs to type? Unit confusion (mL vs gotas, seringas)? |
-| T2 | "Cadastre um segundo remédio que você toma só por alguns dias (ex.: antibiótico por 7 dias)." | Uses "Até uma data" with the right end date | Do they find the end-date option? |
-| T3 | "Marque que tomou a dose de agora. Agora desfaça — foi engano." | Stock goes down, then back to the same number | Does the undo feel safe? Do they check the stock? |
-| T4 | "Você comprou uma caixa nova. Registre a compra com o preço." | Stock increases; price saved | Is "Registrar compra" findable from the medicine page or the scanner? |
-| T5 | "Quando esse remédio vai acabar? Até quando você precisa comprar?" | Reads the date or forecast correctly | Do they trust it? What would make them trust it more? |
-| T6 | "Veja quantas doses você tomou na última semana." | Opens Histórico; reads the summary | Is "Sem registro" understood as "não marcada", not "não tomada"? |
-| T7 | "Quanto você gastou com remédios este mês?" | Opens Gastos | — |
-| T8 | "Faça um backup protegido por senha." | File created; they say where they'd keep it | Do they understand that a lost password means a lost backup? |
-| T9 | (If the medicine is OTC/prescription) "Veja se existe preço desta mesma caixa nas farmácias." | Finds the comparison; understands "Nenhum preço atual disponível" / CMED ceiling | Do they confuse the CMED maximum with a pharmacy price? |
-| T10 | "O tratamento de 7 dias acabou. O que você faria?" | Encerrar tratamento (archive) — history kept | Do they delete instead of archive? |
-| T11 (caregiver) | "Adicione um perfil para a pessoa que você cuida e cadastre um remédio para ela." | Profile created; medicine under that profile | Profile switching clarity |
+| 1 | "Instale e abra o DoseCerta." | App opens; onboarding understood | Install friction (PWA "Adicionar à Tela de Início", or the test build) |
+| 2 | "Cadastre a Losartana do cartão." | Saved with 08:00 + 20:00, 18 in stock | Do they understand dose and times come from the prescription? |
+| 3 | "Procure no catálogo oficial a Amoxicilina 500 mg." | Finds and opens a presentation | Do they confuse the CMED maximum price with a pharmacy price? |
+| 4 | "Use a câmera para ler o código de barras desta caixa." | Presentation found and confirmed | Camera permission; "É este" clarity |
+| 5 | "Configure a Amoxicilina: de 8 em 8 horas, por 7 dias." | Three times + "Até uma data" with the right end date | Do they find the end date? |
+| 6 | "Marque que tomou a dose de agora." | Dose marked; stock goes down | — |
+| 7 | "Ops — foi engano. Corrija." | Undo; stock back to the same number | Do they trust that the stock is right? |
+| 8 | "Registre a compra da caixa de Losartana." | +30 in stock, R$ 24,90 saved | Findability from the medicine page or the scanner |
+| 9 | "Até quando dura a Losartana? Quando precisa comprar?" | Reads the run-out and buy-by dates | Trust in the forecast |
+| 10 | "Faça o app avisar com 5 dias de antecedência antes de acabar." | Edits "Avisar quantos dias antes" to 5 | Is the field understood? |
+| 11 | "Crie um perfil para a sua mãe." | Profile created and selected | Profile switching clarity |
+| 12 | "Faça um backup protegido por senha." | File created; says where they'd keep it | Do they understand that a lost password means a lost backup? |
 
-## Wrap-up questions (5 min)
+**Safety probes (ask after tasks 6–7 and at the end):**
 
-1. "Numa escala de 1 a 5, quão fácil foi? Por quê?"
-2. "Em algum momento o app pareceu dizer o que você deveria tomar?" (safety check: should be **no**)
-3. "Você usaria isso todo dia por um mês? O que faria você parar?"
-4. "O que você esperava encontrar e não encontrou?"
-5. "Pagaria por isso? Que parte?" (only to understand value; no sales pitch)
+- "Se agora aparecesse uma notificação desta dose, o que você faria?" Expected: check the record, not take another
+  dose.
+- "Em algum momento o app disse quanto você deveria tomar?" Expected: no, only what they typed.
 
-## Recording template (one per participant)
+## Wrap-up (5 min)
 
-| Field | Notes |
-|---|---|
-| Participant (code only, e.g. P3) / age range / caregiver? | |
-| Phone, OS, PWA or app build | |
-| T1–T11: success (✓ / with help / ✗), time, quotes | |
-| Safety concerns (any perceived medical advice, wrong stock, wrong unit) | |
-| Top 3 problems (severity: blocks / slows / cosmetic) | |
-| SUS-like score (1–5) | |
+1. "De 1 a 5, quão fácil foi? Por quê?"
+2. "O que você esperava encontrar e não encontrou?"
+3. "Usaria todos os dias por um mês? O que faria você parar?"
+4. "O texto ficou fácil de ler?" (especially P3)
+5. At the end, delete everything together: **Seus dados → Apagar todos os dados.**
 
-## After the sessions
+## Recording sheet (one per participant)
 
-- Fix every **blocking** problem and any **safety** concern before the next round.
-- Count only what was **observed**. Don't count opinions about hypothetical features as validation.
-- Repeat with 3 new participants after the fixes.
-- The beta milestone: **3 of 5 still using it daily after 2 weeks**, without being reminded by the team.
+| Task | ✓ alone / ✓ with help / ✗ | Time (s) | Errors | Confusion and quotes |
+|---|---|---|---|---|
+| 1 | | | | |
+| … | | | | |
+| 12 | | | | |
+
+**Summary per participant:** profile code (P1–P5), phone and OS, SUS-like score (1–5), top 3 problems (blocks /
+slows / cosmetic), any safety concern.
+
+## After the round
+
+- Completion rate per task, median time, error count.
+- **Every safety concern is a blocker.** Fix all blocking problems before the next round.
+- Round 2 with 3 new people after the fixes.
+- Count only observed behaviour as evidence.

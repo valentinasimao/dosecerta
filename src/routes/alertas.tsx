@@ -195,7 +195,7 @@ function NotificationSettings() {
       </button>
       <label className="check mt">
         <input type="checkbox" checked={s.settings.icsPrivate !== false} onChange={(e) => setIcsPrivate(e.target.checked)} />
-        <span className="small">Esconder nomes dos remédios no calendário (título genérico “Lembrete DoseCerta”)</span>
+        <span className="small">Esconder nomes dos remédios no calendário (título genérico “Lembrete de tratamento”)</span>
       </label>
       <p className="muted small">
         Funciona com o app fechado: um alarme no calendário para cada dose (respeitando início e fim do tratamento) e um

@@ -112,6 +112,11 @@ lawyer answers section 3.
 
 Until these are answered, the defaults in the table above stay on.
 
+12. **Software as a medical device (RDC 657/2022, RDC 751/2022).** Is DoseCerta — reminders that mirror the
+    person's own prescription, stock forecasts, dose history, official catalogue look-up; no diagnosis, no dose
+    calculation, no treatment advice — outside the SaMD definition? Does any planned feature (e.g. refill
+    estimates, caregiver alerts) change that? (Also relevant to App Store guideline 1.4.1; see loja/LOJA_CHECKLIST.md.)
+
 ## 4. Business model and its regulatory limits
 
 | Revenue idea | Fit | Regulatory notes |

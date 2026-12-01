@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  DoseCerta privacy manifest.
+  - No tracking, no tracking domains.
+  - No data collected: everything stays on the device (the catalogue is bundled; no analytics,
+    ads, accounts or crash reporting). Pharmacy links open in the system browser.
+  - No "required reason" APIs used by the app's own code. Capacitor ships its own manifest;
+    the plugins used (local-notifications, app, biometric-auth, secure-storage) were scanned
+    (V0.5.7) and don't call required-reason APIs. Re-check with Xcode's privacy report
+    (Product > Archive > Generate Privacy Report) before the first upload.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array/>
+</dict>
+</plist>
