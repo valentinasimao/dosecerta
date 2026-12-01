@@ -86,7 +86,21 @@ Rules:
 - If you later move to a backend (Cloudflare Workers/Supabase), use their encrypted environment variables. The same
   rule applies: the browser only ever receives offers.
 
-## 5. After approval: turn it on
+## 5. Activation gate (V0.5): all six must be true before live prices appear
+
+| # | Condition | How it's enforced today |
+|---|---|---|
+| 1 | Affiliate account approved (Awin and/or Lomadee) | Without `AWIN_FEED_URL` the provider reports "aguardando credenciais"; no offers |
+| 2 | Each pharmacy's programme approved | Only merchants in `pipeline/ofertas/comerciantes.json` are published |
+| 3 | Product feed validated | Run the deploy once and read the feed report (GTIN, ambiguous barcodes, categories, missing dates) **before** merging |
+| 4 | Regulatory review done (REGULACAO §3) | Conservative categories in `src/config/regulatorio.json`; biological, controlled, hospital, unknown → no prices |
+| 5 | Commercial use authorised (terms allow price-comparison display; CPF/CNPJ settled) | Manual: record the approval date in `comerciantes.json` (`status`) |
+| 6 | Credentials configured securely | GitHub Secret only; never in code or the browser (this guide, §4) |
+
+**Affiliate monetisation stays off** (`links_de_afiliado_habilitados: false`) even after 1–6, until a separate
+decision with legal sign-off. Matching stays exact-barcode only.
+
+## 6. After approval: turn it on
 
 1. Add `AWIN_FEED_URL` as a secret.
 2. Actions → **Deploy to GitHub Pages** → Run workflow. The log shows the feed report: rows, rows without EAN, EANs

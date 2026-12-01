@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.5.0-dev (branch `v0.5-dev`; V0.4 tagged `v0.4.0`)
+
+**Theme: native device validation readiness, security and beta readiness. No major new features.**
+
+- **5.1 Installation.**
+  - iPhone guide covering a Mac and a Windows-only setup: free vs paid Apple account, Developer Mode, 7-day signing,
+    TestFlight.
+  - Android guide.
+  - Manual GitHub workflows for an unsigned iOS build and an Android debug APK.
+- **5.2 Reminders.**
+  - Rolling window of individual notifications, replacing repeating ones; confirming a dose removes its reminder.
+  - Same-minute doses grouped; iOS 60-pending cap with a continuity notice.
+  - Neutral wording everywhere (also web and calendar); delivery never claimed as guaranteed.
+  - Home warning when notifications are off.
+  - Tests in four time zones.
+- **5.3 Encryption.**
+  - Encrypted native storage (AES-256-GCM, key in Keychain/Keystore), staged and recoverable migration, key-loss
+    recovery.
+  - Off by default (`src/config/seguranca.ts`); 12 tests.
+- **5.4 Offline.**
+  - Automatic barcode index and optional full catalogue download; offline scanner fallback.
+  - No service worker inside the native app.
+  - Offline walkthrough 14/14.
+- **5.5 Security.**
+  - Strict CSP; no third-party requests (fonts bundled); private calendar by default.
+  - Router upgrade (zod advisory); explicit WebView settings; signing files ignored by git.
+  - Security report.
+- **5.6 Usability.** 3–5-participant script with fictional cards and safety probes.
+- **5.7 Store preparation.**
+  - Icon, splash and iOS privacy manifest; draft screenshots; PT-BR listing; App Store checklist.
+  - WCAG AA contrast fixes (axe-core: 0 violations).
+- **5.8 Pharmacy.** Activation gate documented; monetisation still off.
+
 ## 0.4.0-dev (branch `v0.4-dev`; V0.3 tagged `v0.3.0`)
 
 Driven by the independent source-code audit of V0.3. Every audit finding has a regression test.

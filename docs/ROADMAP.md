@@ -1,88 +1,84 @@
-# Roadmap and status
+# Roadmap and status (V0.5)
 
-The goal before any commercial step: **a small group of real people managing recurring treatments keeps using
-DoseCerta every day, voluntarily.** The app has to be useful without any pharmacy partnership. It is built around
-three sections of the same app:
+**The goal before any commercial step:** a small group of real people managing recurring treatments keeps using
+DoseCerta every day, voluntarily. The app has to be useful without pharmacy partnerships. It has three sections in
+one app:
 
 - **Saúde:** treatments, schedules, adherence.
 - **Estoque:** inventory, refill forecasts, purchase planning.
-- **Economia:** spending, official CMED reference prices, and later authorised pharmacy prices.
+- **Economia:** spending, CMED reference prices, and later authorised pharmacy prices.
 
-## V0.4 status (branch `v0.4-dev`; V0.3 tagged `v0.3.0`)
-
-"Tested" means automated tests (unit or browser walkthrough) that ran and passed in this environment. **Nothing has
-been tested on a physical phone.**
-
-### Implemented and tested
-
-| Area | Tests |
-|---|---|
-| Exact dose undo (audit A), including zero/partial stock and fractional doses | `stock.test.ts` + browser walkthrough (10 → 9 → dose changed → undo → 10) |
-| Unified stock ledger (audit B); replay equals current stock | `stock.test.ts` |
-| Archive keeps history, purchases and spending | `stock.test.ts` + browser |
-| Storage (audit C): <ul><li>init gate and revisions</li><li>other-tab changes applied first</li><li>conflicting or unreadable copies preserved</li><li>no overwrite without a copy</li><li>failed saves reported</li></ul> | `persist.test.ts` (13 cases, incl. interrupted/failed writes, two tabs, corrupt snapshot) |
-| Units (audit D): purchase quantity only with matching, verified units; real CMED presentations (drops in mL, inhalers, patches, pens) | `units.test.ts` + browser |
-| Catalogue link removed when identity changes | `stock.test.ts` |
-| Numeric validation; backup schema validation | `stock.test.ts`, `store.test.ts` |
-| Forecast: future start, temporary treatments, fractional doses | `calc.test.ts` |
-| Encrypted backups: <ul><li>wrong password and tampering rejected</li><li>no health data in the file</li><li>verify, restore with a recovery copy</li><li>reminder</li><li>delete everything</li></ul> | `backup.test.ts` + browser |
-| Regulatory: unknown, hospital and inactive categories; parity between the app and the server on 175 real rows | `regulatory.test.ts`, `test_feeds.py` |
-| Offer policy: promotions without full price, conditional prices, affiliate stripping, URL validation | `regulatory.test.ts`, `test_feeds.py` |
-| Feed generator: GTIN, ambiguous barcodes, merchant allowlist, category blocking, source date vs import date | `test_feeds.py` |
-| Undated and out-of-stock offers never current or recommended | `prices.test.ts` |
-| Native reminder plan: repeating vs one-shot, weekdays, end/start dates, local times, iOS limit, privacy, stable ids | `schedule.test.ts` |
-| Dose history and missed doses | `calc.test.ts` + browser |
-| Onboarding, Seus dados, privacy policy, error screen, regulatory states on product pages | browser walkthrough (17/17 checks) |
-
-### Implemented, NOT tested
-
-| Area | Why not | Next step |
+| Version | Focus | Status |
 |---|---|---|
-| Android/iOS app: local notifications, reboot, time-zone change, permissions, exact alarms | No Android SDK or device here; no Mac | `docs/TESTE_APARELHO.md` on a real phone |
-| Biometric/PIN app lock | Needs a device | Same checklist (A14, I5) |
-| Camera scanning inside the native app | Needs a device | A16 |
-| Feed generator against a **real** Awin feed | No approved account yet | Run once after approval and read the report |
+| V0.1–0.2 | Medication tracker, Brazilian catalogue, barcode | ✅ |
+| V0.3 | Pharmacy price engine (architecture; live feeds pending approval) | ✅ code |
+| V0.4 | Data integrity, privacy, native foundation, usability | ✅ frozen (`v0.4.0`) |
+| **V0.5** | **Device-validation readiness, security, beta readiness** | ✅ code and docs; **device tests pending** |
+| V0.6 | Optional accounts and sync (Supabase), family sharing, recovery | After the LGPD review |
+| V0.7 | Live pharmacy integrations | After the activation gate (AFILIADOS_GUIA §5) |
+| V0.9 | Closed beta (TestFlight / Play internal testing) | Needs paid store accounts (your approval) |
+| V1.0 | Public launch | — |
 
-### Blocked (needs you, a lawyer or an account)
+## V0.5: what was done
 
-| Item | Blocked on |
-|---|---|
-| Real pharmacy prices | Awin/Lomadee approval (you), then adding merchants to `pipeline/ofertas/comerciantes.json` |
-| Affiliate links, biologic price lists, price sorting for prescription medicines | Legal review (`docs/REGULACAO.md` §3) |
-| LGPD sign-off, privacy policy review | Data-protection lawyer (`docs/PRIVACIDADE.md` §3) |
-| APK/IPA builds | Android Studio on your computer (free); a Mac for iPhone |
-| Store publishing | Google Play $25 / Apple $99 per year: **not paid, not requested** |
-
-### Decisions waiting for your approval
-
-1. Android cloud backup of health data is **off** (`docs/NATIVO.md`).
-2. Repeating reminders ring even after an early "tomei" (reliability over silence).
-3. The app lock is opt-in.
-4. Encryption of the native database is designed but **not enabled** until it's tested on a device
-   (`docs/SEGURANCA.md`).
-5. Recovery copies never expire automatically; the person deletes them.
-
-### Known limitations
-
-- **No app-level encryption in the web version.** Data is protected by the phone's screen lock; backups are
-  encrypted.
-- In-browser reminders only fire while the app is open. The calendar (.ics) or the native app is the reliable option.
-- Doses marked before V0.4 have no recorded deduction; undoing them uses the current dose (as V0.3 did), and the
-  ledger labels them "≈".
-- 100 barcodes in the official CMED list fail the GTIN check digit. They are kept for scanning, and the scanner warns.
-- Some presentations have no package size that can be read safely. Purchase quantities aren't calculated for them.
-- `npm audit`: 3 "high" warnings in the build-time route generator (zod in `@tanstack/router-plugin`). Not shipped to
-  users. Fix by upgrading the router packages in V0.5.
-- Reference/generic status, package leaflets and Farmácia Popular eligibility aren't ingested.
-
-## Next milestones
-
-| Version | Focus | Exit criterion |
+| Milestone | Delivered | Automated verification |
 |---|---|---|
-| **V0.4** ✅ (code) | Reliability, privacy, regulatory safeguards, native shell, usability | All automated tests green (done); device checklist run (pending) |
-| **V0.5** | Native on real phones: run TESTE_APARELHO; fix what fails; native scanner; enable database encryption after testing; app icons | Android checklist 100% on 2 phones; iPhone checklist on 1 |
-| **V0.5.x** | Usability round 1 (`docs/TESTE_USABILIDADE.md`, 3–5 people); fix blockers; round 2 | No safety concerns; no blocking problems |
-| **V0.6** | Pharmacy information: approved merchants, first real feed, regional availability if a source supports it; only legally approved features | Lawyer's answers in REGULACAO §3; real feed report reviewed |
-| **Private beta** | 10–20 real users for 4 weeks | 3 of 5 (60%) still use it daily after 2 weeks without prompting |
-| **Later** | Accounts and sync (Supabase), caregiver sharing; only after the LGPD review | DPIA done; consent flow approved |
-| **Store launch** | Google Play, App Store | Your approval of costs and store listings |
+| 5.1 Installation | `docs/GUIA_IPHONE.md` (Mac path and Windows path), `docs/GUIA_ANDROID.md`; manual workflows for an unsigned iOS build and an Android debug APK | Workflows **not yet run** (no push access from here) |
+| 5.2 Notifications | Rolling window of individual notifications; confirming a dose removes its reminder; continuity notice; neutral wording; never claims guaranteed delivery; `docs/NOTIFICACOES.md` | 11 planner tests; the whole suite passes in Madrid, New York, São Paulo and Tokyo time zones |
+| 5.3 Encryption | Encrypted native storage (AES-256-GCM, key in Keychain/Keystore), staged migration, key-loss recovery; **off by default**; `docs/CRIPTOGRAFIA.md` | 12 vault tests |
+| 5.4 Offline | Automatic barcode index, optional full catalogue, offline scanner fallback; `docs/OFFLINE.md` | Offline walkthrough 14/14 |
+| 5.5 Security | CSP, no third-party requests (bundled fonts), private calendar, dependency fixes; `docs/AUDITORIA_SEGURANCA.md` (0 critical, 1 high gated, 6 medium of which 4 fixed, 8 low) | 0 CSP violations across all screens |
+| 5.6 Usability | `docs/TESTE_USABILIDADE.md`: 5 profiles, 12 tasks, fictional cards, safety probes | — |
+| 5.7 Store preparation | Icon, splash, privacy manifest, draft screenshots, PT-BR listing, privacy/age/medical analysis; `loja/LOJA_CHECKLIST.md` | axe-core: 0 WCAG 2 A/AA violations on 12 screens |
+| 5.8 Pharmacy | Providers maintained; six-condition activation gate; monetisation off | Pipeline tests 36/36 |
+
+## Physical-device tests NOT yet performed
+
+**None of these has been done.** All need a real phone. Checklist with expected results: `docs/TESTE_APARELHO.md`.
+
+| Group | Tests | Needs |
+|---|---|---|
+| Install | Xcode free signing, Developer Mode, 7-day refresh (I1–I3); Android install (A1–A2) | iPhone + Mac (or the Windows path); Android phone |
+| Reminders | App closed, locked, terminated; restart; airplane mode; permission denied then enabled; Focus/DND; time-zone change; DST; temporary end; archive/delete; schedule change; early dose; several profiles; more than 64 on iOS; continuity notice (A3–A13, I2–I6, N1–N8) | Phone, several days |
+| App lock | Face ID / fingerprint / PIN, cancel behaviour (A14, I5, C4) | Phone with biometrics |
+| Camera | Real box scanning (A16) | Phone + medicine box |
+| Encryption | Migration, restart, update over install, cancelled biometric prompt, portable backup, iCloud restore, Android clear data, delete-all (C1–C8) | Test build with `CRIPTOGRAFIA_NATIVA='teste'`, fictional data |
+| Data | Backup → reinstall → restore (A17); clear data (A18); update keeps data (I12) | Phone |
+| Accessibility | VoiceOver / TalkBack, Dynamic Type / large text | Phone |
+| Workflows | `ios-sem-assinatura.yml`, `android-debug.yml` | Repository pushed to GitHub |
+| Xcode | Privacy manifest in the target, privacy report on archive | Mac |
+
+## Decisions
+
+| Decision | Status |
+|---|---|
+| Android cloud backup off | ✅ Approved by the advisor |
+| Reminders: individual notifications + rolling window (replaces repeating) | ✅ Implemented as the advisor asked |
+| App lock opt-in | ✅ Approved |
+| Encrypted storage off until device-tested | ✅ Accepted for development; **must be on before real-user beta** |
+| Capacitor 8 pinned (plugin compatibility) | ✅ Verified: official plugins updated 12/2026; community plugins 02/2026 and 09/2026 (security report L7) |
+| **Open:** iOS key accessibility `whenUnlocked` (survives encrypted device backups) vs `whenUnlockedThisDeviceOnly` (stronger, data lost on phone change) | Your call (`docs/CRIPTOGRAFIA.md` §2) |
+| **Open:** native catalogue bundled (about 45 MB app) vs downloaded in the app | Recommendation: bundled for the beta (`docs/OFFLINE.md`) |
+| **Open:** support e-mail or page for the store listing | Yours to choose |
+
+## Outstanding blockers
+
+| Blocker | Owner |
+|---|---|
+| **Which computer is available (Mac or Windows only)**: decides the iPhone install path | You |
+| Physical-device testing (list above) | You, with the guides |
+| Regulatory legal review (REGULACAO §3, 12 questions incl. ANVISA SaMD) | Lawyer |
+| LGPD review and privacy policy sign-off | Data-protection lawyer |
+| Awin / Lomadee and per-pharmacy approvals; activation gate | You |
+| Apple Developer ($99/year) and Google Play ($25): only for TestFlight / store | Your approval, later |
+| Independent security review (this audit is a self-audit) | Advisor or another reviewer |
+
+## Known limitations
+
+- Encrypted storage exists but is off (security report H1). The web version has no app-level encryption.
+- Reminders stop after the rolling window if the app isn't opened (iPhone: 14 days at most, fewer with many dose
+  times). The continuity notice warns before.
+- Notifications are never guaranteed (Focus, battery saver, OS behaviour).
+- Native catalogue updates arrive with app updates.
+- `tar` advisory in the Capacitor command-line tool (developer-only, Low).
+- The store screenshots are drafts from the web build.

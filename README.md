@@ -3,21 +3,22 @@
 **Nunca fique sem seus remédios.** A medication tracker and price-comparison app for Brazil: dose schedule, stock
 forecast, refill alerts, family profiles, and an official medication catalogue built from ANVISA/CMED open data.
 
-Version **0.4.0-dev** (branch `v0.4-dev`). V0.1–V0.3 are tagged `v0.1.0`, `v0.2.0` and `v0.3.0`. See
-[CHANGELOG](CHANGELOG.md) and [docs/ROADMAP.md](docs/ROADMAP.md), which has the list of implemented, tested,
-untested and blocked items.
+Version **0.5.0-dev** (branch `v0.5-dev`). V0.1–V0.4 are tagged `v0.1.0` … `v0.4.0`. See [CHANGELOG](CHANGELOG.md)
+and [docs/ROADMAP.md](docs/ROADMAP.md), which lists implemented work, device tests not yet performed, and blockers.
 
-**New in V0.4 (reliability and safety first):**
+**Start here to put DoseCerta on your phone:** [docs/GUIA_IPHONE.md](docs/GUIA_IPHONE.md) ·
+[docs/GUIA_ANDROID.md](docs/GUIA_ANDROID.md) · then [docs/TESTE_APARELHO.md](docs/TESTE_APARELHO.md).
 
-- Exact stock: a unified ledger, exact dose undo, and archiving that keeps history.
-- Safe local storage with recovery copies, encrypted backups, and "Seus dados" (restore, recovery, delete
-  everything). Privacy: [docs/PRIVACIDADE.md](docs/PRIVACIDADE.md) and [docs/SEGURANCA.md](docs/SEGURANCA.md).
-- Unit checks before any purchase calculation; stricter regulatory rules, also applied on the server
-  ([docs/REGULACAO.md](docs/REGULACAO.md)).
-- Android/iOS project with local reminders and an optional app lock ([docs/NATIVO.md](docs/NATIVO.md)). Build it with
-  `npm run android` in Android Studio; not yet tested on a device.
-- Onboarding, dose history and missed-dose tracking. Testing guides: [docs/TESTE_USABILIDADE.md](docs/TESTE_USABILIDADE.md)
-  and [docs/TESTE_APARELHO.md](docs/TESTE_APARELHO.md).
+**V0.5 documents:**
+
+- Reminders: [docs/NOTIFICACOES.md](docs/NOTIFICACOES.md)
+- Encryption: [docs/CRIPTOGRAFIA.md](docs/CRIPTOGRAFIA.md)
+- Offline: [docs/OFFLINE.md](docs/OFFLINE.md)
+- Security audit: [docs/AUDITORIA_SEGURANCA.md](docs/AUDITORIA_SEGURANCA.md)
+- Usability test: [docs/TESTE_USABILIDADE.md](docs/TESTE_USABILIDADE.md)
+- App Store preparation: [loja/LOJA_CHECKLIST.md](loja/LOJA_CHECKLIST.md)
+- Earlier: [privacy](docs/PRIVACIDADE.md), [security architecture](docs/SEGURANCA.md), [regulation](docs/REGULACAO.md),
+  [affiliates](docs/AFILIADOS_GUIA.md), [architecture](docs/ARQUITETURA.md)
 
 **Price feeds (optional):** add the `AWIN_FEED_URL` repository secret once Awin approves the account. The deploy
 workflow converts the feed server-side, and the key never reaches the site.
@@ -72,15 +73,15 @@ Nothing is deployed automatically from here, and nothing here costs money. The s
 1. **Get the code into the repository.** From a copy of `valentinasimao/dosecerta` on a computer:
    ```bash
    git checkout main && git pull
-   git checkout -b v0.4-dev
-   unzip ~/Downloads/dosecerta-v0.4.zip -d /tmp/dc     # the ZIP from this delivery
+   git checkout -b v0.5-dev
+   unzip ~/Downloads/dosecerta-v0.5.zip -d /tmp/dc     # the ZIP from this delivery
    rsync -a --delete --exclude .git /tmp/dc/dosecerta/ ./
-   git add -A && git commit -m "DoseCerta V0.4"
-   git push -u origin v0.4-dev
+   git add -A && git commit -m "DoseCerta V0.5"
+   git push -u origin v0.5-dev
    git push origin v0.1.0                               # optional: keep the V0.1 tag on GitHub
    ```
    (Or apply the code patch with `git am 0001-*.patch` and then copy `public/catalogo/` from the ZIP.)
-2. **Open a pull request** `v0.4-dev → main` on GitHub and merge it when you're happy.
+2. **Open a pull request** `v0.5-dev → main` on GitHub and merge it when you're happy.
 3. **One-time Pages setting:** repository → Settings → Pages → *Build and deployment* → Source: **GitHub Actions**.
 4. Each push to `main` runs the tests (Python + JS), builds and publishes to
    `https://valentinasimao.github.io/dosecerta/`.
