@@ -5,6 +5,7 @@ import { dateKey } from '@/lib/calc'
 import { BackupError, decryptBackup, encryptBackup, isEncryptedBackup, MIN_PASSWORD } from '@/lib/backup'
 import { download } from '@/lib/ics'
 import { isNative } from '@/lib/native/notifications'
+import { downloadOffline, offlineStatus, useCatalogMeta } from '@/lib/catalog/catalog'
 import { recoverWithNewKey, turnOnVault, useVaultState, vaultOfferedHere } from '@/lib/native/vaultApp'
 import { deleteCopy, listCopies, storageInfo, type RecoveryCopy, type StorageInfo } from '@/lib/persist'
 import {
@@ -55,6 +56,7 @@ function Dados() {
           <span>Eventos do calendário sem o nome do remédio (o calendário pode estar sincronizado com Google ou iCloud)</span>
         </label>
       </Card>
+      <OfflineCatalogCard />
       <EncryptionCard />
       <StorageCard />
       <DeleteCard />
@@ -364,6 +366,49 @@ function EncryptionCard() {
           }}>Criptografar dados (teste)</button>
         </div>
       )}
+      {msg && <p className="small mt" role="status">{msg}</p>}
+    </Card>
+  )
+}
+
+/** Web: optional full catalogue download for offline use. Native: already inside the app. */
+function OfflineCatalogCard() {
+  const meta = useCatalogMeta()
+  const [prog, setProg] = useState<[number, number] | null>(null)
+  const [msg, setMsg] = useState('')
+  const [, force] = useState(0)
+  if (isNative()) {
+    return (
+      <Card>
+        <h2>Catálogo sem internet</h2>
+        <p className="small">O catálogo oficial vem dentro do aplicativo: busca e códigos de barras funcionam sem internet. Ele é atualizado junto com o app.</p>
+      </Card>
+    )
+  }
+  const st = offlineStatus(meta ?? null)
+  if (!meta || !st) return null
+  return (
+    <Card>
+      <h2>Catálogo sem internet</h2>
+      <ul className="kv small">
+        <li><span>Busca por nome</span><b>salva após a primeira busca</b></li>
+        <li><span>Códigos de barras</span><b>{st.ean ? 'salvos ✓' : 'ainda não'}</b></li>
+        <li><span>Detalhes de todas as apresentações</span><b>{st.detalhe ? 'salvos ✓' : 'não'}</b></li>
+      </ul>
+      {!st.detalhe && (
+        <>
+          <p className="muted small mt">Baixar os detalhes de todas as 26 mil apresentações permite ver bula regulatória, preço máximo e cadastrar pelo código de barras sem internet. São cerca de 9 MB (prefira Wi-Fi) e ocupam cerca de 40 MB no aparelho. Só é baixado de novo quando a lista oficial mudar.</p>
+          <button className="btn outline block mt" disabled={!!prog} onClick={async () => {
+            setMsg('')
+            const okE = await downloadOffline('ean')
+            const okD = okE && (await downloadOffline('detalhe', (d, t) => setProg([d, t])))
+            setProg(null)
+            setMsg(okD ? 'Catálogo completo salvo neste aparelho ✅' : 'O download foi interrompido. O que já foi baixado fica salvo; tente de novo para completar.')
+            force((x) => x + 1)
+          }}>{prog ? `Baixando… ${prog[0]}%` : 'Baixar catálogo completo (≈9 MB)'}</button>
+        </>
+      )}
+      <p className="muted tiny mt">Versão da lista oficial: {meta.versao.slice(0, 8)}.</p>
       {msg && <p className="small mt" role="status">{msg}</p>}
     </Card>
   )

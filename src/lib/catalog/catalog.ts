@@ -41,10 +41,17 @@ const shardCache = new Map<string, Promise<Record<string, unknown>>>()
 async function loadShard(path: string): Promise<Record<string, unknown>> {
   let p = shardCache.get(path)
   if (!p) {
-    p = fetch(path).then((r) => {
-      if (!r.ok) throw new Error(`catálogo: ${r.status}`)
-      return r.json()
-    })
+    p = fetch(path)
+      .then((r) => {
+        if (!r.ok) throw new Error(`catálogo: ${r.status}`)
+        return r.json()
+      })
+      .catch(async (e) => {
+        // Offline without an active service worker: use the copy saved by downloadOffline().
+        const hit = typeof caches !== 'undefined' ? await caches.match(path, { ignoreVary: true }) : undefined
+        if (hit) return hit.json()
+        throw e
+      })
     shardCache.set(path, p)
     p.catch(() => shardCache.delete(path))
   }
@@ -73,6 +80,84 @@ export async function getItem(id: string): Promise<CatalogItem | null> {
 export async function getItems(ids: string[]): Promise<CatalogItem[]> {
   const items = await Promise.all(ids.map(getItem))
   return items.filter((x): x is CatalogItem => !!x)
+}
+
+/* ─── Offline catalogue (web) ──────────────────────── */
+
+export const OFFLINE_MARK = 'dosecerta:catalogo-offline'
+const cacheName = (versao: string) => `dosecerta-catalogo-${versao}`
+
+export interface OfflineStatus {
+  versao: string
+  ean: boolean
+  detalhe: boolean
+}
+
+export function offlineStatus(meta: CatalogMeta | null): OfflineStatus | null {
+  if (!meta) return null
+  try {
+    const m = JSON.parse(localStorage.getItem(OFFLINE_MARK) ?? 'null') as OfflineStatus | null
+    return m?.versao === meta.versao ? m : { versao: meta.versao, ean: false, detalhe: false }
+  } catch {
+    return { versao: meta.versao, ean: false, detalhe: false }
+  }
+}
+
+/**
+ * Saves every shard of one kind for the current catalogue version in Cache Storage, skipping files
+ * already saved (no repeated downloads). Old versions' caches are removed. Resolves false if
+ * interrupted (e.g. connection lost) — already saved files are kept and skipped next time.
+ */
+export async function downloadOffline(kind: 'ean' | 'detalhe', onProgress?: (done: number, total: number) => void): Promise<boolean> {
+  if (typeof caches === 'undefined') return false
+  const meta = await getMeta()
+  if (!meta) return false
+  const cache = await caches.open(cacheName(meta.versao))
+  const total = 100
+  let done = 0
+  try {
+    for (let i = 0; i < total; i++) {
+      const path = BASE + meta.arquivos[kind].replace('{shard}', String(i).padStart(2, '0'))
+      if (!(await cache.match(path))) {
+        const res = await fetch(path)
+        if (!res.ok) throw new Error(String(res.status))
+        await cache.put(path, res)
+      }
+      onProgress?.(++done, total)
+    }
+  } catch {
+    return false
+  }
+  const cur = offlineStatus(meta) ?? { versao: meta.versao, ean: false, detalhe: false }
+  try {
+    localStorage.setItem(OFFLINE_MARK, JSON.stringify({ ...cur, [kind]: true }))
+  } catch {
+    /* ignore */
+  }
+  for (const k of await caches.keys()) if (k.startsWith('dosecerta-catalogo-') && k !== cacheName(meta.versao)) await caches.delete(k)
+  return true
+}
+
+let eanPrefetch = false
+/** Web: once per catalogue version, quietly save the barcode index (~0,3 MB) so the scanner recognises codes offline. */
+export function prefetchBarcodesForOffline() {
+  if (eanPrefetch || typeof navigator === 'undefined' || !navigator.onLine) return
+  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+  if ((globalThis as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) return // bundled in the app
+  eanPrefetch = true
+  getMeta().then((meta) => {
+    if (meta && !offlineStatus(meta)?.ean) void downloadOffline('ean')
+  })
+}
+
+/** Search-index rows carrying this barcode (works offline once the index is downloaded). */
+export async function rowsForBarcode(code: string): Promise<SearchRow[]> {
+  const meta = await getMeta()
+  if (!meta) return []
+  const rows = await idbGet<SearchRow[]>(`busca:${meta.versao}`)
+  const clean = code.replace(/\D/g, '')
+  const alt = clean.length === 14 && clean.startsWith('0') ? clean.slice(1) : clean
+  return (rows ?? []).filter((r) => r.eans.includes(clean) || r.eans.includes(alt))
 }
 
 /* ─── Search index ─────────────────────────────────── */
@@ -114,6 +199,7 @@ export function loadIndex(): Promise<void> {
       }
     }
     setIndexState({ status: 'ready', index: indexRows(rows), rows, meta })
+    prefetchBarcodesForOffline()
   })()
   return indexPromise
 }

@@ -57,7 +57,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET') return
   const url = new URL(req.url)
-  if (url.origin !== self.location.origin || url.pathname.includes('/.netlify/')) return
+  if (url.origin !== self.location.origin) return
 
   if (req.mode === 'navigate') return event.respondWith(networkFirst(req, './index.html'))
   if (url.pathname.endsWith('/busca.json')) return // IndexedDB holds it

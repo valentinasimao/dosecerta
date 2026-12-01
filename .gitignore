@@ -10,3 +10,4 @@ __pycache__/
 
 # Price offers are generated at deploy time from authorised feeds (never committed)
 public/ofertas/
+capturas/

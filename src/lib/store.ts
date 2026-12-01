@@ -819,6 +819,12 @@ export async function deleteAllData(): Promise<boolean> {
   } catch {
     /* not available */
   }
+  try {
+    // Downloaded catalogue files (public data, but part of "everything DoseCerta saved").
+    for (const k of await caches.keys()) if (k.startsWith('dosecerta-catalogo-')) await caches.delete(k)
+  } catch {
+    /* Cache Storage not available */
+  }
   state = fresh()
   rev = 0
   issue = null

@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { AppHeader, Card } from '@/components/ui'
 import { PresentationCard } from '@/components/catalog'
-import { getItems, lookupBarcode, useAsync } from '@/lib/catalog/catalog'
+import { getItems, lookupBarcode, rowsForBarcode, titleCase, useAsync } from '@/lib/catalog/catalog'
 import { addBarcode, medByBarcode, useAppState } from '@/lib/store'
 
 export const Route = createFileRoute('/escanear')({
@@ -162,11 +162,7 @@ function ScanResult({ codigo }: { codigo: string }) {
         </div>
       )}
       {loading && <Card><p className="muted">Procurando no catálogo oficial…</p></Card>}
-      {error && (
-        <Card>
-          <p>Não foi possível consultar o catálogo agora (sem internet?). Você pode cadastrar manualmente.</p>
-        </Card>
-      )}
+      {error && <OfflineMatch codigo={codigo} />}
       {items && items.length > 0 && (
         <>
           <h2 className="section-h">{items.length === 1 ? 'Encontramos no catálogo oficial' : `${items.length} apresentações com este código — confira a caixa`}</h2>
@@ -236,4 +232,35 @@ function Shell({ children }: { children: React.ReactNode }) {
 interface BarcodeDetectorCtor {
   new (opts: { formats: string[] }): { detect(src: HTMLVideoElement): Promise<{ rawValue: string }[]> }
   getSupportedFormats?: () => Promise<string[]>
+}
+
+/** Offline and the presentation details aren't saved: identify the code from the search index, if possible. */
+function OfflineMatch({ codigo }: { codigo: string }) {
+  const { data: rows, loading } = useAsync(() => rowsForBarcode(codigo), [codigo])
+  if (loading) return null
+  if (!rows?.length) {
+    return (
+      <Card>
+        <p>Não foi possível consultar o catálogo agora (sem internet?). Você pode cadastrar manualmente e vincular ao catálogo depois.</p>
+        <Link to="/novo" search={{ barcode: codigo }} className="btn outline mt">Cadastrar manualmente</Link>
+      </Card>
+    )
+  }
+  return (
+    <Card>
+      <h2>Encontrado no catálogo salvo neste aparelho</h2>
+      <ul className="hist mt">
+        {rows.map((r) => (
+          <li key={r.id} className="small">
+            <b>{titleCase(r.produto)}</b> — {r.apresentacao} <span className="muted">({titleCase(r.laboratorio)})</span>
+          </li>
+        ))}
+      </ul>
+      <p className="muted small mt">
+        Sem internet, os detalhes completos desta apresentação não estão disponíveis{' '}
+        (para tê-los offline, baixe o catálogo completo em Seus dados). Você pode cadastrar agora e confirmar a apresentação depois.
+      </p>
+      <Link to="/novo" search={{ barcode: codigo }} className="btn mt">Cadastrar com este código</Link>
+    </Card>
+  )
 }
