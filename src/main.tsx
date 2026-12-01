@@ -1,11 +1,13 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { RouterProvider, createRouter } from '@tanstack/react-router'
+import { RouterProvider, createHashHistory, createRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
 import './styles.css'
+import './app.css'
 
-// basepath = '/dosecerta/' on GitHub Pages, '/' on Netlify
-const router = createRouter({ routeTree, basepath: import.meta.env.BASE_URL })
+// Hash URLs (…/#/buscar) work on any static host — GitHub Pages, Cloudflare Pages,
+// Netlify — and inside the installed app, with no server rewrite rules.
+const router = createRouter({ routeTree, history: createHashHistory(), scrollRestoration: true })
 
 declare module '@tanstack/react-router' {
   interface Register {
@@ -18,3 +20,12 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <RouterProvider router={router} />
   </React.StrictMode>,
 )
+
+// Offline support + installability. Only in production builds.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      /* not available here (e.g. inside a preview frame) — the app still works */
+    })
+  })
+}

@@ -9,12 +9,44 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SobreRouteImport } from './routes/sobre'
+import { Route as PerfisRouteImport } from './routes/perfis'
+import { Route as NovoRouteImport } from './routes/novo'
+import { Route as EscanearRouteImport } from './routes/escanear'
 import { Route as BuscarRouteImport } from './routes/buscar'
+import { Route as AlertasRouteImport } from './routes/alertas'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RemedioIdRouteImport } from './routes/remedio.$id'
+import { Route as EditarIdRouteImport } from './routes/editar.$id'
 
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerfisRoute = PerfisRouteImport.update({
+  id: '/perfis',
+  path: '/perfis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NovoRoute = NovoRouteImport.update({
+  id: '/novo',
+  path: '/novo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EscanearRoute = EscanearRouteImport.update({
+  id: '/escanear',
+  path: '/escanear',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BuscarRoute = BuscarRouteImport.update({
   id: '/buscar',
   path: '/buscar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlertasRoute = AlertasRouteImport.update({
+  id: '/alertas',
+  path: '/alertas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -22,40 +54,141 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RemedioIdRoute = RemedioIdRouteImport.update({
+  id: '/remedio/$id',
+  path: '/remedio/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditarIdRoute = EditarIdRouteImport.update({
+  id: '/editar/$id',
+  path: '/editar/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/alertas': typeof AlertasRoute
   '/buscar': typeof BuscarRoute
+  '/escanear': typeof EscanearRoute
+  '/novo': typeof NovoRoute
+  '/perfis': typeof PerfisRoute
+  '/sobre': typeof SobreRoute
+  '/editar/$id': typeof EditarIdRoute
+  '/remedio/$id': typeof RemedioIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/alertas': typeof AlertasRoute
   '/buscar': typeof BuscarRoute
+  '/escanear': typeof EscanearRoute
+  '/novo': typeof NovoRoute
+  '/perfis': typeof PerfisRoute
+  '/sobre': typeof SobreRoute
+  '/editar/$id': typeof EditarIdRoute
+  '/remedio/$id': typeof RemedioIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/alertas': typeof AlertasRoute
   '/buscar': typeof BuscarRoute
+  '/escanear': typeof EscanearRoute
+  '/novo': typeof NovoRoute
+  '/perfis': typeof PerfisRoute
+  '/sobre': typeof SobreRoute
+  '/editar/$id': typeof EditarIdRoute
+  '/remedio/$id': typeof RemedioIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/buscar'
+  fullPaths:
+    | '/'
+    | '/alertas'
+    | '/buscar'
+    | '/escanear'
+    | '/novo'
+    | '/perfis'
+    | '/sobre'
+    | '/editar/$id'
+    | '/remedio/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/buscar'
-  id: '__root__' | '/' | '/buscar'
+  to:
+    | '/'
+    | '/alertas'
+    | '/buscar'
+    | '/escanear'
+    | '/novo'
+    | '/perfis'
+    | '/sobre'
+    | '/editar/$id'
+    | '/remedio/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/alertas'
+    | '/buscar'
+    | '/escanear'
+    | '/novo'
+    | '/perfis'
+    | '/sobre'
+    | '/editar/$id'
+    | '/remedio/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AlertasRoute: typeof AlertasRoute
   BuscarRoute: typeof BuscarRoute
+  EscanearRoute: typeof EscanearRoute
+  NovoRoute: typeof NovoRoute
+  PerfisRoute: typeof PerfisRoute
+  SobreRoute: typeof SobreRoute
+  EditarIdRoute: typeof EditarIdRoute
+  RemedioIdRoute: typeof RemedioIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perfis': {
+      id: '/perfis'
+      path: '/perfis'
+      fullPath: '/perfis'
+      preLoaderRoute: typeof PerfisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/novo': {
+      id: '/novo'
+      path: '/novo'
+      fullPath: '/novo'
+      preLoaderRoute: typeof NovoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/escanear': {
+      id: '/escanear'
+      path: '/escanear'
+      fullPath: '/escanear'
+      preLoaderRoute: typeof EscanearRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/buscar': {
       id: '/buscar'
       path: '/buscar'
       fullPath: '/buscar'
       preLoaderRoute: typeof BuscarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alertas': {
+      id: '/alertas'
+      path: '/alertas'
+      fullPath: '/alertas'
+      preLoaderRoute: typeof AlertasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -65,12 +198,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/remedio/$id': {
+      id: '/remedio/$id'
+      path: '/remedio/$id'
+      fullPath: '/remedio/$id'
+      preLoaderRoute: typeof RemedioIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/editar/$id': {
+      id: '/editar/$id'
+      path: '/editar/$id'
+      fullPath: '/editar/$id'
+      preLoaderRoute: typeof EditarIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AlertasRoute: AlertasRoute,
   BuscarRoute: BuscarRoute,
+  EscanearRoute: EscanearRoute,
+  NovoRoute: NovoRoute,
+  PerfisRoute: PerfisRoute,
+  SobreRoute: SobreRoute,
+  EditarIdRoute: EditarIdRoute,
+  RemedioIdRoute: RemedioIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

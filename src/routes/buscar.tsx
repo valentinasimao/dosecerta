@@ -1,198 +1,196 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import { AppHeader, Card } from '@/components/ui'
+import { PriceForm } from '@/components/PriceForm'
+import { fmtMoney, norm, unitName, unitPrice } from '@/lib/calc'
+import { FARMACIA_POPULAR_URL, PHARMACIES } from '@/lib/pharmacies'
+import { profileOf, useAppState } from '@/lib/store'
+import type { Medication } from '@/lib/types'
 
 export const Route = createFileRoute('/buscar')({
-  component: BuscarPage,
+  validateSearch: (s: Record<string, unknown>): { q?: string } => (typeof s.q === 'string' && s.q ? { q: s.q } : {}),
+  component: Buscar,
 })
 
-interface PriceResult {
+const SUGGESTIONS = ['Enoxaparina 40 mg', 'Losartana 50 mg', 'Metformina 850 mg', 'Omeprazol 20 mg', 'Atenolol 25 mg']
+
+interface LiveResult {
   title: string
   price: string
   price_raw: number
   store: string
   link: string
-  thumbnail: string | null
   delivery: string | null
 }
 
-function BuscarPage() {
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState<PriceResult[]>([])
-  const [loading, setLoading] = useState(false)
-  const [searched, setSearched] = useState(false)
-  const [error, setError] = useState('')
+function Buscar() {
+  const { q = '' } = Route.useSearch()
+  const navigate = useNavigate({ from: '/buscar' })
+  const s = useAppState()
+  const [text, setText] = useState(q)
+  const [priceFor, setPriceFor] = useState<string | null>(null)
 
-  async function handleSearch(e: React.FormEvent) {
-    e.preventDefault()
-    if (!query.trim()) return
-    if (!__HAS_BACKEND__) {
-      setError('A busca de precos ainda nao esta disponivel nesta versao do site.')
-      return
-    }
+  const query = q.trim()
+  const nq = norm(query)
+  const mine = nq
+    ? s.meds.filter((m) => {
+        const hay = norm(`${m.name} ${m.activeIngredient ?? ''}`)
+        return nq.split(/\s+/).every((w) => hay.includes(w))
+      })
+    : []
 
-    setLoading(true)
-    setError('')
-    setSearched(false)
+  function search(value: string) {
+    setText(value)
+    navigate({ search: value.trim() ? { q: value.trim() } : {}, replace: true })
+  }
 
+  return (
+    <main className="screen">
+      <AppHeader title="Buscar" />
+      <form className="searchbar" onSubmit={(e) => { e.preventDefault(); search(text) }}>
+        <input
+          type="search"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Nome ou princípio ativo"
+          aria-label="Buscar medicamento"
+          enterKeyHint="search"
+        />
+        <button className="btn" type="submit">Buscar</button>
+      </form>
+
+      {!query && (
+        <>
+          <div className="chips wrap">
+            {[...new Set([...s.meds.map((m) => m.name), ...SUGGESTIONS])].slice(0, 8).map((x) => (
+              <button key={x} className="chip" onClick={() => search(x)}>{x}</button>
+            ))}
+          </div>
+          <Card>
+            <h2>Como funciona por enquanto</h2>
+            <p className="muted small">
+              Abrimos a busca de cada farmácia já com o nome do remédio, e você registra aqui os preços que encontrar.
+              O DoseCerta calcula o preço por unidade para comparar caixas de tamanhos diferentes — por exemplo,
+              6 seringas por R$ 218,00 = R$ 36,33 cada. A comparação automática entre farmácias vem na próxima fase.
+            </p>
+          </Card>
+        </>
+      )}
+
+      {query && (
+        <>
+          {mine.length > 0 && (
+            <Card>
+              <h2>Seus remédios</h2>
+              <ul className="med-rows">
+                {mine.map((m) => (
+                  <MineRow key={m.id} med={m} who={s.profiles.length > 1 ? profileOf(s, m.profileId)?.name : undefined}
+                    open={priceFor === m.id} onToggle={() => setPriceFor(priceFor === m.id ? null : m.id)} />
+                ))}
+              </ul>
+            </Card>
+          )}
+
+          <Card>
+            <h2>Comparar nas farmácias</h2>
+            <p className="muted small">Abre a busca de “{query}” em cada site.</p>
+            <div className="pharmacy-grid">
+              {PHARMACIES.map((p) => (
+                <a key={p.name} href={p.url(query)} target="_blank" rel="noopener noreferrer" className="pharmacy">
+                  <span className="pharmacy-dot" style={{ background: p.color }} />
+                  {p.name}
+                  <span className="ext">↗</span>
+                </a>
+              ))}
+            </div>
+            {mine.length === 0 && (
+              <p className="small mt">
+                Achou um bom preço? <Link to="/novo" className="link">Adicione o remédio</Link> para registrar e acompanhar.
+              </p>
+            )}
+          </Card>
+
+          {__HAS_BACKEND__ && <LivePrices query={query} />}
+
+          <Card className="soft">
+            <h2>Farmácia Popular</h2>
+            <p className="muted small">
+              Alguns remédios para hipertensão, diabetes, asma e outros são gratuitos ou têm desconto pelo programa do
+              governo, com receita. <a href={FARMACIA_POPULAR_URL} target="_blank" rel="noopener noreferrer" className="link">Ver no gov.br ↗</a>
+            </p>
+          </Card>
+          <p className="muted small center">
+            Trocar marca por genérico ou similar? Confirme antes com o farmacêutico ou médico — mesmo princípio ativo,
+            concentração e forma.
+          </p>
+        </>
+      )}
+    </main>
+  )
+}
+
+function MineRow({ med, who, open, onToggle }: { med: Medication; who?: string; open: boolean; onToggle: () => void }) {
+  const priced = med.prices.filter((p) => p.price > 0)
+  const best = [...priced].sort((a, b) => unitPrice(a) - unitPrice(b))[0]
+  const last = priced[0]
+  return (
+    <li>
+      <div className="med-row">
+        <Link to="/remedio/$id" params={{ id: med.id }} className="med-row-main">
+          <div className="med-row-name">{med.name}{who && <span className="muted small"> · {who}</span>}</div>
+          <div className="muted small">
+            {best
+              ? <>Melhor: <strong>{fmtMoney(unitPrice(best))}</strong>/{unitName(med.unit, 1)} na {best.store}{last && last !== best && ` · último: ${fmtMoney(unitPrice(last))}`}</>
+              : 'Nenhum preço registrado ainda'}
+          </div>
+        </Link>
+        <button className="chip" onClick={onToggle}>{open ? 'Fechar' : '+ Preço'}</button>
+      </div>
+      {open && <PriceForm med={med} bought={false} onDone={onToggle} />}
+    </li>
+  )
+}
+
+/** Live Google Shopping results — only on the Netlify deploy with SCALESERP_API_KEY set. */
+function LivePrices({ query }: { query: string }) {
+  const [state, setState] = useState<{ q: string; loading: boolean; error?: string; results?: LiveResult[] }>({ q: '', loading: false })
+
+  async function load() {
+    setState({ q: query, loading: true })
     try {
       const res = await fetch(`/.netlify/functions/prices?q=${encodeURIComponent(query)}`)
       const data = await res.json()
-
-      if (!res.ok) {
-        setError('Erro ao buscar precos. Tente novamente.')
-        setResults([])
-      } else {
-        setResults(data.results || [])
-        setSearched(true)
-      }
+      if (!res.ok) throw new Error()
+      setState({ q: query, loading: false, results: [...(data.results ?? [])].sort((a: LiveResult, b: LiveResult) => (a.price_raw || 0) - (b.price_raw || 0)) })
     } catch {
-      setError('Erro de conexao. Tente novamente.')
-      setResults([])
-    } finally {
-      setLoading(false)
+      setState({ q: query, loading: false, error: 'Não foi possível buscar preços agora.' })
     }
   }
 
-  const sorted = [...results].sort((a, b) => (a.price_raw || 0) - (b.price_raw || 0))
-  const cheapest = sorted[0]
-
+  const fresh = state.q === query
   return (
-    <div className="buscar-page">
-      {/* NAV */}
-      <nav>
-        <Link to="/" className="nav-logo">Dose<span>Certa</span></Link>
-        <ul className="nav-links">
-          <li><Link to="/" hash="funcoes">Funcoes</Link></li>
-          <li><Link to="/" hash="como">Como funciona</Link></li>
-          <li><Link to="/" hash="alertas">Alertas</Link></li>
-        </ul>
-        <Link to="/" hash="cta" className="nav-cta">Criar conta gratis &rarr;</Link>
-      </nav>
-
-      <div className="buscar-container">
-        <div className="buscar-header">
-          <div className="section-label">Comparador de precos</div>
-          <h1 className="buscar-title">
-            Encontre o menor preco<br />do seu <em>remedio.</em>
-          </h1>
-          <p className="buscar-sub">
-            Digite o nome do remedio e veja os precos atuais em farmacias online com entrega.
-          </p>
-        </div>
-
-        {/* Search form */}
-        <form onSubmit={handleSearch} className="buscar-form">
-          <div className="buscar-input-row">
-            <input
-              type="text"
-              className="buscar-input"
-              placeholder="Ex: Omeprazol 20mg, Atenolol 25mg..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              autoFocus
-            />
-            <button type="submit" className="btn-primary" disabled={loading}>
-              {loading ? 'Buscando...' : 'Buscar precos'}
-            </button>
-          </div>
-        </form>
-
-        {/* Quick suggestions */}
-        {!searched && !loading && (
-          <div className="buscar-suggestions">
-            <p className="suggestions-label">Buscas frequentes:</p>
-            <div className="suggestions-row">
-              {['Omeprazol 20mg', 'Atenolol 25mg', 'Metformina 850mg', 'Losartana 50mg', 'Sinvastatina 20mg'].map((s) => (
-                <button
-                  key={s}
-                  className="suggestion-chip"
-                  onClick={() => { setQuery(s) }}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Error */}
-        {error && (
-          <div className="buscar-error">{error}</div>
-        )}
-
-        {/* Loading */}
-        {loading && (
-          <div className="buscar-loading">
-            <div className="loading-spinner" />
-            <p>Buscando precos em farmacias...</p>
-          </div>
-        )}
-
-        {/* Results */}
-        {searched && !loading && (
-          <div className="buscar-results">
-            {results.length === 0 ? (
-              <div className="buscar-empty">
-                <p>Nenhum resultado encontrado para <strong>{query}</strong>.</p>
-                <p>Tente um nome diferente ou mais especifico.</p>
-              </div>
-            ) : (
-              <>
-                <div className="results-header">
-                  <span className="results-count">{results.length} resultados para <strong>{query}</strong></span>
-                  <span className="results-sorted">Ordenado por menor preco</span>
-                </div>
-
-                <div className="results-list">
-                  {sorted.map((item, i) => (
-                    <a
-                      key={i}
-                      href={item.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`result-card${i === 0 ? ' result-best' : ''}`}
-                    >
-                      {i === 0 && (
-                        <div className="best-badge">🏅 Menor preco</div>
-                      )}
-                      <div className="result-left">
-                        {item.thumbnail ? (
-                          <img src={item.thumbnail} alt={item.title} className="result-thumb" />
-                        ) : (
-                          <div className="result-thumb-placeholder">💊</div>
-                        )}
-                        <div className="result-info">
-                          <div className="result-title">{item.title}</div>
-                          <div className="result-store">{item.store}</div>
-                          {item.delivery && (
-                            <div className="result-delivery">🚚 {item.delivery}</div>
-                          )}
-                        </div>
-                      </div>
-                      <div className="result-right">
-                        <div className={`result-price${i === 0 ? ' result-price-best' : ''}`}>
-                          {item.price}
-                        </div>
-                        <div className="result-cta">Ver oferta &rarr;</div>
-                      </div>
-                    </a>
-                  ))}
-                </div>
-
-                {cheapest && (
-                  <div className="savings-tip">
-                    💡 Comprando na <strong>{cheapest.store}</strong> por <strong>{cheapest.price}</strong> voce paga o menor preco encontrado agora.
-                  </div>
-                )}
-
-                <p className="results-disclaimer">
-                  * Precos consultados em tempo real via Google Shopping. Podem variar. Sempre confirme no site da farmacia antes de comprar.
-                </p>
-              </>
-            )}
-          </div>
-        )}
+    <Card>
+      <div className="card-head">
+        <h2>Preços ao vivo</h2>
+        <button className="chip" onClick={load} disabled={state.loading}>{state.loading ? 'Buscando…' : fresh ? 'Atualizar' : 'Buscar'}</button>
       </div>
-    </div>
+      {fresh && state.error && <p className="form-errors">{state.error}</p>}
+      {fresh && state.results && (
+        state.results.length === 0 ? <p className="muted small">Nada encontrado.</p> : (
+          <ul className="price-list">
+            {state.results.map((r, i) => (
+              <li key={i} className={i === 0 ? 'best' : ''}>
+                <a href={r.link} target="_blank" rel="noopener noreferrer">
+                  <div><strong>{r.store}</strong></div>
+                  <div className="muted small">{r.title}{r.delivery && ` · ${r.delivery}`}</div>
+                </a>
+                <div className="price-unit">{r.price}</div>
+              </li>
+            ))}
+          </ul>
+        )
+      )}
+      <p className="muted small">Via Google Shopping. Confirme no site da farmácia antes de comprar.</p>
+    </Card>
   )
 }
