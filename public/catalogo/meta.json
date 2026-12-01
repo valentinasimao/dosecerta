@@ -1,0 +1,61 @@
+{
+  "versao": "20261009-b0975d3862",
+  "gerado_em": "2026-12-01T16:40:50+00:00",
+  "fontes": [
+    {
+      "nome": "CMED",
+      "url": "https://dados.anvisa.gov.br/dados/TA_PRECO_MEDICAMENTO.csv",
+      "bytes": 17148070,
+      "sha256": "e843e1ba8cbe781692101282ac4e7dee10ae66ad262a620aa03abc781918c7cf",
+      "last_modified": "Fri, 09 Oct 2026 15:43:03 GMT",
+      "publicado": "2026-10-09",
+      "baixado_em": "2026-12-01T16:26:00+00:00"
+    },
+    {
+      "nome": "ANVISA",
+      "url": "https://dados.anvisa.gov.br/dados/DADOS_ABERTOS_MEDICAMENTOS.csv",
+      "bytes": 46141137,
+      "sha256": "2df04ae9b4e56aac8cdaa57022d1df4e0e160b984d95d0ee71e543d5c9d9f7f6",
+      "baixado_em": "2026-12-01T16:26:00+00:00"
+    }
+  ],
+  "totais": {
+    "apresentacoes": 26635,
+    "produtos": 8532,
+    "eans": 27731
+  },
+  "aliquotas": [
+    "sem impostos",
+    "0",
+    "12",
+    "12 ALC",
+    "17",
+    "17 ALC",
+    "17,5",
+    "17,5 ALC",
+    "18",
+    "18 ALC",
+    "19",
+    "19 ALC",
+    "19,5",
+    "19,5 ALC",
+    "20",
+    "20 ALC",
+    "20,5",
+    "20,5 ALC",
+    "21",
+    "21 ALC",
+    "22",
+    "22 ALC",
+    "22,5",
+    "22,5 ALC",
+    "23",
+    "23 ALC"
+  ],
+  "arquivos": {
+    "busca": "20261009-b0975d3862/busca.json",
+    "detalhe": "20261009-b0975d3862/p/{shard}.json",
+    "ean": "20261009-b0975d3862/ean/{shard}.json"
+  },
+  "tamanho_busca_bytes": 6547225
+}
