@@ -1,6 +1,15 @@
-aw_product_id,merchant_product_id,product_name,search_price,rrp_price,merchant_name,merchant_id,aw_deep_link,merchant_deep_link,delivery_cost,in_stock,last_updated,ean
-1,SKU1,TESTE Heparinox 40mg 6 seringas,"218.00",,Farmácia Teste A,111,https://www.awin1.com/cread.php?test=1,https://farmacia-a.example/heparinox,15.00,1,2026-12-01 10:00:00,7896676435610
-2,SKU2,TESTE mesmo produto EAN 14 dígitos,"230.00",250.00,Farmácia Teste B,222,https://www.awin1.com/cread.php?test=2,https://farmacia-b.example/p,0,0,2026-12-01 09:00:00,07896676435610
-3,SKU3,TESTE produto fora do catálogo,"10.00",,Farmácia Teste A,111,https://www.awin1.com/cread.php?test=3,,0,1,2026-12-01 10:00:00,7890000000001
-4,SKU4,TESTE sem código de barras,"20.00",,Farmácia Teste A,111,,,0,1,2026-12-01 10:00:00,
-5,SKU5,TESTE sem preço,,,Farmácia Teste A,111,,,0,1,2026-12-01 10:00:00,7896676430875
+aw_product_id,merchant_product_id,product_name,search_price,rrp_price,is_for_sale,merchant_name,merchant_id,aw_deep_link,merchant_deep_link,delivery_cost,in_stock,last_updated,ean
+1,S1,TESTE isento,12.90,,0,Pague Menos,64086,https://www.awin1.com/cread.php?t=1,https://www.paguemenos.com.br/p/1,9.90,1,2026-12-01 10:00:00,7890000000017
+2,S2,TESTE isento promo com preço cheio (EAN 14),10.00,12.90,1,Venancio,47165,https://www.awin1.com/cread.php?t=2,https://www.drogariavenancio.com.br/p/2,0,0,2026-12-01 09:00:00,07890000000017
+3,S3,TESTE promo sem preço cheio,9.00,,1,Pague Menos,64086,,,0,1,2026-12-01 10:00:00,7890000000017
+4,S4,TESTE receita com promo,30.00,40.00,1,Pague Menos,64086,,,0,1,2026-12-01 10:00:00,7890000000024
+5,S5,"TESTE receita sem data, link de outro domínio",35.00,,0,Drogal,68224,https://www.awin1.com/cread.php?t=5,http://loja-falsa.example/p,,1,,7890000000024
+6,S6,TESTE biológico,218.00,,0,Pague Menos,64086,,,0,1,2026-12-01 10:00:00,7890000000031
+7,S7,TESTE loja não autorizada,5.00,,0,Loja X,999,,https://lojax.example/p,0,1,2026-12-01 10:00:00,7890000000017
+8,S8,TESTE dígito verificador errado,5.00,,0,Pague Menos,64086,,,0,1,2026-12-01 10:00:00,7890000000018
+9,S9,TESTE EAN ambíguo,5.00,,0,Pague Menos,64086,,,0,1,2026-12-01 10:00:00,7890000000048
+10,S10,TESTE fora do catálogo,5.00,,0,Pague Menos,64086,,,0,1,2026-12-01 10:00:00,7890000000055
+11,S11,TESTE sem EAN,5.00,,0,Pague Menos,64086,,,0,1,2026-12-01 10:00:00,
+12,S12,TESTE sem preço,,,0,Pague Menos,64086,,,0,1,2026-12-01 10:00:00,7890000000086
+13,S13,TESTE tarja não informada,5.00,,0,Pague Menos,64086,,,0,1,2026-12-01 10:00:00,7890000000062
+14,S14,TESTE uso hospitalar,5.00,,0,Pague Menos,64086,,,0,1,2026-12-01 10:00:00,7890000000079

@@ -11,6 +11,15 @@ files contain only offers (pharmacy, price, links) already matched to the offici
 
 Matching is by barcode only (EAN/GTIN). An offer whose barcode isn't a catalogue presentation
 is dropped and counted in the report — it is never attached to "something similar".
+
+Since V0.4 the regulatory rules are enforced HERE as well as in the app (same policy file):
+  - invalid GTIN check digits and barcodes shared by several presentations are quarantined;
+  - only merchants listed in comerciantes.json are published, and only links to their domains;
+  - presentations whose category may not show retail prices get no offers at all;
+  - promotions without a verified full price, and promotions/conditional prices where the
+    category doesn't allow discounts, are dropped;
+  - affiliate URLs are never written while affiliate links are disabled;
+  - verifiedAt is only the source's own date; the import time is stored separately (importedAt).
 """
 
 from __future__ import annotations
@@ -30,6 +39,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from pipeline.catalogo.build import shard
+from pipeline.ofertas.regulatorio import gtin_valid, load_rules, policy, reg_category, safe_url
 
 # Awin product-feed columns (Awin "Column Descriptions"). Several names are accepted because
 # advertisers and feed formats differ; check them against the first real download.
@@ -46,6 +56,8 @@ AWIN_COLUMNS = {
     "delivery_time": ["delivery_time"],
     "stock": ["in_stock", "stock_status", "availability"],
     "updated": ["last_updated", "update_date"],
+    "for_sale": ["is_for_sale", "on_sale"],
+    "saving": ["saving", "savings_percent"],
     "product_id": ["aw_product_id", "merchant_product_id", "id"],
 }
 
@@ -96,50 +108,106 @@ def lookup(ean: str, eans: dict[str, list[str]]) -> list[str]:
     return []
 
 
-def awin_offers(rows: list[dict], eans: dict[str, list[str]], now: str) -> tuple[dict[str, list[dict]], dict]:
+def load_catalog_items(catalog_dir: Path, ids) -> dict[str, dict]:
+    """Presentation details (for the regulatory category) for the given ids."""
+    meta = json.loads((catalog_dir / "meta.json").read_text())
+    tmpl = meta["arquivos"]["detalhe"]  # e.g. "<versao>/p/{shard}.json"
+    out: dict[str, dict] = {}
+    for s_ in {shard(i) for i in ids}:
+        f = catalog_dir / tmpl.replace("{shard}", s_)
+        if f.exists():
+            data = json.loads(f.read_text())
+            out.update({k: v for k, v in data.items() if k in ids})
+    return out
+
+
+def _truthy(v) -> bool:
+    return str(v or "").strip().lower() in ("1", "yes", "true", "sim", "y")
+
+
+def awin_offers(rows: list[dict], eans: dict[str, list[str]], now: str, *, items: dict[str, dict], merchants: dict[str, dict], rules: dict | None = None, today=None) -> tuple[dict[str, list[dict]], dict]:
+    rules = rules or load_rules()
     by_id: dict[str, list[dict]] = {}
-    rep = {"linhas": len(rows), "sem_ean": 0, "ean_fora_do_catalogo": 0, "sem_preco": 0, "ofertas": 0}
+    rep = {
+        "linhas": len(rows), "sem_ean": 0, "gtin_invalido": 0, "ean_fora_do_catalogo": 0, "ean_ambiguo": 0,
+        "comerciante_nao_autorizado": 0, "sem_preco": 0, "bloqueado_categoria": {}, "promocao_sem_preco_cheio": 0,
+        "promocao_ou_condicao_nao_permitida": 0, "link_removido": 0, "sem_data_da_fonte": 0, "ofertas": 0,
+    }
     for r in rows:
         ean = digits(pick(r, AWIN_COLUMNS["ean"]))
         if not ean:
             rep["sem_ean"] += 1
             continue
+        if not gtin_valid(ean):
+            rep["gtin_invalido"] += 1
+            continue
         ids = lookup(ean, eans)
         if not ids:
             rep["ean_fora_do_catalogo"] += 1
+            continue
+        if len(ids) > 1:  # same barcode on several presentations: can't tell which one is sold
+            rep["ean_ambiguo"] += 1
+            continue
+        pid = ids[0]
+        merchant_id = str(pick(r, AWIN_COLUMNS["merchant_id"]) or "")
+        merchant = merchants.get(merchant_id)
+        if not merchant:
+            rep["comerciante_nao_autorizado"] += 1
             continue
         price = cents(pick(r, AWIN_COLUMNS["price"]))
         if not price:
             rep["sem_preco"] += 1
             continue
+        item = items.get(pid)
+        cat = reg_category(item, today) if item else "desconhecido"
+        pol = policy(rules, cat)
+        if not pol["retailListing"]:
+            rep["bloqueado_categoria"][cat] = rep["bloqueado_categoria"].get(cat, 0) + 1
+            continue
         full = cents(pick(r, AWIN_COLUMNS["full_price"]))
+        has_full = bool(full and full > price)
+        flagged_sale = _truthy(pick(r, AWIN_COLUMNS["for_sale"])) or (cents(pick(r, AWIN_COLUMNS["saving"])) or 0) > 0
+        if flagged_sale and not has_full:  # RDC 96/2008 art. 11 §4: no verified full price → not shown
+            rep["promocao_sem_preco_cheio"] += 1
+            continue
+        if (flagged_sale or has_full) and not pol["discounts"]:
+            rep["promocao_ou_condicao_nao_permitida"] += 1
+            continue
         stock = str(pick(r, AWIN_COLUMNS["stock"]) or "").strip().lower()
-        merchant = str(pick(r, AWIN_COLUMNS["merchant"]) or "Farmácia")
         offer = {
             "kind": "feed",
             "providerId": "awin",
-            "pharmacyId": f"awin:{pick(r, AWIN_COLUMNS['merchant_id']) or merchant}",
-            "pharmacyName": merchant,
+            "pharmacyId": f"awin:{merchant_id}",
+            "pharmacyName": merchant["nome"],
             "product": {"ean": ean, "name": str(pick(r, AWIN_COLUMNS["name"]) or ""), "sourceProductId": str(pick(r, AWIN_COLUMNS["product_id"]) or "")},
             "packagePrice": price,
             "availability": "in_stock" if stock in ("1", "yes", "true", "in stock", "in_stock") else "out_of_stock" if stock in ("0", "no", "false", "out of stock", "out_of_stock") else "unknown",
-            "coverage": "BR (online)",
-            "verifiedAt": _iso(pick(r, AWIN_COLUMNS["updated"])) or now,
+            "coverage": "Loja online (sem preço por CEP)",
+            "importedAt": now,
             "source": "Feed de produtos Awin",
         }
-        if full and full > price:
+        verified = _iso(pick(r, AWIN_COLUMNS["updated"]))
+        if verified:
+            offer["verifiedAt"] = verified
+        else:
+            rep["sem_data_da_fonte"] += 1
+        if has_full:
             offer["fullPrice"] = full
+            offer["promotional"] = True
         d = cents(pick(r, AWIN_COLUMNS["delivery"]))
         if d is not None:
             offer["deliveryFee"] = d
-        if (u := pick(r, AWIN_COLUMNS["url"])):
-            offer["url"] = str(u)
-        if (a := pick(r, AWIN_COLUMNS["affiliate_url"])):
-            offer["affiliateUrl"] = str(a)
-        for pid in ids:
-            o = dict(offer, id=hashlib.sha1(f"awin|{offer['pharmacyId']}|{ean}|{pid}".encode()).hexdigest()[:16])
-            by_id.setdefault(pid, []).append(o)
-            rep["ofertas"] += 1
+        url = pick(r, AWIN_COLUMNS["url"])
+        if pol["pharmacyLinks"] and safe_url(url, merchant.get("dominios", [])):
+            offer["url"] = str(url).strip()
+        elif url:
+            rep["link_removido"] += 1
+        aff = pick(r, AWIN_COLUMNS["affiliate_url"])
+        if aff and pol["affiliateLinks"] and safe_url(aff, ["awin1.com"]):
+            offer["affiliateUrl"] = str(aff).strip()  # never while links_de_afiliado_habilitados is false
+        offer["id"] = hashlib.sha1(f"awin|{offer['pharmacyId']}|{ean}|{pid}".encode()).hexdigest()[:16]
+        by_id.setdefault(pid, []).append(offer)
+        rep["ofertas"] += 1
     return by_id, rep
 
 
@@ -193,7 +261,10 @@ def main(argv=None) -> int:
         raw = gzip.decompress(raw)
     rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig", errors="replace"))))
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    by_id, rep = awin_offers(rows, load_catalog_eans(a.catalogo), now)
+    eans = load_catalog_eans(a.catalogo)
+    wanted = {i for r in rows for i in lookup(digits(pick(r, AWIN_COLUMNS["ean"])), eans)}
+    merchants = json.loads((Path(__file__).parent / "comerciantes.json").read_text(encoding="utf-8"))["awin"]
+    by_id, rep = awin_offers(rows, eans, now, items=load_catalog_items(a.catalogo, wanted), merchants=merchants)
     write_offers(a.provider, by_id, rep, a.out, now)
     print(json.dumps(rep, ensure_ascii=False))
     return 0

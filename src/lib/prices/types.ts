@@ -51,9 +51,16 @@ export interface Offer {
   url?: string
   /** Commission-earning link (only used where the regulatory policy allows it). */
   affiliateUrl?: string
-  /** ISO time the price was last verified at the source. */
-  verifiedAt: string
+  /**
+   * ISO time the SOURCE says the price was valid/updated (e.g. the feed's last_updated column).
+   * Absent when the source doesn't say — then the offer is never treated as a current price.
+   */
+  verifiedAt?: string
+  /** ISO time DoseCerta imported it (feed build). Not a verification date. */
+  importedAt?: string
   source: string
+  /** The source marks this as a sale/promotional price. */
+  promotional?: boolean
   /** Price needs a membership, coupon, loyalty programme, PBM (lab discount with CPF) or similar. */
   condition?: { type: 'membership' | 'coupon' | 'loyalty' | 'pbm' | 'other'; description: string }
 }

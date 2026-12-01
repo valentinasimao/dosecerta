@@ -13,7 +13,9 @@
  * legal review — without touching the screens. Changing this file is a reviewed code change.
  */
 
-export type RegCategory = 'isento' | 'prescricao' | 'biologico' | 'controlado' | 'desconhecido'
+import rules from './regulatorio.json'
+
+export type RegCategory = 'isento' | 'prescricao' | 'biologico' | 'controlado' | 'hospitalar' | 'registro_inativo' | 'desconhecido'
 
 export interface PricePolicy {
   /** List current retail offers (same presentation, several pharmacies). */
@@ -30,47 +32,12 @@ export interface PricePolicy {
   note: string
 }
 
-export const REGULATORY_POLICY_VERSION = '2026-12-01'
+/** The rules live in regulatorio.json so the server-side feed generator enforces the same ones. */
+export const REGULATORY_POLICY_VERSION: string = rules.versao
 
-export const POLICY: Record<RegCategory, PricePolicy> = {
-  isento: {
-    retailListing: true,
-    priceSorting: true,
-    affiliateLinks: false, // until legal review (docs/REGULACAO.md, Q4)
-    discounts: true,
-    pharmacyLinks: true,
-    note: '',
-  },
-  prescricao: {
-    retailListing: true, // neutral list with the art. 18 identification fields
-    priceSorting: false,
-    affiliateLinks: false,
-    discounts: false,
-    pharmacyLinks: true,
-    note: 'Medicamento de venda sob prescrição: preços listados em ordem alfabética de farmácia, sem destaque ou promoção.',
-  },
-  biologico: {
-    retailListing: false,
-    priceSorting: false,
-    affiliateLinks: false,
-    discounts: false,
-    pharmacyLinks: true,
-    note: 'Medicamento biológico: a listagem de preços de farmácias está desativada até a validação jurídica (RDC 96/2008, art. 11 §3). Seus próprios registros continuam disponíveis.',
-  },
-  controlado: {
-    retailListing: false,
-    priceSorting: false,
-    affiliateLinks: false,
-    discounts: false,
-    pharmacyLinks: false, // online sale of Portaria 344 controlled medicines is prohibited
-    note: 'Medicamento de tarja preta ou com retenção de receita: por cautela, o DoseCerta não mostra preços nem links de compra (a venda pela internet de controlados é proibida).',
-  },
-  desconhecido: {
-    retailListing: true,
-    priceSorting: false,
-    affiliateLinks: false,
-    discounts: false,
-    pharmacyLinks: true,
-    note: 'Categoria regulatória não informada na lista oficial: aplicamos as regras mais restritivas.',
-  },
-}
+/** Master switch: affiliate links stay off everywhere (app and generated files) until legal review. */
+export const AFFILIATE_LINKS_ENABLED: boolean = rules.links_de_afiliado_habilitados
+
+export const POLICY: Record<RegCategory, PricePolicy> = Object.fromEntries(
+  Object.entries(rules.categorias).map(([k, v]) => [k, { ...v, affiliateLinks: v.affiliateLinks && AFFILIATE_LINKS_ENABLED }]),
+) as Record<RegCategory, PricePolicy>

@@ -1,0 +1,35 @@
+{
+  "versao": "2026-12-01",
+  "comentario": "Fonte única das regras de exibição de preços. Lida pelo app (src/config/regulatorio.ts) e pelo gerador de ofertas no servidor (pipeline/ofertas/regulatorio.py). Alterar = mudança revisada; ver docs/REGULACAO.md.",
+  "links_de_afiliado_habilitados": false,
+  "categorias": {
+    "isento": {
+      "retailListing": true, "priceSorting": true, "affiliateLinks": false, "discounts": true, "pharmacyLinks": true,
+      "note": ""
+    },
+    "prescricao": {
+      "retailListing": true, "priceSorting": false, "affiliateLinks": false, "discounts": false, "pharmacyLinks": true,
+      "note": "Medicamento de venda sob prescrição: preços listados em ordem alfabética de farmácia, sem destaque ou promoção."
+    },
+    "biologico": {
+      "retailListing": false, "priceSorting": false, "affiliateLinks": false, "discounts": false, "pharmacyLinks": true,
+      "note": "Medicamento biológico: a listagem de preços de farmácias está desativada até a validação jurídica (RDC 96/2008, art. 11 §3). Seus próprios registros continuam disponíveis."
+    },
+    "controlado": {
+      "retailListing": false, "priceSorting": false, "affiliateLinks": false, "discounts": false, "pharmacyLinks": false,
+      "note": "Medicamento de tarja preta ou com retenção de receita: por cautela, o DoseCerta não mostra preços nem links de compra (a venda pela internet de controlados é proibida)."
+    },
+    "hospitalar": {
+      "retailListing": false, "priceSorting": false, "affiliateLinks": false, "discounts": false, "pharmacyLinks": false,
+      "note": "Apresentação de uso restrito a hospitais (lista CMED): o DoseCerta não mostra preços de varejo nem links de compra."
+    },
+    "registro_inativo": {
+      "retailListing": false, "priceSorting": false, "affiliateLinks": false, "discounts": false, "pharmacyLinks": false,
+      "note": "O registro desta apresentação consta como inativo ou vencido na ANVISA: o DoseCerta não mostra preços nem links de compra. Confira com o farmacêutico."
+    },
+    "desconhecido": {
+      "retailListing": false, "priceSorting": false, "affiliateLinks": false, "discounts": false, "pharmacyLinks": false,
+      "note": "A lista oficial não informa a categoria de venda (tarja) desta apresentação. Até a classificação ser verificada, o DoseCerta não mostra preços nem links de compra."
+    }
+  }
+}

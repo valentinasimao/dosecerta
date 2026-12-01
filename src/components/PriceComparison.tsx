@@ -10,7 +10,7 @@ import { fmtCents, perUnit, toCents } from '@/lib/prices/money'
 import { planPurchase, sortOffers, type SortKey } from '@/lib/prices/optimizer'
 import { COMMUNITY_STATUS, PROVIDERS } from '@/lib/prices/providers'
 import type { Offer } from '@/lib/prices/types'
-import { CATEGORY_LABEL, policyFor } from '@/lib/regulatory'
+import { applyOfferPolicy, CATEGORY_LABEL, policyFor, SUPPRESS_LABEL, type SuppressReason } from '@/lib/regulatory'
 import { PHARMACIES } from '@/lib/pharmacies'
 import { addReport, removeReport, setCep, useAppState } from '@/lib/store'
 import type { Medication, UnitKind } from '@/lib/types'
@@ -73,9 +73,27 @@ export function PriceComparison({ item, med }: { item: CatalogItem; med?: Medica
   const isExact = (o: Offer) => o.providerId === 'reported' || matchOffer(item, o.product).level === 'exact'
   const current = (data?.current ?? []).filter(isExact)
   const ignored = (data?.current ?? []).length - current.length
-  const retail = current.filter((o) => o.kind === 'live' || o.kind === 'feed').map((o) => ({ ...o, product: { ...o.product, packageQuantity: pkg } })) // official package size only; a feed's own count may use another unit
-  const mine = [...current, ...(data?.expired ?? [])].filter((o) => o.kind === 'reported').sort((a, b) => b.verifiedAt.localeCompare(a.verifiedAt))
+  // Regulatory policy per offer (same rules as the feed generator): promotions without a verified
+  // full price, conditional prices and disallowed links never reach the screen.
+  const suppressed: Record<string, number> = {}
+  const allowed = (list: Offer[]) =>
+    list.flatMap((o) => {
+      const r = applyOfferPolicy(o, policy)
+      if ('suppressed' in r) {
+        suppressed[r.suppressed] = (suppressed[r.suppressed] ?? 0) + 1
+        return []
+      }
+      // official package size only; a feed's own count may use another unit
+      return [{ ...r.offer, product: { ...r.offer.product, packageQuantity: pkg } }]
+    })
+  const retailAll = allowed(current.filter((o) => o.kind === 'live' || o.kind === 'feed'))
+  // Out-of-stock offers are never part of a purchase recommendation or price ordering.
+  const retail = retailAll.filter((o) => o.availability !== 'out_of_stock')
+  const unavailable = retailAll.filter((o) => o.availability === 'out_of_stock')
+  const mine = [...current, ...(data?.expired ?? [])].filter((o) => o.kind === 'reported').sort((a, b) => (b.verifiedAt ?? '').localeCompare(a.verifiedAt ?? ''))
   const expiredRetail = (data?.expired ?? []).filter((o) => o.kind !== 'reported' && isExact(o))
+  const undatedRetail = (data?.undated ?? []).filter((o) => o.kind !== 'reported' && isExact(o))
+  const cepSupported = PROVIDERS.some((p) => p.supportsCep && p.kind !== 'reported')
 
   const ordered = policy.priceSorting ? sortOffers(retail, sort, needed || undefined) : [...retail].sort((a, b) => a.pharmacyName.localeCompare(b.pharmacyName))
   const retailStatuses = data?.outcomes.filter((o) => o.provider.kind !== 'reported') ?? []
@@ -132,10 +150,16 @@ export function PriceComparison({ item, med }: { item: CatalogItem; med?: Medica
         <>
           {policy.note && <p className="muted tiny mt">{policy.note}</p>}
           <div className="row2 mt">
-            <label className="field">
-              <span>CEP (5 primeiros dígitos)</span>
-              <input inputMode="numeric" value={cepText} maxLength={9} onChange={(e) => setCepText(e.target.value)} onBlur={() => setCep(cepText)} placeholder="Ex: 01310" />
-            </label>
+            {cepSupported ? (
+              <label className="field">
+                <span>CEP (5 primeiros dígitos)</span>
+                <input inputMode="numeric" value={cepText} maxLength={9} onChange={(e) => setCepText(e.target.value)} onBlur={() => setCep(cepText)} placeholder="Ex: 01310" />
+              </label>
+            ) : (
+              <p className="muted tiny">
+                As fontes de preço atuais não informam preço nem estoque por CEP: os valores são das lojas online, sem garantia de entrega ou disponibilidade na sua região. Confira no site antes de comprar.
+              </p>
+            )}
             {policy.priceSorting && retail.length > 1 && (
               <label className="field">
                 <span>Ordenar por</span>
@@ -157,7 +181,20 @@ export function PriceComparison({ item, med }: { item: CatalogItem; med?: Medica
               {ordered.map((o) => <OfferRow key={o.id} o={o} needed={needed} unit={unit} discounts={policy.discounts} affiliate={policy.affiliateLinks} links={policy.pharmacyLinks} />)}
             </ul>
           )}
+          {unavailable.length > 0 && (
+            <details className="mt"><summary className="small">Indisponíveis no momento ({unavailable.length})</summary>
+              <ul className="offer-list">{unavailable.map((o) => <OfferRow key={o.id} o={o} needed={0} unit={unit} discounts={policy.discounts} affiliate={false} links={policy.pharmacyLinks} expired />)}</ul>
+            </details>
+          )}
           {ignored > 0 && <p className="muted tiny">{ignored} oferta(s) sem código de barras confirmado foram ignoradas.</p>}
+          {Object.keys(suppressed).length > 0 && (
+            <p className="muted tiny">
+              Não exibidas: {Object.entries(suppressed).map(([k, n]) => `${n} por ${SUPPRESS_LABEL[k as SuppressReason]}`).join('; ')}.
+            </p>
+          )}
+          {undatedRetail.length > 0 && (
+            <p className="muted tiny">{undatedRetail.length} oferta(s) sem data de verificação pela fonte não são mostradas como preço atual.</p>
+          )}
           {expiredRetail.length > 0 && (
             <details className="mt"><summary className="small">Preços antigos ({expiredRetail.length}) — não são atuais</summary>
               <ul className="offer-list">{expiredRetail.map((o) => <OfferRow key={o.id} o={o} needed={needed} unit={unit} discounts={false} affiliate={false} links={false} expired />)}</ul>
@@ -213,20 +250,21 @@ export function PriceComparison({ item, med }: { item: CatalogItem; med?: Medica
 function OfferRow({ o, needed, unit, discounts, affiliate, links, own, expired }: {
   o: Offer; needed: number; unit: UnitKind; discounts: boolean; affiliate: boolean; links: boolean; own?: boolean; expired?: boolean
 }) {
-  // With discounts switched off, a conditional/promotional price is replaced by the full price.
+  // Promotions reach this row only when the policy allows them AND the full price is known (applyOfferPolicy).
   const showPromo = discounts && o.fullPrice != null && o.fullPrice > o.packagePrice
-  const price = !discounts && o.fullPrice != null ? o.fullPrice : o.packagePrice
-  const offer = { ...o, packagePrice: price }
-  const plan = needed > 0 ? planPurchase(offer, needed) : null
+  const price = o.packagePrice
+  const plan = needed > 0 ? planPurchase(o, needed) : null
   const qty = o.product.packageQuantity
   const href = links ? (affiliate && o.affiliateUrl) || o.url : undefined
-  const when = new Date(o.verifiedAt)
+  const when = o.verifiedAt ? new Date(o.verifiedAt) : null
+  const fmtWhen = (d: Date) => d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
   return (
     <li className={`offer${expired ? ' expired' : ''}`}>
       <div className="offer-main">
         <div className="offer-name">{o.pharmacyName}</div>
         <div className="muted tiny">
-          {own ? o.source : `${o.source}`} · {own ? when.toLocaleDateString('pt-BR') : `verificado ${when.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`}
+          {o.source} · {own ? when?.toLocaleDateString('pt-BR') : when ? `preço informado pela fonte em ${fmtWhen(when)}` : 'sem data da fonte'}
+          {!own && o.importedAt && ` · importado em ${fmtWhen(new Date(o.importedAt))}`}
           {!own && o.availability !== 'unknown' && ` · ${o.availability === 'in_stock' ? 'em estoque' : 'sem estoque'}`}
           {o.coverage && ` · ${o.coverage}`}
         </div>

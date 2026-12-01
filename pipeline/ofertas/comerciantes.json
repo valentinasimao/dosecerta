@@ -1,0 +1,10 @@
+{
+  "comentario": "Lojas autorizadas por fonte. Só ofertas destas lojas são publicadas, e só links para os domínios listados. Inclua uma loja depois que o programa de afiliados dela aprovar a DoseCerta e confirme o domínio no painel da rede. IDs da Awin conferidos em docs/PESQUISA_FARMACIAS.md; domínios marcados 'confirmar' ainda não foram verificados no painel.",
+  "awin": {
+    "64086": { "nome": "Pague Menos", "dominios": ["paguemenos.com.br"], "status": "confirmar domínio no painel" },
+    "47165": { "nome": "Drogaria Venancio", "dominios": ["drogariavenancio.com.br"], "status": "confirmar domínio no painel" },
+    "123268": { "nome": "Preço Popular", "dominios": ["precopopular.com.br"], "status": "confirmar domínio no painel" },
+    "122836": { "nome": "Drogaria Indiana", "dominios": ["drogariaindiana.com.br"], "status": "confirmar domínio no painel" },
+    "68224": { "nome": "Drogal", "dominios": ["drogal.com.br"], "status": "confirmar domínio no painel" }
+  }
+}

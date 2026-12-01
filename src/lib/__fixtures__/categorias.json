@@ -1,0 +1,2456 @@
+{
+ "data": "2026-12-01",
+ "fonte": "CMED 09/10/2026 + ANVISA",
+ "itens": [
+  {
+   "id": "526618010008805",
+   "produto": "XULTOPHY",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "117660033",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "04/2027"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "522723110092907",
+   "produto": "COMIRNATY",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "121100481",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "02/2029"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "504412527159416",
+   "produto": "FILGRASTINE",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "116370058",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "03/2030"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "525226020028402",
+   "produto": "BIMZELX",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "123610095",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "11/2033"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "522721100090307",
+   "produto": "SOMAVERT",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "121100450",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "04/2030"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "526625020013007",
+   "produto": "EXTENSIOR",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "117660043",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "10/2034"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "500219030043407",
+   "produto": "INFLUVAC TETRA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105530383",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "09/2028"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "505622020046207",
+   "produto": "GLATUS",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "137640181",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "11/2029"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "526617020008203",
+   "produto": "NORDITROPIN",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "117660006",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "06/2036"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "541521060020307",
+   "produto": "HEPTRIS",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "188300076",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "04/2029"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "545125110002107",
+   "produto": "YUFLYMA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "192160004",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "10/2033"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "541913080002704",
+   "produto": "VACINA SARAMPO, CAXUMBA, RUBÉOLA (ATENUADA)",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "110630106",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "01/2029"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "500214010030914",
+   "produto": "CREON",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105530337",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "01/2030"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "543724030004517",
+   "produto": "BOTOX",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "198600019",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "09/2027"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "541521060019007",
+   "produto": "HEPTRIS",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "188300076",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "04/2029"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "504413508158416",
+   "produto": "ENOXALOW",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "116370071",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "02/2029"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "504413814151415",
+   "produto": "ALFAEPOETINA",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "116370059",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "04/2030"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "500219030043307",
+   "produto": "INFLUVAC TETRA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105530383",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "09/2028"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "506719120079107",
+   "produto": "CRISCY",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102980509",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "05/2029"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "510618090060307",
+   "produto": "PRIORIX",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "101070148",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "03/2029"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "504412528155414",
+   "produto": "FILGRASTINE",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "116370058",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "03/2030"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "619224100001217",
+   "produto": "CHORIOMON-M",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "187590012",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "02/2027"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "552921070138307",
+   "produto": "VOLARE",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105730764",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "04/2029"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "526602101153419",
+   "produto": "LEVEMIR",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "117660019",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "02/2030"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "516325090003507",
+   "produto": "ATENFE",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "101430074",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "11/2034"
+   },
+   "esperado": "biologico"
+  },
+  {
+   "id": "527924120046003",
+   "produto": "SYTOC",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "141070621",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "05/2029"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "526120100123707",
+   "produto": "CELECOXIBE",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105830977",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "07/2030"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "531627503111411",
+   "produto": "BUPIUM",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "135690730",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "08/2028"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "529926070088707",
+   "produto": "CLORIDRATO DE BUPROPIONA",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "123520289",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "11/2032"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "538820010070707",
+   "produto": "HEMITARTARATO DE ZOLPIDEM",
+   "tarja": "Tarja Preta",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "167730437",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "09/2036"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "607023010080517",
+   "produto": "CLONAZEPAM",
+   "tarja": "Tarja Preta",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "118190240",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "10/2028"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "552926010180504",
+   "produto": "STABIL XR",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105730165",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "11/2035"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "500515020059005",
+   "produto": "DONILA DUO",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105730467",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "12/2029"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "511522100077517",
+   "produto": "ZINNAT",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100470645",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "10/2029"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "526518050093006",
+   "produto": "CLORIDRATO DE CIPROFLOXACINO",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100681155",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "03/2028"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "552922050144405",
+   "produto": "DORENE LÍQUIDO",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105730794",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "03/2032"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "541825030211306",
+   "produto": "CLORIDRATO DE DULOXETINA",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102351088",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "06/2028"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "541818100089306",
+   "produto": "AGOMELATINA",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102351276",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "09/2028"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "500115110020306",
+   "produto": "MIRTAZAPINA",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "151670038",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "08/2036"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "544225050004817",
+   "produto": "NEULEPTIL",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "115240023",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "03/2027"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "501624120052406",
+   "produto": "LEVETIRACETAM",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "101180660",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "09/2034"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "512105201168414",
+   "produto": "VITACID",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "101910267",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "09/2029"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "511524050082217",
+   "produto": "ANAFRANIL",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100470657",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "06/2036"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "508020020128107",
+   "produto": "ANTARA",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100431279",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "08/2029"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "528526080269007",
+   "produto": "CLORIDRATO DE BUSPIRONA",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "125680390",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "07/2036"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "541819120116107",
+   "produto": "CLORIDRATO DE DONEPEZILA",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102351293",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "04/2029"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "510600902111311",
+   "produto": "AROPAX",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "101070073",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "08/2028"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "501320010026407",
+   "produto": "CEFALEXINA",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "155620052",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "05/2029"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "542621020015903",
+   "produto": "CIBEX",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "103720281",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "02/2028"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "614626070005007",
+   "produto": "LACOSAMIDA",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "169170007",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "10/2035"
+   },
+   "esperado": "controlado"
+  },
+  {
+   "id": "514500611159410",
+   "produto": "EPREX",
+   "tarja": null,
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "112363337",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "12/2035"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "523706401116414",
+   "produto": "POZATO UNI",
+   "tarja": null,
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100330125",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "06/2035"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "538812070042806",
+   "produto": "CARVEDILOL",
+   "tarja": null,
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "167730479",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "12/2026"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "523701004119416",
+   "produto": "CEBRILIN",
+   "tarja": null,
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100330090",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "12/2029"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "541812090003904",
+   "produto": "TIBOCLIN",
+   "tarja": null,
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102351186",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "01/2027"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "541920030007907",
+   "produto": "FUMARATO DE TENOFOVIR DESOPROXILA+LAMIVUDINA",
+   "tarja": null,
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "110630135",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "03/2029"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "505300301173413",
+   "produto": "POLVILHO ANTISSÉPTICO GRANADO",
+   "tarja": null,
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "108170030",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "10/2036"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "508022110170307",
+   "produto": "AIRES",
+   "tarja": null,
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100431437",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "06/2032"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "552916100065303",
+   "produto": "BIOFENAC",
+   "tarja": null,
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105730140",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "07/2028"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "507743404113111",
+   "produto": "ATORVASTATINA CÁLCICA",
+   "tarja": null,
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102351119",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "01/2036"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "507326040009503",
+   "produto": "PRONAZOL",
+   "tarja": null,
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "104300013",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "06/2029"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "521000102118410",
+   "produto": "AMIOBAL",
+   "tarja": null,
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "101460069",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "07/2029"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "504617020053717",
+   "produto": "NEOSSOLVAN",
+   "tarja": null,
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "155840349",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "05/2027"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "502302702111214",
+   "produto": "NEXIUM",
+   "tarja": null,
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "116180105",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "12/2035"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "511320110008507",
+   "produto": "FLORAX",
+   "tarja": null,
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "115570015",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "12/2026"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "509018010021703",
+   "produto": "GINESSE",
+   "tarja": null,
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "103900131",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "05/2035"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "525004502113119",
+   "produto": "DICLOFENACO COLESTIRAMINA",
+   "tarja": null,
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "183260246",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "04/2028"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "552919120089417",
+   "produto": "MAXAPRAN",
+   "tarja": null,
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105730587",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "01/2027"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "507733501116114",
+   "produto": "LEVOFLOXACINO",
+   "tarja": null,
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102350757",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "12/2035"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "504618100072203",
+   "produto": "VERTIGIUM",
+   "tarja": null,
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "155840086",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "02/2035"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "552916120068303",
+   "produto": "LEVOID",
+   "tarja": null,
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105730366",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "12/2026"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "501004501179311",
+   "produto": "PRED",
+   "tarja": null,
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "101470006",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "10/2029"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "540421040015704",
+   "produto": "DVITERD3",
+   "tarja": null,
+   "tipo": "Específico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "138410074",
+    "situacao": "Ativo",
+    "categoria": "Específico",
+    "vencimento": "08/2030"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "575023110000901",
+   "produto": "KALYDECO",
+   "tarja": null,
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "138230006",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "07/2033"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "531614080075306",
+   "produto": "SULFATO DE GLICOSAMINA",
+   "tarja": null,
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "135690555",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "10/2029"
+   },
+   "esperado": "desconhecido"
+  },
+  {
+   "id": "509500617150418",
+   "produto": "ÁGUA PARA INJEÇÃO",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Específico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "100410100",
+    "situacao": "Ativo",
+    "categoria": "Específico",
+    "vencimento": "08/2035"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "533026020095904",
+   "produto": "PANGASTRI",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "104971564",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "12/2035"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "535300206156411",
+   "produto": "OCTAGAM",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "139710001",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "07/2030"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "501121010032717",
+   "produto": "HYQVIA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "106390293",
+    "situacao": "Inativo",
+    "categoria": "Biológico",
+    "vencimento": "09/2027"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "506718120076303",
+   "produto": "KETAMIN",
+   "tarja": "Tarja Preta",
+   "tipo": "Similar",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "102980213",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "12/2027"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "519523080032006",
+   "produto": "FOSAPREPITANTO DIMEGLUMINA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "106460228",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "01/2033"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "504420090067107",
+   "produto": "OXALIPLATINA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "116370163",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "05/2030"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "504419010066506",
+   "produto": "PEMETREXEDE DISSÓDICO",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "116370153",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "09/2028"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "541519120017307",
+   "produto": "COLLECTRO",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "188300071",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "07/2029"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "509505303154314",
+   "produto": "SMOFLIPID 20%",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Específico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "100410112",
+    "situacao": "Ativo",
+    "categoria": "Específico",
+    "vencimento": "07/2035"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "509522070037406",
+   "produto": "CLORIDRATO DE CLONIDINA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "100410228",
+    "situacao": "Inativo",
+    "categoria": "Genérico",
+    "vencimento": "09/2029"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "509919030005707",
+   "produto": "VACINA ADSORVIDA MENINGOCÓCICA C (CONJUGADA)",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "112090132",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "06/2029"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "509623080017407",
+   "produto": "MULTIBIC",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Específico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "132230113",
+    "situacao": "Ativo",
+    "categoria": "Específico",
+    "vencimento": "03/2033"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "506717120073706",
+   "produto": "VORICONAZOL",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "102980452",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "04/2027"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "508302906131119",
+   "produto": "DIPIRONA SÓDICA",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Genérico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "110850030",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "11/2035"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "544122080005907",
+   "produto": "MVASI",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "102440012",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "02/2029"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "501121090039117",
+   "produto": "PROTHROMPLEX",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "106390294",
+    "situacao": "Inativo",
+    "categoria": "Biológico",
+    "vencimento": "03/2027"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "511823050012703",
+   "produto": "HYPOFLOX",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Similar",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "103870042",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "08/2036"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "538920060031307",
+   "produto": "JIVI",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "170560123",
+    "situacao": "Ativo",
+    "categoria": "Biológico",
+    "vencimento": "02/2030"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "532420120030717",
+   "produto": "GLICLAZIDA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "146820093",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "09/2027"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "509521060031217",
+   "produto": "ZYNVIR",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "100410192",
+    "situacao": "Inativo",
+    "categoria": "Similar",
+    "vencimento": "10/2028"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "506711902152417",
+   "produto": "NOVABUPI",
+   "tarja": null,
+   "tipo": "Novo",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "102980160",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "05/2036"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "617825040000207",
+   "produto": "ALBIOPLAS",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Biológico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "192000002",
+    "situacao": "Inativo",
+    "categoria": "Biológico",
+    "vencimento": "12/2034"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "510015010026806",
+   "produto": "ESPIRONOLACTONA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "110390185",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "09/2029"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "510015030041906",
+   "produto": "FINASTERIDA",
+   "tarja": null,
+   "tipo": "Genérico",
+   "restricao_hospitalar": true,
+   "anvisa": {
+    "registro": "110390196",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "12/2029"
+   },
+   "esperado": "hospitalar"
+  },
+  {
+   "id": "506420100043807",
+   "produto": "CLORIDRATO DE FEXOFENADINA",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "143810203",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "03/2028"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "515102406111416",
+   "produto": "RESFENOL",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "106890135",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "02/2028"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "615324020006317",
+   "produto": "NOVALGINA",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "186200018",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "04/2028"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "541825030211007",
+   "produto": "BENGPRO",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102351444",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "11/2034"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "615324020004617",
+   "produto": "MUCOSOLVAN",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "186200017",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "06/2035"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "515125040014507",
+   "produto": "PROCTOCAPS",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Fitoterápico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "106890001",
+    "situacao": "Ativo",
+    "categoria": "Fitoterápico",
+    "vencimento": "03/2036"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "540426060017507",
+   "produto": "DIPIRONA",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "138410082",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "10/2035"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "506423040052307",
+   "produto": "XAROPE CIMETOSSE",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "143810287",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "01/2033"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "501601902165313",
+   "produto": "MOMENT",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Específico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "101180135",
+    "situacao": "Ativo",
+    "categoria": "Específico",
+    "vencimento": "01/2028"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "527925090049007",
+   "produto": "AGIIGRIP DUO",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "141070666",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "07/2035"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "507710204166118",
+   "produto": "DICLOFENACO SÓDICO",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102350785",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "09/2035"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "540415080009304",
+   "produto": "BUSCOPLEX COMPOSTO",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "138410066",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "06/2035"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "509020010022407",
+   "produto": "GENGIMIN",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Fitoterápico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "103900185",
+    "situacao": "Ativo",
+    "categoria": "Fitoterápico",
+    "vencimento": "10/2028"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "504611401139127",
+   "produto": "IBUPROFENO",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "155840040",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "10/2035"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "615325110008607",
+   "produto": "NOVALGINA FLASH",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "186200023",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "09/2035"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "510821080017407",
+   "produto": "DIPIRONA SODICA",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "120190125",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "03/2027"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "615324020004717",
+   "produto": "MUCOSOLVAN",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "186200017",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "06/2035"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "500424070008407",
+   "produto": "POLARAX",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "144930069",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "05/2027"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "508026101111113",
+   "produto": "DICLORIDRATO DE LEVOCETIRIZINA",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100431124",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "05/2035"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "539625040006107",
+   "produto": "NICORETTE",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Específico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "157211210",
+    "situacao": "Ativo",
+    "categoria": "Específico",
+    "vencimento": "05/2029"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "538822020109807",
+   "produto": "DORILEN DIP",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "167730673",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "01/2032"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "540125090005807",
+   "produto": "LUFTAGASTRO DUPLA AÇÃO",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Específico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "173900014",
+    "situacao": "Ativo",
+    "categoria": "Específico",
+    "vencimento": "11/2034"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "528525010216907",
+   "produto": "ATIOVIL",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "125680350",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "12/2034"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "525011802161111",
+   "produto": "SULFATO DE NEOMICINA + BACITRACINA",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "183260075",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "03/2036"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "538816901111417",
+   "produto": "DORILEN",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "167730210",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "11/2029"
+   },
+   "esperado": "isento"
+  },
+  {
+   "id": "540921020045303",
+   "produto": "ADDERA D3",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Específico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "178170028",
+    "situacao": "Ativo",
+    "categoria": "Específico",
+    "vencimento": "09/2028"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "500903401160319",
+   "produto": "TOBRADEX",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100681098",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "08/2035"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "526226070020707",
+   "produto": "TD FILA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "104810166",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "02/2036"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "509019120022207",
+   "produto": "FLEBON",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Fitoterápico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "103900181",
+    "situacao": "Ativo",
+    "categoria": "Fitoterápico",
+    "vencimento": "01/2036"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "508024050181804",
+   "produto": "INVOLU",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100431493",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "12/2033"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "569925110015904",
+   "produto": "RYRI",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "165070042",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "08/2035"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "517023070006306",
+   "produto": "LAFEPE FUMARATO DE TENOFOVIR DESOPROXILA + LAMIVUDINA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "101830155",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "05/2033"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "552921020136403",
+   "produto": "NIENZA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105730757",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "01/2031"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "543823090075104",
+   "produto": "ENJOVIX FLASH",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "135170069",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "05/2033"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "513423050030606",
+   "produto": "CAPTOPRIL",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100630288",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "01/2033"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "552920020114617",
+   "produto": "CILOSTAZOL",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105730553",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "03/2028"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "510500301114417",
+   "produto": "FOLIN",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Específico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "104430020",
+    "situacao": "Ativo",
+    "categoria": "Específico",
+    "vencimento": "08/2028"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "526121070143004",
+   "produto": "GLAMIGAN MT",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105830993",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "06/2031"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "524826030013305",
+   "produto": "DOZEMAST TRIO",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Específico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "101550253",
+    "situacao": "Ativo",
+    "categoria": "Específico",
+    "vencimento": "10/2035"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "507710207114119",
+   "produto": "DICLOFENACO SODICO",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102351113",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "12/2035"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "526505101111315",
+   "produto": "DIOVAN HCT",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100680097",
+    "situacao": "Ativo",
+    "categoria": "Novo",
+    "vencimento": "04/2028"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "541822070182007",
+   "produto": "TROMETAMOL CETOROLACO",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102351402",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "05/2032"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "528526080261707",
+   "produto": "EMPAGLIFLOZINA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "125680391",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "08/2036"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "607023040095117",
+   "produto": "CABERGOLINA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "118190331",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "08/2036"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "543825060098006",
+   "produto": "RIVAROXABANA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "135170084",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "04/2035"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "607024120117617",
+   "produto": "AGLITIL",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "118190297",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "06/2030"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "526124080180806",
+   "produto": "APIXABANA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105831045",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "05/2034"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "526124110185003",
+   "produto": "KETHOL",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "105831047",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "07/2034"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "538821010100207",
+   "produto": "TORFLAY",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "167730653",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "10/2030"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "538820100090107",
+   "produto": "NAXXAGRAN",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "167730651",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "07/2030"
+   },
+   "esperado": "prescricao"
+  },
+  {
+   "id": "524819120007907",
+   "produto": "VITERGAN MASTER",
+   "tarja": null,
+   "tipo": "Específico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "101550205",
+    "situacao": "Inativo",
+    "categoria": "Específico",
+    "vencimento": "04/2029"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "525502501151411",
+   "produto": "VAQTA",
+   "tarja": null,
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100290030",
+    "situacao": "Inativo",
+    "categoria": "Novo",
+    "vencimento": "09/2027"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "538820050074207",
+   "produto": "BERGOX",
+   "tarja": null,
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "167730433",
+    "situacao": "Inativo",
+    "categoria": "Similar",
+    "vencimento": "09/2026"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "531613120072304",
+   "produto": "INDAFIX",
+   "tarja": null,
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "135690648",
+    "situacao": "Inativo",
+    "categoria": "Similar",
+    "vencimento": "10/2026"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "502300304119219",
+   "produto": "ATACAND",
+   "tarja": null,
+   "tipo": "Novo",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "116180095",
+    "situacao": "Inativo",
+    "categoria": "Novo",
+    "vencimento": "02/2028"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "513001801116411",
+   "produto": "IQUEGO- HIDROCLOROTIAZIDA",
+   "tarja": null,
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "108840371",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "11/2026"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "543825100103306",
+   "produto": "LEVETIRACETAM",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "135170087",
+    "situacao": "Inativo",
+    "categoria": "Genérico",
+    "vencimento": "06/2035"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "531614060074103",
+   "produto": "LUMIDERM",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "135690690",
+    "situacao": "Ativo",
+    "categoria": "Similar",
+    "vencimento": "11/2026"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "504503805119317",
+   "produto": "SIFROL",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "103670107",
+    "situacao": "Inativo",
+    "categoria": "Similar",
+    "vencimento": "06/2028"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "509521060031917",
+   "produto": "MEROPENEM",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100410207",
+    "situacao": "Inativo",
+    "categoria": "Genérico",
+    "vencimento": "07/2026"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "541818100091607",
+   "produto": "INSULIV R",
+   "tarja": null,
+   "tipo": "Biológico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102351253",
+    "situacao": "Inativo",
+    "categoria": "Biológico",
+    "vencimento": "03/2028"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "506716110065506",
+   "produto": "MICOFENOLATO DE MOFETILA",
+   "tarja": null,
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102980430",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "04/2026"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "525009601111115",
+   "produto": "PANTOPRAZOL",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "183260187",
+    "situacao": "Inativo",
+    "categoria": "Genérico",
+    "vencimento": "04/2028"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "525421070052706",
+   "produto": "ACICLOVIR",
+   "tarja": null,
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "100890280",
+    "situacao": "Ativo",
+    "categoria": "Genérico",
+    "vencimento": "11/2026"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "533509303119113",
+   "produto": "ATENOLOL",
+   "tarja": null,
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "103920168",
+    "situacao": "Inativo",
+    "categoria": "Genérico",
+    "vencimento": "08/2026"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "525100303118424",
+   "produto": "AS-MED",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "109170039",
+    "situacao": "Inativo",
+    "categoria": "Similar",
+    "vencimento": "12/2028"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "504117080058303",
+   "produto": "DTN-FOL",
+   "tarja": null,
+   "tipo": "Específico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "109740200",
+    "situacao": "Inativo",
+    "categoria": "Específico",
+    "vencimento": "09/2026"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "538808503110411",
+   "produto": "DRYLTAC",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "167730180",
+    "situacao": "Inativo",
+    "categoria": "Similar",
+    "vencimento": "06/2026"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "607024110116206",
+   "produto": "EZETIMIBA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "118190291",
+    "situacao": "Inativo",
+    "categoria": "Genérico",
+    "vencimento": "06/2026"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "507525080028206",
+   "produto": "MIDOSTAURINA",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "151430088",
+    "situacao": "Inativo",
+    "categoria": "Genérico",
+    "vencimento": "09/2034"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "607024020102006",
+   "produto": "ETODOLACO",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "118190278",
+    "situacao": "Inativo",
+    "categoria": "Genérico",
+    "vencimento": "04/2027"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "543825100104206",
+   "produto": "LEVETIRACETAM",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Genérico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "135170087",
+    "situacao": "Inativo",
+    "categoria": "Genérico",
+    "vencimento": "06/2035"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "533015110062204",
+   "produto": "CONIDRIN 3%",
+   "tarja": "Tarja Sem Tarja",
+   "tipo": "Específico",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "104971383",
+    "situacao": "Inativo",
+    "categoria": "Específico",
+    "vencimento": "07/2025"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "507745901114414",
+   "produto": "ROSUVAST",
+   "tarja": "Tarja Vermelha",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "102351160",
+    "situacao": "Inativo",
+    "categoria": "Similar",
+    "vencimento": "06/2026"
+   },
+   "esperado": "registro_inativo"
+  },
+  {
+   "id": "504503802111218",
+   "produto": "SIFROL",
+   "tarja": "Tarja Vermelha sob restrição",
+   "tipo": "Similar",
+   "restricao_hospitalar": false,
+   "anvisa": {
+    "registro": "103670107",
+    "situacao": "Inativo",
+    "categoria": "Similar",
+    "vencimento": "06/2028"
+   },
+   "esperado": "registro_inativo"
+  }
+ ]
+}

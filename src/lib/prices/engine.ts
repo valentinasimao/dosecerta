@@ -16,6 +16,8 @@ export interface EngineResult {
   current: Offer[]
   /** Offers older than their provider's max age — shown only as history, never as current prices. */
   expired: Offer[]
+  /** Offers whose source gives no verification date — never shown as current prices. */
+  undated: Offer[]
 }
 
 const TIMEOUT_MS = 8000
@@ -64,15 +66,22 @@ export function dedupe(offers: Offer[]): Offer[] {
   for (const o of offers) {
     const k = [o.pharmacyId, o.product.ean ?? o.product.sourceProductId ?? o.product.name, o.product.packageQuantity, o.packagePrice, o.kind].join('|')
     const prev = best.get(k)
-    if (!prev || prev.verifiedAt < o.verifiedAt) best.set(k, o)
+    if (!prev || (prev.verifiedAt ?? '') < (o.verifiedAt ?? '')) best.set(k, o)
   }
   return [...best.values()]
 }
 
-/** Rejects offers that can't be shown: no positive price, bad date, or future dates. */
+const isCents = (n: unknown) => n === undefined || (Number.isInteger(n) && (n as number) >= 0)
+
+/** Rejects offers that can't be shown: no positive whole-centavo price, malformed money fields, or a future/invalid date. */
 export function isValidOffer(o: Offer, now = Date.now()): boolean {
-  const t = Date.parse(o.verifiedAt)
-  return Number.isInteger(o.packagePrice) && o.packagePrice > 0 && !Number.isNaN(t) && t <= now + 5 * 60_000
+  if (!(Number.isInteger(o.packagePrice) && o.packagePrice > 0)) return false
+  if (!isCents(o.fullPrice) || !isCents(o.deliveryFee) || !isCents(o.freeDeliveryFrom)) return false
+  if (o.verifiedAt !== undefined) {
+    const t = Date.parse(o.verifiedAt)
+    if (Number.isNaN(t) || t > now + 5 * 60_000) return false
+  }
+  return true
 }
 
 export async function fetchAllOffers(providers: PriceProvider[], q: PriceQuery, opts: { now?: number; timeoutMs?: number } = {}): Promise<EngineResult> {
@@ -85,14 +94,20 @@ export async function fetchAllOffers(providers: PriceProvider[], q: PriceQuery, 
   )
   const current: Offer[] = []
   const expired: Offer[] = []
+  const undated: Offer[] = []
   for (const { provider, status } of outcomes) {
     if (status.state !== 'ok') continue
     const p = providers.find((x) => x.id === provider.id)!
     for (const o of status.offers) {
       if (!isValidOffer(o, now)) continue
+      // Freshness comes only from the source's own date, never from when we imported it.
+      if (!o.verifiedAt) {
+        undated.push(o)
+        continue
+      }
       const age = (now - Date.parse(o.verifiedAt)) / 60_000
       ;(age > p.maxAgeMinutes ? expired : current).push(o)
     }
   }
-  return { outcomes, current: dedupe(current), expired: dedupe(expired) }
+  return { outcomes, current: dedupe(current), expired: dedupe(expired), undated: dedupe(undated) }
 }

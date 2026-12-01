@@ -51,6 +51,17 @@ Awin asks for a small deposit, which is refunded with your first commission paym
    format (especially whether it carries **EAN**) isn't publicly documented. Without EAN, offers can't be matched
    safely.
 
+### After each approval: add the pharmacy to the allowlist
+
+Offers are published **only** for merchants listed in `pipeline/ofertas/comerciantes.json` (V0.4). For each approved
+programme, confirm the merchant ID and the shop's domain in the Awin dashboard, then edit the entry:
+
+```json
+"64086": { "nome": "Pague Menos", "dominios": ["paguemenos.com.br"], "status": "aprovado em DD/MM/AAAA" }
+```
+
+Promofarma (120659) is not in the list, because it wasn't confirmed to sell in Brazil.
+
 ## 4. Store the credentials safely (never in the code)
 
 GitHub → repository → **Settings → Secrets and variables → Actions → New repository secret**:

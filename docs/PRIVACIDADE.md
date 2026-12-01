@@ -32,7 +32,7 @@ location, device identifiers.
 | Backups | A readable JSON file with health data | **Password-encrypted by default** (AES-256-GCM, PBKDF2-SHA-256 600k). The plain export is behind a warning. | Weak passwords; a lost password means a lost backup |
 | Calendar (.ics) | Event titles with medicine names synced to Google or iCloud | "Sem nomes" option gives generic titles. Download is manual. | Default still shows names (the person chooses). The private option is explained in Seus dados. |
 | Notifications | Medicine names on the lock screen | **Private by default** since V0.4 ("Hora do remédio") | Opt-in to names |
-| External links (pharmacy searches) | The pharmacy site sees the searched name and the referrer `github.io` | `rel="noopener noreferrer"`. Only the barcode or the product name and strength is sent, never the prescribed dose or anything about the person. | Pharmacy's own tracking once opened |
+| External links (pharmacy searches) | The pharmacy site sees the searched barcode or name (the referrer is suppressed) | `rel="noopener noreferrer"`. Only the barcode or the product name and strength is sent, never the prescribed dose or anything about the person. | Pharmacy's own tracking once opened |
 | Catalogue fetches | The host can see which shard was requested (barcode lookup) | Shards hold ~1% of the catalogue each; the full search index is one file for everyone | The host can infer "one of ~270 presentations" |
 | Price feeds | none (static public files) | Feeds are built server-side; no per-user request | — |
 | Service worker caches | Public files only | — | — |

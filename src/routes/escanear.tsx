@@ -1,3 +1,4 @@
+import { gtinValid } from '@/lib/gtin'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { AppHeader, Card } from '@/components/ui'
@@ -154,6 +155,12 @@ function ScanResult({ codigo }: { codigo: string }) {
   return (
     <Shell>
       <div className="muted small">Código {codigo}</div>
+      {!gtinValid(codigo) && (
+        <div className="notice" style={{ margin: '8px 0' }} role="status">
+          O último dígito (verificador) deste código não confere. Ele pode ter sido digitado ou lido errado — confira com a caixa.
+          {items && items.length > 0 && ' A lista oficial tem um código igual, mas confirme a apresentação pela descrição.'}
+        </div>
+      )}
       {loading && <Card><p className="muted">Procurando no catálogo oficial…</p></Card>}
       {error && (
         <Card>

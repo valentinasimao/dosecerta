@@ -31,21 +31,54 @@
 4. **No promotional wording.** A test fails the build if phrases like "melhor remédio", "compre já" or "aproveite"
    appear in the app (`src/lib/wording.test.ts`). Neutral labels only ("menor valor por unidade registrado").
 5. **Full price next to any discount**, when discounts are enabled. Conditions (club, coupon, PBM) are named.
-6. **Regulatory switches per category** (`src/config/regulatorio.ts`), applied by `src/lib/regulatory.ts`:
+6. **Regulatory switches per category.** The single source is `src/config/regulatorio.json`. The app reads it via
+   `src/config/regulatorio.ts` and `src/lib/regulatory.ts`. The **server-side feed generator** reads the same file via
+   `pipeline/ofertas/regulatorio.py`. A parity test checks that both classify 175 real catalogue rows identically.
 
-| Category (from CMED tarja / tipo + ANVISA category) | Retail price list | Sorting by price | Affiliate links | Discounts | Pharmacy links |
-|---|---|---|---|---|---|
-| Isento de prescrição | on | on | **off** | on (with full price) | on |
-| Venda sob prescrição | on (neutral, alphabetical) | **off** | **off** | **off** | on |
-| Biológico (e.g. enoxaparina) | **off** | off | off | off | on (search only) |
-| Controlado / retenção de receita | **off** | off | off | off | **off** |
-| Categoria desconhecida | on (neutral) | off | off | off | on |
+| Category (most restrictive wins, in this order) | Rows in CMED 09/10/2026 | Retail price list | Sorting by price | Affiliate links | Discounts | Pharmacy links |
+|---|---|---|---|---|---|---|
+| Uso restrito a hospitais (CMED field) or radiopharmaceutical | 3,968 | **off** | off | off | off | **off** |
+| Registro inativo/vencido (ANVISA `situação` ≠ Ativo, or expiry month passed) | 1,436 | **off** | off | off | off | **off** |
+| Controlado (tarja preta / vermelha "sob restrição") | 5,360 | **off** | off | off | off | **off** |
+| Biológico / terapia avançada (e.g. enoxaparina) | 1,007 | **off** | off | off | off | on (search only) |
+| **Categoria desconhecida** (no tarja in the list) | 2,660 | **off** (V0.4; was on) | off | off | off | **off** (V0.4) |
+| Venda sob prescrição | 10,561 | on (neutral, alphabetical) | **off** | **off** | **off** | on |
+| Isento de prescrição | 1,643 | on | on | **off** | on (only with verified full price) | on |
 
+   The counts are after precedence (a hospital-only biological counts as hospital). The audit's figures (4,610
+   without tarja, 3,968 hospital) are the raw source counts before precedence.
    Each switch can be changed independently after legal review, by editing one reviewed file.
 7. **Your own history is always available.** Recording and reviewing what *you* paid is personal record-keeping, not
    advertising, and it works for every category.
 8. **No health data in links.** Pharmacy links carry no information about the person's medications. Affiliate
    networks see only a click, which is relevant to LGPD art. 11 §4.
+
+### Offer-level rules (V0.4), enforced in the app *and* when generating public files
+
+- **Promotions:**
+  - A price marked as a sale without a verified full price is never published or shown (art. 11 §4).
+  - Where discounts are off (all categories except OTC), any promotional or conditional price is suppressed rather
+    than re-labelled.
+- **Affiliate URLs:** never written to generated files while `links_de_afiliado_habilitados` is `false`. The app
+  strips them too.
+- **Merchants:** only merchants in `pipeline/ofertas/comerciantes.json` are published, with the name from that file.
+  Links are kept only if they are `https` on the merchant's own domains (no credentials, ports or IP hosts).
+- **Barcodes:**
+  - GTIN check digits are validated.
+  - A barcode shared by more than one presentation (161 in the current list) is quarantined, because the offer
+    can't be attributed safely.
+  - 100 barcodes *in the official list itself* fail the check digit. They are kept for scanning (the box may carry
+    the same code), and the scanner warns when a typed or read code fails the check.
+- **Dates:**
+  - `verifiedAt` is only the source's own date.
+  - The import time is stored separately as `importedAt`.
+  - An offer without a source date is never shown as a current price.
+- **Availability and region:**
+  - Out-of-stock offers are excluded from ordering and purchase calculations.
+  - The current feed sources have no CEP-specific prices, and the screen says so instead of showing a CEP field.
+
+Nothing in this section is a claim of legal compliance. It is the most conservative technical reading until a
+lawyer answers section 3.
 
 ## 3. Open questions for legal review (please take this list to the lawyer)
 

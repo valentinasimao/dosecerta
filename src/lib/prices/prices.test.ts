@@ -140,6 +140,12 @@ describe('price engine', () => {
     expect(r.current.map((o) => o.pharmacyName)).toEqual(['Farmácia A'])
     expect(r.expired.map((o) => o.pharmacyName)).toEqual(['Farmácia C'])
   })
+  it('an offer without a source date is never current, however recently it was imported', async () => {
+    const undated = { ...C, id: 'u', verifiedAt: undefined, importedAt: new Date(NOW - 60_000).toISOString() }
+    const r = await fetchAllOffers([provider('p', async () => ({ state: 'ok', offers: [A, undated], fetchedAt: '' }), 60)], q, { now: NOW })
+    expect(r.current.map((o) => o.id)).toEqual([A.id])
+    expect(r.undated.map((o) => o.id)).toEqual(['u'])
+  })
   it('missing, zero, fractional-cent and future-dated prices are dropped', async () => {
     const bad = [
       { ...A, id: '1', packagePrice: 0 },
