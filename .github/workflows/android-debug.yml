@@ -1,0 +1,37 @@
+# Builds an Android DEBUG .apk for installing on your own phone (developer testing only).
+# Debug builds are signed with a throwaway debug key generated on the runner; they are not
+# for Google Play. Nothing is published. Free on GitHub's standard Linux runners.
+name: Android build (debug, manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Gradle assembleDebug
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DoseCerta-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7

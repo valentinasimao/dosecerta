@@ -1,0 +1,43 @@
+# Builds an UNSIGNED iOS app (.ipa) on GitHub's macOS runner, for people without a Mac.
+# The file is signed on your own computer with your free Apple ID by a sideloading tool
+# (see docs/GUIA_IPHONE.md, "Caminho B"). Nothing is signed or published here, and no Apple
+# credentials are stored in GitHub.
+# Cost: free on public repositories. On a PRIVATE repository macOS minutes count 10x against
+# the free allowance — check before running.
+name: iOS build (unsigned, manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync ios
+      - name: Build without code signing
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry DoseCerta-sem-assinatura.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DoseCerta-ios-sem-assinatura
+          path: DoseCerta-sem-assinatura.ipa
+          retention-days: 7

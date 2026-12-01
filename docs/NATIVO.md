@@ -38,6 +38,9 @@
 
 ## Build for Android (free)
 
+> V0.5: the step-by-step guides are **docs/GUIA_IPHONE.md** (start here; iPhone first) and **docs/GUIA_ANDROID.md**. The sections below are the short technical version.
+
+
 Requirements:
 
 - [Android Studio](https://developer.android.com/studio), which includes the SDK and JDK 21;
