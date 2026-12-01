@@ -188,13 +188,13 @@ function NotificationSettings() {
       </p>
       <button
         className="btn outline block mt"
-        onClick={() => download('dosecerta-lembretes.ics', buildIcs(activeMeds(s), s.logs, s.profiles, new Date(), { private: !!s.settings.icsPrivate }), 'text/calendar')}
+        onClick={() => download('dosecerta-lembretes.ics', buildIcs(activeMeds(s), s.logs, s.profiles, new Date(), { private: s.settings.icsPrivate !== false }), 'text/calendar')}
         disabled={activeMeds(s).length === 0}
       >
         📅 Adicionar lembretes ao calendário
       </button>
       <label className="check mt">
-        <input type="checkbox" checked={!!s.settings.icsPrivate} onChange={(e) => setIcsPrivate(e.target.checked)} />
+        <input type="checkbox" checked={s.settings.icsPrivate !== false} onChange={(e) => setIcsPrivate(e.target.checked)} />
         <span className="small">Esconder nomes dos remédios no calendário (título genérico “Lembrete DoseCerta”)</span>
       </label>
       <p className="muted small">

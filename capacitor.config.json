@@ -2,8 +2,18 @@
   "appId": "br.com.dosecerta.app",
   "appName": "DoseCerta",
   "webDir": "dist",
-  "ios": { "contentInset": "always" },
+  "ios": {
+    "contentInset": "always"
+  },
   "plugins": {
-    "LocalNotifications": { "iconColor": "#00C896" }
+    "LocalNotifications": {
+      "iconColor": "#00C896"
+    }
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
   }
 }

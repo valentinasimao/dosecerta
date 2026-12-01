@@ -11,3 +11,12 @@ __pycache__/
 # Price offers are generated at deploy time from authorised feeds (never committed)
 public/ofertas/
 capturas/
+
+# Signing material must never be committed (store distribution, later)
+*.keystore
+*.jks
+*.p12
+*.p8
+*.mobileprovision
+*.cer
+android/key.properties

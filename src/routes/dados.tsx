@@ -52,7 +52,7 @@ function Dados() {
           <span>Notificações sem o nome do remédio (aparecem na tela bloqueada)</span>
         </label>
         <label className="check">
-          <input type="checkbox" checked={!!s.settings.icsPrivate} onChange={(e) => setIcsPrivate(e.target.checked)} />
+          <input type="checkbox" checked={s.settings.icsPrivate !== false} onChange={(e) => setIcsPrivate(e.target.checked)} />
           <span>Eventos do calendário sem o nome do remédio (o calendário pode estar sincronizado com Google ou iCloud)</span>
         </label>
       </Card>

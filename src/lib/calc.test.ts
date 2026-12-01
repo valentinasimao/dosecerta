@@ -108,10 +108,11 @@ describe('temporary treatments', () => {
   it('calendar events stop on the end date and can hide names', () => {
     const ics = buildIcs([temp], [], [{ id: 'p1', name: 'Eu', color: '' }], now)
     expect(ics).toContain('RRULE:FREQ=DAILY;UNTIL=20261205T235959')
-    expect(ics).toContain('SUMMARY:💊 Atenolol 25mg')
+    expect(ics).toContain('SUMMARY:Lembrete: Atenolol 25mg')
+    expect(ics).not.toContain('DESCRIPTION:Tomar') // neutral: points to the record
     const priv = buildIcs([temp], [], [{ id: 'p1', name: 'Eu', color: '' }], now, { private: true })
     expect(priv).not.toContain('Atenolol')
-    expect(priv).toContain('Lembrete DoseCerta')
+    expect(priv).toContain('Lembrete de tratamento (DoseCerta)')
     expect(buildIcs([{ ...temp, endDate: '2026-11-30' }], [], [], now)).not.toContain('BEGIN:VEVENT')
   })
   it('weekly schedules keep their days and start date', () => {

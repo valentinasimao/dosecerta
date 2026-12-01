@@ -5,6 +5,13 @@ import os; os.makedirs(S, exist_ok=True)
 results=[]; errors=[]
 def ok(name, cond, extra=''):
     results.append((name,bool(cond))); print(('PASS ' if cond else 'FAIL ')+name, extra)
+def wait_ean(pg, timeout=60):
+    import time
+    end=time.time()+timeout
+    while time.time()<end:
+        if pg.evaluate("(JSON.parse(localStorage.getItem('dosecerta:catalogo-offline')||'{}').ean===true)"): return True
+        pg.wait_for_timeout(500)
+    raise AssertionError('barcode index not saved')
 def st(pg): return pg.evaluate("JSON.parse(localStorage.getItem('dosecerta:v1'))")
 seed={"version":1,"profiles":[{"id":"p1","name":"Eu","color":"#00C896"}],"activeProfileId":"p1",
  "meds":[{"id":"m1","profileId":"p1","name":"Losartana 50 mg","unit":"comprimido","dosePerTake":1,"times":["23:58"],"daysOfWeek":[],"stock":10,"refillDays":7,"prices":[{"id":"r1","store":"Farmácia","price":25.9,"units":30,"bought":True,"date":"2026-11-20T10:00:00Z"}],"createdAt":"2026-11-25T07:00:00Z"}],
@@ -18,7 +25,7 @@ with sync_playwright() as p:
     pg.goto(BASE); pg.evaluate("d=>localStorage.setItem('dosecerta:v1',JSON.stringify(d))", seed); pg.reload()
     pg.evaluate("navigator.serviceWorker.ready.then(()=>true)")
     pg.goto(BASE+'#/buscar?q=enoxaparina'); pg.wait_for_selector('.cat-group', timeout=60000)
-    pg.wait_for_function("JSON.parse(localStorage.getItem('dosecerta:catalogo-offline')||'{}').ean===true", timeout=60000)
+    wait_ean(pg)
     ok('barcode index pre-saved automatically after first search', True)
     pg.goto(BASE+'#/dados'); pg.click('text=Baixar catálogo completo'); pg.wait_for_selector('text=Catálogo completo salvo', timeout=120000)
     ok('full catalogue saved for offline use', True)
@@ -83,7 +90,7 @@ with sync_playwright() as p:
     pg.goto(BASE); pg.evaluate("d=>localStorage.setItem('dosecerta:v1',JSON.stringify(d))", seed); pg.reload()
     pg.evaluate("navigator.serviceWorker.ready.then(()=>true)")
     pg.goto(BASE+'#/buscar?q=dipirona'); pg.wait_for_selector('.cat-group', timeout=60000)
-    pg.wait_for_function("JSON.parse(localStorage.getItem('dosecerta:catalogo-offline')||'{}').ean===true", timeout=60000)
+    wait_ean(pg)
     pg.goto(BASE+'#/escanear'); pg.wait_for_timeout(500)
     ctx.set_offline(True)
     pg.goto(BASE+'#/escanear?codigo=7896676433548'); pg.wait_for_timeout(2500)

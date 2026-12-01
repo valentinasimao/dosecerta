@@ -39,7 +39,7 @@ nav {
   border-bottom: 1px solid rgba(255,255,255,.06);
 }
 .nav-logo {
-  font-family: 'Fraunces', serif;
+  font-family: 'Fraunces Variable', 'Fraunces', serif;
   font-size: 22px;
   font-weight: 700;
   color: #fff;
@@ -121,7 +121,7 @@ nav {
   margin-bottom: 12px;
 }
 .section-title {
-  font-family: 'Fraunces', serif;
+  font-family: 'Fraunces Variable', 'Fraunces', serif;
   font-size: clamp(32px, 4vw, 50px);
   font-weight: 900;
   line-height: 1.1;
@@ -190,7 +190,7 @@ nav {
   50% { opacity: .5; transform: scale(1.3); }
 }
 .hero h1 {
-  font-family: 'Fraunces', serif;
+  font-family: 'Fraunces Variable', 'Fraunces', serif;
   font-size: clamp(42px, 5vw, 68px);
   font-weight: 900;
   line-height: 1.05;
@@ -215,7 +215,7 @@ nav {
 }
 .stat-item strong {
   display: block;
-  font-family: 'Fraunces', serif;
+  font-family: 'Fraunces Variable', 'Fraunces', serif;
   font-size: 28px;
   font-weight: 700;
   color: #fff;
@@ -261,7 +261,7 @@ nav {
 }
 .phone-greeting { font-size: 12px; color: rgba(255,255,255,.5); margin-bottom: 2px; }
 .phone-name {
-  font-family: 'Fraunces', serif;
+  font-family: 'Fraunces Variable', 'Fraunces', serif;
   font-size: 20px;
   font-weight: 700;
   color: #fff;
@@ -338,7 +338,7 @@ nav {
   50% { transform: translateY(-8px) rotate(-1deg); }
 }
 .float-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); margin-bottom: 6px; }
-.float-price { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 700; color: var(--navy); }
+.float-price { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 22px; font-weight: 700; color: var(--navy); }
 .float-savings { font-size: 11px; color: var(--pill-dark); margin-top: 2px; }
 .float-alert-icon { font-size: 20px; margin-bottom: 4px; }
 .float-alert-msg { font-size: 12px; font-weight: 500; color: var(--navy); line-height: 1.4; }
@@ -366,7 +366,7 @@ section.features { padding: 100px 80px; background: var(--cream); }
 .feature-card.accent .feature-desc { color: var(--text-muted); }
 .feature-emoji { font-size: 32px; margin-bottom: 20px; display: block; }
 .feature-title {
-  font-family: 'Fraunces', serif;
+  font-family: 'Fraunces Variable', 'Fraunces', serif;
   font-size: 22px;
   font-weight: 700;
   margin-bottom: 10px;
@@ -405,7 +405,7 @@ section.how {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Fraunces', serif;
+  font-family: 'Fraunces Variable', 'Fraunces', serif;
   font-weight: 700;
   font-size: 16px;
   color: var(--pill);
@@ -422,7 +422,7 @@ section.how {
   border: 1px solid rgba(255,255,255,.08);
 }
 .price-table-title {
-  font-family: 'Fraunces', serif;
+  font-family: 'Fraunces Variable', 'Fraunces', serif;
   font-size: 18px;
   font-weight: 700;
   color: #fff;
@@ -456,7 +456,7 @@ section.how {
 .pharmacy-name { font-size: 14px; font-weight: 500; color: #fff; }
 .pharmacy-delivery { font-size: 11px; color: var(--text-muted); }
 .price-value { text-align: right; }
-.price-amount { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 700; color: #fff; }
+.price-amount { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 18px; font-weight: 700; color: #fff; }
 .price-best-badge { font-size: 10px; color: var(--pill); font-weight: 500; }
 .price-tip {
   margin-top: 16px;
@@ -533,7 +533,7 @@ section.cta-section::before {
 }
 .cta-label { display: block; margin-bottom: 16px; color: var(--pill); }
 .cta-title {
-  font-family: 'Fraunces', serif;
+  font-family: 'Fraunces Variable', 'Fraunces', serif;
   font-size: clamp(36px, 5vw, 58px);
   font-weight: 900;
   color: #fff;
@@ -621,7 +621,7 @@ section.cta-section::before {
 .buscar-header { margin-bottom: 48px; }
 
 .buscar-title {
-  font-family: 'Fraunces', serif;
+  font-family: 'Fraunces Variable', 'Fraunces', serif;
   font-size: clamp(32px, 5vw, 52px);
   font-weight: 900;
   line-height: 1.1;
@@ -792,7 +792,7 @@ section.cta-section::before {
 
 .result-right { text-align: right; flex-shrink: 0; }
 .result-price {
-  font-family: 'Fraunces', serif;
+  font-family: 'Fraunces Variable', 'Fraunces', serif;
   font-size: 20px;
   font-weight: 700;
   color: var(--navy);

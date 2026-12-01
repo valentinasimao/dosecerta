@@ -27,9 +27,9 @@
   align-items: center;
   gap: 12px;
 }
-.app-logo { font-family: 'Fraunces', serif; font-size: 21px; font-weight: 700; color: #fff; text-decoration: none; }
+.app-logo { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 21px; font-weight: 700; color: #fff; text-decoration: none; }
 .app-logo span { color: var(--pill); }
-.app-title { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 700; flex: 1; margin: 0; line-height: 1.2; color: #fff; }
+.app-title { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 20px; font-weight: 700; flex: 1; margin: 0; line-height: 1.2; color: #fff; }
 .app-header .app-logo { flex: 1; }
 .profile-pill {
   display: inline-flex; align-items: center; gap: 7px;
@@ -50,7 +50,7 @@
 /* Greeting */
 .hello { margin-top: 6px; }
 .hello-small { color: var(--text-muted); font-size: 14px; }
-.hello-name { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 700; line-height: 1.15; }
+.hello-name { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 26px; font-weight: 700; line-height: 1.15; }
 
 /* Chips */
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
@@ -65,7 +65,7 @@
 
 /* Cards */
 .card { background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 1px 2px rgba(13,27,42,.06); }
-.card h2 { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.card h2 { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
 .card.soft { background: var(--cream-dark); box-shadow: none; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
 .card-head h2 { margin: 0; }
@@ -97,7 +97,7 @@
 /* Next dose (mirrors the landing-page phone mockup) */
 .next-card { background: var(--navy); color: #fff; border-radius: 20px; padding: 18px; }
 .next-label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--pill); }
-.next-name { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 700; margin: 4px 0; }
+.next-name { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 24px; font-weight: 700; margin: 4px 0; }
 .next-time { color: rgba(255,255,255,.7); font-size: 14px; }
 .next-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-top: 14px; }
 
@@ -149,8 +149,8 @@
 
 /* Detail */
 .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 6px; }
-.detail-name { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 700; line-height: 1.15; color: var(--navy); margin: 0; }
-.stock-big { font-family: 'Fraunces', serif; font-size: 40px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+.detail-name { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 26px; font-weight: 700; line-height: 1.15; color: var(--navy); margin: 0; }
+.stock-big { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 40px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
 .stock-big span { font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 400; color: var(--text-muted); }
 
 .price-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--cream-dark); }
@@ -175,7 +175,7 @@
 }
 .field input:focus, .field select:focus, .field textarea:focus, .searchbar input:focus { outline: none; border-color: var(--pill); }
 .group { border: 0; background: #fff; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-.group legend { font-family: 'Fraunces', serif; font-weight: 700; font-size: 17px; float: left; width: 100%; margin-bottom: 2px; }
+.group legend { font-family: 'Fraunces Variable', 'Fraunces', serif; font-weight: 700; font-size: 17px; float: left; width: 100%; margin-bottom: 2px; }
 .form > .field, .form > .row2 { background: transparent; }
 .presets { display: flex; flex-wrap: wrap; gap: 8px; }
 .times { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
@@ -255,10 +255,10 @@
 
 /* Catalogue */
 .tiny { font-size: 12px; }
-.section-h { font-family: 'Fraunces', serif; font-size: 18px; margin: 4px 0 0; color: var(--navy); }
+.section-h { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 18px; margin: 4px 0 0; color: var(--navy); }
 .pres-card { background: #fff; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 1px 2px rgba(13,27,42,.06); }
 .pres-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-.pres-name { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 700; line-height: 1.15; }
+.pres-name { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 22px; font-weight: 700; line-height: 1.15; }
 .pres-facts { display: flex; flex-wrap: wrap; gap: 6px; }
 .pres-facts span { background: #E6FAF4; color: var(--navy); border-radius: 100px; padding: 4px 10px; font-size: 13px; }
 .pres-raw { font-size: 12px; color: var(--text-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--cream); border-radius: 8px; padding: 6px 8px; overflow-wrap: anywhere; }
@@ -274,7 +274,7 @@
 .cat-row-main { flex: 1; min-width: 0; }
 .cat-row-price { display: flex; flex-direction: column; align-items: flex-end; flex: none; white-space: nowrap; }
 .reg-price { margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--cream); }
-.reg-price-big { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 700; }
+.reg-price-big { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 30px; font-weight: 700; }
 .facts { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 8px 12px; font-size: 14px; margin: 8px 0 12px; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
@@ -300,7 +300,7 @@
 .cond { color: #9A7400; }
 .empty-prices { background: var(--cream); border-radius: 12px; padding: 12px 14px; }
 .sources ul { margin: 8px 0 0 18px; display: flex; flex-direction: column; gap: 4px; }
-.h3 { font-family: 'Fraunces', serif; font-size: 16px; margin: 0; }
+.h3 { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 16px; margin: 0; }
 .hist { list-style: none; display: flex; flex-direction: column; }
 .hist li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--cream-dark); font-size: 14px; }
 .hist li:first-child { border-top: 0; }
@@ -320,7 +320,7 @@
 .notice.info { background: #E8F1FF; }
 .archived summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--navy, #0D1B2A); color: #fff; }
-.boot-mark { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 700; }
+.boot-mark { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 28px; font-weight: 700; }
 .boot-text { opacity: .75; font-size: 14px; }
 .pad { padding: 0 16px 8px; }
 .copy-row { display: block !important; }

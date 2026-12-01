@@ -45,8 +45,11 @@ export function buildIcs(
       const rule = med.daysOfWeek.length
         ? `RRULE:FREQ=WEEKLY;BYDAY=${med.daysOfWeek.map((d) => WD[d]).join(',')}${until}`
         : `RRULE:FREQ=DAILY${until}`
-      const title = opts.private ? '💊 Lembrete DoseCerta' : `💊 ${med.name}${who}`
-      const desc = opts.private ? 'Abra o DoseCerta para ver o lembrete.' : `Tomar ${units(med.dosePerTake, med.unit)}.${med.notes ? ' ' + med.notes : ''}`
+      // Calendar alarms can't be withdrawn when a dose is confirmed: neutral wording that points to the record.
+      const title = opts.private ? 'Lembrete de tratamento (DoseCerta)' : `Lembrete: ${med.name}${who}`
+      const desc = opts.private
+        ? 'Você tem um lembrete de tratamento. Confira seu registro no DoseCerta.'
+        : `Cadastrado conforme a receita: ${units(med.dosePerTake, med.unit)}. Confira no DoseCerta se esta dose já foi registrada.${med.notes ? ' ' + med.notes : ''}`
       lines.push(
         'BEGIN:VEVENT',
         `UID:dose-${med.id}-${time}@dosecerta`,
