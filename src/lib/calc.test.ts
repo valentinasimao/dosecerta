@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { forecast, scheduleFor, dailyUnits, unitPrice } from './calc'
+import { forecast, scheduleFor, dailyUnits, unitPrice, doseHistory, historySummary } from './calc'
 import type { DoseLog, Medication } from './types'
 
 function med(p: Partial<Medication> = {}): Medication {
@@ -120,3 +120,31 @@ describe('temporary treatments', () => {
     expect(w).toContain('DTSTART:20261210T080000')
   })
 })
+
+describe('dose history and missed doses', () => {
+  const now = new Date(2026, 11, 3, 12, 0)
+  const m = med({ times: ['08:00', '20:00'], createdAt: new Date(2026, 11, 1, 10, 0).toISOString() })
+  const log = (date: string, time: string, status: 'taken' | 'skipped') => ({ id: date + time, medId: m.id, date, time, status, at: `${date}T${time}:05` })
+
+  it('taken, skipped and not registered doses since the medication was added', () => {
+    const h = doseHistory([m], [log('2026-12-01', '20:00', 'taken'), log('2026-12-02', '08:00', 'skipped')], new Date(2026, 10, 25), now)
+    expect(h.map((x) => `${x.date} ${x.time} ${x.status}`)).toEqual([
+      '2026-12-03 08:00 missed',
+      '2026-12-02 20:00 missed',
+      '2026-12-02 08:00 skipped',
+      '2026-12-01 20:00 taken',
+    ]) // 1 Dec 08:00 was before the medication was added → not counted
+    expect(historySummary(h)).toEqual({ total: 4, taken: 1, skipped: 1, missed: 2 })
+  })
+
+  it('a dose within the grace period is not yet "missed"', () => {
+    const h = doseHistory([m], [], new Date(2026, 11, 3), new Date(2026, 11, 3, 8, 45))
+    expect(h).toEqual([])
+  })
+
+  it('respects start/end dates and weekdays', () => {
+    const t = med({ times: ['08:00'], startDate: '2026-12-02', endDate: '2026-12-02', createdAt: '2026-11-01T00:00:00Z' })
+    expect(doseHistory([t], [], new Date(2026, 10, 28), now).map((x) => x.date)).toEqual(['2026-12-02'])
+  })
+})
+

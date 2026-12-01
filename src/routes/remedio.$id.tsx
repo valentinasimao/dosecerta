@@ -143,7 +143,7 @@ function MedDetail() {
       </Card>
 
       <Card>
-        <h2>Como tomar</h2>
+        <div className="card-head"><h2>Como tomar</h2><Link to="/historico" search={{ med: med.id }} className="link small">Histórico de doses</Link></div>
         <p>
           {units(med.dosePerTake, med.unit)} às {med.times.join(', ')}
           <br />

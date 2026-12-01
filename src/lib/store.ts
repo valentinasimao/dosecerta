@@ -415,7 +415,8 @@ export function saveMed(med: Medication) {
     } else if (prev.stock !== next.stock) {
       events = ledger(s, next.id, qty(next.stock - prev.stock), 'edicao', prev.stock)
     }
-    return { ...s, meds: prev ? s.meds.map((m) => (m.id === med.id ? next : m)) : [...s.meds, next], stockEvents: events }
+    const settings = prev || s.settings.onboarded ? s.settings : { ...s.settings, onboarded: true }
+    return { ...s, settings, meds: prev ? s.meds.map((m) => (m.id === med.id ? next : m)) : [...s.meds, next], stockEvents: events }
   })
 }
 

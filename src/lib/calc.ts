@@ -215,3 +215,55 @@ export function parseQty(v: string): number | null {
   const n = Number(t.replace(',', '.'))
   return Number.isFinite(n) ? n : null
 }
+
+export type HistoryStatus = 'taken' | 'skipped' | 'missed'
+
+export interface HistoryEntry {
+  med: Medication
+  date: string
+  time: string
+  when: Date
+  status: HistoryStatus
+  /** When it was marked (taken/skipped). */
+  at?: string
+}
+
+/**
+ * Past scheduled doses between `fromDay` and now, newest first: taken, skipped, or "missed"
+ * (scheduled, more than `graceMinutes` ago, never marked). Only counts doses after the medication
+ * was added to the app and inside its start/end dates — the app can't know about earlier ones.
+ * Purely a record; it never suggests what to do about a missed dose.
+ */
+export function doseHistory(meds: Medication[], logs: DoseLog[], fromDay: Date, now = new Date(), graceMinutes = 60): HistoryEntry[] {
+  const out: HistoryEntry[] = []
+  const byKey = new Map(logs.map((l) => [`${l.medId}|${l.date}|${l.time}`, l]))
+  for (let day = startOfDay(fromDay); day <= now; day = addDays(day, 1)) {
+    const key = dateKey(day)
+    for (const med of meds) {
+      if (!takesOn(med, day)) continue
+      const added = med.createdAt ? new Date(med.createdAt) : null
+      for (const time of med.times) {
+        const when = at(day, time)
+        const log = byKey.get(`${med.id}|${key}|${time}`)
+        if (log) {
+          out.push({ med, date: key, time, when, status: log.status, at: log.at })
+          continue
+        }
+        if (added && !Number.isNaN(added.getTime()) && when < added) continue
+        if ((now.getTime() - when.getTime()) / 60_000 <= graceMinutes) continue
+        out.push({ med, date: key, time, when, status: 'missed' })
+      }
+    }
+  }
+  return out.sort((a, b) => b.when.getTime() - a.when.getTime() || a.med.name.localeCompare(b.med.name))
+}
+
+/** Counts for a period, for a neutral summary ("18 de 20 doses marcadas como tomadas"). */
+export function historySummary(h: HistoryEntry[]) {
+  return {
+    total: h.length,
+    taken: h.filter((x) => x.status === 'taken').length,
+    skipped: h.filter((x) => x.status === 'skipped').length,
+    missed: h.filter((x) => x.status === 'missed').length,
+  }
+}

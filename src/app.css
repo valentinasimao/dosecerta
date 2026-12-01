@@ -327,3 +327,8 @@
 .tbl { width: 100%; border-collapse: collapse; }
 .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 6px 4px; border-bottom: 1px solid #eee; }
 .prose ul { padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+.onboarding h2 { margin-bottom: 4px; }
+.steps { padding-left: 20px; display: grid; gap: 10px; font-size: 14px; margin-top: 12px; }
+.hist-day { font-weight: 600; font-size: 13px; color: var(--muted, #667); margin: 14px 0 6px; text-transform: capitalize; }
+.hist-entry { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eef; }
+.st-taken { color: #0a8f5b; } .st-skipped { color: #8a6d00; } .st-missed { color: #b3261e; }

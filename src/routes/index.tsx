@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { AppHeader, buyByText, Card, ProfileChips, StockPill } from '@/components/ui'
-import { forecast, scheduleFor, units, type Slot } from '@/lib/calc'
-import { backupDue, logDose, profileOf, snoozeBackupReminder, undoDose, useAppState, visibleMeds } from '@/lib/store'
+import { addDays, dateKey, doseHistory, forecast, scheduleFor, units, type Slot } from '@/lib/calc'
+import { backupDue, logDose, profileOf, setOnboarded, snoozeBackupReminder, undoDose, useAppState, visibleMeds } from '@/lib/store'
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -61,10 +61,12 @@ function Home() {
             </div>
           )}
 
+          <UnregisteredDoses now={now} />
+
           <Card>
             <div className="card-head">
               <h2>Hoje</h2>
-              <span className="muted">{done}/{slots.length} doses</span>
+              <span><Link to="/historico" className="link">Histórico</Link> <span className="muted">· {done}/{slots.length} doses</span></span>
             </div>
             {slots.length === 0 ? (
               <p className="muted">Nenhuma dose programada para hoje.</p>
@@ -156,21 +158,62 @@ function SlotRow({ slot, who }: { slot: Slot; who?: string }) {
   )
 }
 
+/** First run: a short guided path to the first medication. */
 function EmptyState() {
+  const s = useAppState()
+  const hasArchived = s.meds.some((m) => m.archivedAt)
+  if (s.settings.onboarded || hasArchived) {
+    return (
+      <Card className="empty">
+        <div className="empty-emoji">💊</div>
+        <h2>Nenhum remédio em uso</h2>
+        <p className="muted">Adicione um remédio para ver as doses de hoje e quando o estoque vai acabar.</p>
+        <div className="stack">
+          <Link to="/escanear" className="btn">Escanear a caixa</Link>
+          <Link to="/novo" className="btn outline">Cadastrar sem a caixa</Link>
+        </div>
+      </Card>
+    )
+  }
   return (
-    <Card className="empty">
-      <div className="empty-emoji">💊</div>
-      <h2>Comece pelo seu primeiro remédio</h2>
-      <p className="muted">
-        Informe a dose, os horários e quanto você tem em casa. O DoseCerta calcula quando vai acabar e avisa
-        antes.
-      </p>
-      <div className="stack">
-        <Link to="/novo" className="btn">Adicionar remédio</Link>
-        <Link to="/escanear" className="btn outline">Escanear a caixa</Link>
+    <Card className="onboarding">
+      <h2>Vamos cadastrar seu primeiro remédio</h2>
+      <p className="muted small">Leva cerca de 2 minutos. Tenha em mãos a caixa e a receita.</p>
+      <ol className="steps">
+        <li>
+          <b>Identifique o remédio.</b> Escaneie o código de barras da caixa ou busque pelo nome — o DoseCerta mostra a apresentação oficial (ANVISA/CMED) para você confirmar.
+        </li>
+        <li>
+          <b>Copie a dose e os horários da receita.</b> O app nunca sugere nem altera doses: você digita exatamente o que o médico prescreveu.
+        </li>
+        <li>
+          <b>Diga quanto tem em casa.</b> Com isso o app calcula até quando o remédio dura e avisa antes de acabar.
+        </li>
+      </ol>
+      <div className="stack mt">
+        <Link to="/escanear" className="btn">Escanear a caixa</Link>
+        <Link to="/buscar" className="btn outline">Buscar pelo nome</Link>
+        <Link to="/novo" className="btn outline">Cadastrar sem a caixa</Link>
       </div>
-      <Link to="/sobre" className="link small">Conheça o DoseCerta →</Link>
+      <p className="muted tiny mt">
+        Seus dados ficam só neste aparelho. <Link to="/privacidade" className="link">Privacidade</Link> ·{' '}
+        <button className="link-btn tiny" onClick={() => setOnboarded()}>Pular introdução</button>
+      </p>
     </Card>
+  )
+}
+
+/** Past doses (before today) that were never marked — a record only, no advice. */
+function UnregisteredDoses({ now }: { now: Date }) {
+  const s = useAppState()
+  const meds = visibleMeds(s)
+  const today = dateKey(now)
+  const missed = doseHistory(meds, s.logs, addDays(now, -7), now).filter((x) => x.status === 'missed' && x.date < today)
+  if (missed.length === 0) return null
+  return (
+    <Link to="/historico" className="notice info" style={{ display: 'block', textDecoration: 'none' }}>
+      {missed.length === 1 ? '1 dose dos últimos 7 dias ficou sem registro.' : `${missed.length} doses dos últimos 7 dias ficaram sem registro.`} Toque para revisar o histórico.
+    </Link>
   )
 }
 

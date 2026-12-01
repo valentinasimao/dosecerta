@@ -10,6 +10,20 @@ import { unlock, watchBackground } from '@/lib/native/lock'
 // Page <head> (title, description, fonts, manifest) lives in index.html — this is a client-side app.
 export const Route = createRootRoute({
   component: Root,
+  errorComponent: ({ error }) => (
+    <main className="screen">
+      <div className="empty" role="alert">
+        <h2>Algo deu errado nesta tela</h2>
+        <p className="muted">Seus dados continuam salvos neste aparelho — este erro não apaga nada.</p>
+        <div className="stack">
+          <button className="btn" onClick={() => location.reload()}>Recarregar o app</button>
+          <a href="#/" className="btn outline">Voltar ao início</a>
+          <a href="#/dados" className="btn outline">Fazer backup dos dados</a>
+        </div>
+        <details className="mt"><summary className="small">Detalhes técnicos</summary><pre className="tiny" style={{ whiteSpace: 'pre-wrap' }}>{String((error as Error)?.message ?? error)}</pre></details>
+      </div>
+    </main>
+  ),
   notFoundComponent: () => (
     <main className="screen">
       <div className="empty">
