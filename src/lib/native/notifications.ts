@@ -2,7 +2,8 @@
  * Native local notifications (Capacitor). Only active inside the Android/iOS app; the web/PWA
  * keeps its in-app reminder loop (src/lib/reminders.ts).
  *
- * Keeps the phone's pending notifications equal to planNotifications():
+ * Keeps the phone's pending notifications equal to planNotifications() (rolling window of single
+ * notifications — confirming a dose removes its reminder at the next sync):
  *   - at start-up, whenever treatment data changes (debounced), and every time the app returns
  *     to the foreground (covers time-zone changes, clock changes and the one-shot horizon);
  *   - after a device restart the plugin restores pending notifications itself (BOOT_COMPLETED).
@@ -12,7 +13,7 @@ import { App } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications, type LocalNotificationSchema } from '@capacitor/local-notifications'
 import { activeMeds, getState, subscribe } from '../store'
-import { LIMITS, planNotifications, type Plan, type PlannedNotification } from './schedule'
+import { HORIZON_DAYS, LIMITS, planNotifications, type Plan, type PlannedNotification } from './schedule'
 
 export type NativePermission = 'granted' | 'denied' | 'prompt' | 'unsupported'
 
@@ -20,13 +21,17 @@ export interface NativeReminderStatus {
   permission: NativePermission
   /** Android 12+: exact alarms allowed (otherwise reminders can be delayed by several minutes). */
   exactAlarms: 'granted' | 'denied' | 'not-applicable'
+  /** Dose notifications currently scheduled on the phone (continuity notice not counted). */
   scheduled: number
-  dropped: number
+  /** Last dose slot covered by scheduled notifications (ISO). After it, the app must be opened again. */
+  coveredUntil?: string
+  /** Dose slots within the horizon left for the next refresh (platform limit). */
+  deferred: number
   lastSync?: string
   error?: string
 }
 
-let status: NativeReminderStatus = { permission: 'unsupported', exactAlarms: 'not-applicable', scheduled: 0, dropped: 0 }
+let status: NativeReminderStatus = { permission: 'unsupported', exactAlarms: 'not-applicable', scheduled: 0, deferred: 0 }
 const listeners = new Set<() => void>()
 const setStatus = (p: Partial<NativeReminderStatus>) => {
   status = { ...status, ...p }
@@ -42,26 +47,24 @@ export const isNative = () => Capacitor.isNativePlatform()
 
 const CHANNEL = 'doses'
 
-/** Converts the plan into the plugin's format. Exported for tests. */
+/** Converts the plan into the plugin's format. Exported for tests. Always a single delivery (never repeating). */
 export function toSchema(n: PlannedNotification): LocalNotificationSchema {
-  const base = {
+  return {
     id: n.id,
     title: n.title,
     body: n.body,
     channelId: CHANNEL,
-    extra: { medId: n.medId, time: n.time },
+    schedule: { at: n.at, allowWhileIdle: true },
+    extra: { kind: n.kind, medIds: n.medIds, time: n.time },
   }
-  if (n.schedule.kind === 'at') return { ...base, schedule: { at: n.schedule.at, allowWhileIdle: true } }
-  const on: { hour: number; minute: number; weekday?: number } = { hour: n.schedule.hour, minute: n.schedule.minute }
-  if (n.schedule.weekday) on.weekday = n.schedule.weekday
-  return { ...base, schedule: { on, repeats: true, allowWhileIdle: true } }
 }
 
 export function currentPlan(now = new Date()): Plan {
   const s = getState()
+  const ios = Capacitor.getPlatform() === 'ios'
   return planNotifications(activeMeds(s), s.logs, now, {
-    limit: Capacitor.getPlatform() === 'ios' ? LIMITS.ios : LIMITS.android,
-    horizonDays: 14,
+    limit: ios ? LIMITS.ios : LIMITS.android,
+    horizonDays: ios ? HORIZON_DAYS.ios : HORIZON_DAYS.android,
     hideNames: s.settings.notifyPrivate !== false,
     profiles: s.profiles,
   })
@@ -99,12 +102,20 @@ export function syncNativeReminders(): Promise<void> {
       const pending = await LocalNotifications.getPending()
       if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) })
       if (permission !== 'granted') {
-        setStatus({ permission, exactAlarms, scheduled: 0, dropped: 0, lastSync: new Date().toISOString(), error: undefined })
+        setStatus({ permission, exactAlarms, scheduled: 0, deferred: 0, coveredUntil: undefined, lastSync: new Date().toISOString(), error: undefined })
         return
       }
       const plan = currentPlan()
       if (plan.notifications.length) await LocalNotifications.schedule({ notifications: plan.notifications.map(toSchema) })
-      setStatus({ permission, exactAlarms, scheduled: plan.notifications.length, dropped: plan.dropped, lastSync: new Date().toISOString(), error: undefined })
+      setStatus({
+        permission,
+        exactAlarms,
+        scheduled: plan.notifications.filter((n) => n.kind === 'dose').length,
+        deferred: plan.deferred,
+        coveredUntil: plan.coveredUntil?.toISOString(),
+        lastSync: new Date().toISOString(),
+        error: undefined,
+      })
     } catch (e) {
       setStatus({ error: e instanceof Error ? e.message : String(e) })
     } finally {
@@ -153,8 +164,8 @@ export async function startNativeReminders(onOpenDose?: (medId: string) => void)
   })
   App.addListener('resume', () => void syncNativeReminders())
   LocalNotifications.addListener('localNotificationActionPerformed', (a) => {
-    const medId = (a.notification.extra as { medId?: string } | undefined)?.medId
-    if (medId) onOpenDose?.(medId)
+    const medIds = (a.notification.extra as { medIds?: string[] } | undefined)?.medIds
+    if (medIds?.length === 1) onOpenDose?.(medIds[0])
   })
   await syncNativeReminders()
 }

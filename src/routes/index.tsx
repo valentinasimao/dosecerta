@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { getNativeStatus, isNative, onNativeStatus } from '@/lib/native/notifications'
 import { AppHeader, buyByText, Card, ProfileChips, StockPill } from '@/components/ui'
 import { addDays, dateKey, doseHistory, forecast, scheduleFor, units, type Slot } from '@/lib/calc'
 import { backupDue, logDose, profileOf, setOnboarded, snoozeBackupReminder, undoDose, useAppState, visibleMeds } from '@/lib/store'
@@ -123,6 +124,8 @@ function Home() {
         </div>
       )}
 
+      <NativeReminderWarning hasMeds={meds.length > 0} />
+
       <ArchivedList />
 
       <Link to="/novo" className="fab" aria-label="Adicionar remédio">+</Link>
@@ -238,5 +241,16 @@ function ArchivedList() {
         ))}
       </ul>
     </details>
+  )
+}
+
+/** Native app: say clearly on the home screen when the phone can't show reminders. */
+function NativeReminderWarning({ hasMeds }: { hasMeds: boolean }) {
+  const st = useSyncExternalStore(onNativeStatus, getNativeStatus)
+  if (!isNative() || !hasMeds || st.permission === 'granted' || st.permission === 'unsupported') return null
+  return (
+    <Link to="/alertas" className="notice" style={{ display: 'block', textDecoration: 'none' }}>
+      {st.permission === 'denied' ? 'As notificações do DoseCerta estão desativadas neste aparelho — nenhum lembrete vai aparecer.' : 'Os lembretes ainda não foram permitidos neste aparelho.'} Toque para ver como ativar.
+    </Link>
   )
 }

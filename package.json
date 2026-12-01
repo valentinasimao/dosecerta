@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "cap:sync": "npm run build && npx cap sync",
     "android": "npm run build && npx cap sync android && npx cap open android",
-    "ios": "npm run build && npx cap sync ios && npx cap open ios"
+    "ios": "npm run build && npx cap sync ios && npx cap open ios",
+    "test:tz": "TZ=Europe/Madrid vitest run && TZ=America/Sao_Paulo vitest run && TZ=America/New_York vitest run"
   },
   "dependencies": {
     "@aparajita/capacitor-biometric-auth": "^10.0.0",

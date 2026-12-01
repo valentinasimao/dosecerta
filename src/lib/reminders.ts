@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { dateKey, forecast, scheduleFor, units } from './calc'
+import { dateKey, forecast, scheduleFor } from './calc'
 import { activeMeds, getState, profileOf } from './store'
 
 /*
@@ -70,8 +70,9 @@ function check() {
     const due = now.getTime() >= slot.when.getTime() && now.getTime() - slot.when.getTime() < 15 * 60_000
     if (due && slot.status === 'now' && !done.has(key)) {
       const who = many ? `${profileOf(s, slot.med.profileId)?.name}: ` : ''
-      if (hide) notify('💊 Hora do remédio', `Dose das ${slot.time}. Abra o DoseCerta para ver qual.`, key)
-      else notify(`💊 Hora do ${slot.med.name}`, `${who}tomar ${units(slot.med.dosePerTake, slot.med.unit)} (${slot.time}).`, key)
+      // Neutral wording: points to the record instead of telling the person to take a dose.
+      if (hide) notify('DoseCerta', `Você tem um lembrete de tratamento (${slot.time}). Confira seu registro no DoseCerta.`, key)
+      else notify(`Lembrete das ${slot.time}`, `${who}${slot.med.name}. Confira no DoseCerta se já foi registrado.`, key)
       done.add(key)
     }
   }

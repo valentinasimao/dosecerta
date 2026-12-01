@@ -108,7 +108,9 @@ function NativeReminderSettings() {
       <h2>Lembretes no aparelho</h2>
       {st.permission === 'granted' ? (
         <p className="small">
-          ✅ {st.scheduled} lembrete(s) programado(s) no aparelho. Eles tocam mesmo com o app fechado e são atualizados quando você muda um tratamento.
+          {st.scheduled > 0
+            ? <>✅ {st.scheduled} horário(s) de lembrete programado(s) no aparelho{st.coveredUntil ? `, até ${new Date(st.coveredUntil).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : ''}. Eles podem aparecer com o app fechado; ao confirmar uma dose, o lembrete dela é retirado.</>
+            : 'Nenhum lembrete programado no momento.'}
         </p>
       ) : st.permission === 'denied' ? (
         <p className="small">As notificações do DoseCerta estão desativadas nas configurações do aparelho. Ative em Configurações → Apps → DoseCerta → Notificações.</p>
@@ -124,14 +126,16 @@ function NativeReminderSettings() {
           <button className="link-btn" onClick={() => openExactAlarmSettings()}>Abrir configuração</button>
         </div>
       )}
-      {st.dropped > 0 && (
-        <div className="notice" style={{ margin: '8px 0' }}>
-          O aparelho aceita um número limitado de lembretes programados; {st.dropped} dose(s) mais distantes serão programadas quando você abrir o app de novo. Abra o DoseCerta pelo menos uma vez por semana.
+      {st.permission === 'granted' && st.coveredUntil && (
+        <div className="notice info" style={{ margin: '8px 0' }}>
+          O aparelho guarda uma quantidade limitada de lembretes. Os próximos são programados sempre que você abre o DoseCerta.
+          Se o app não for aberto até {new Date(st.coveredUntil).toLocaleDateString('pt-BR')}, os lembretes param — antes disso, um aviso pede para abrir o app.
+          {st.deferred > 0 && ` (${st.deferred} horário(s) aguardando a próxima atualização.)`}
         </div>
       )}
       {st.error && <p className="form-errors small">Não foi possível programar os lembretes: {st.error}</p>}
       <p className="muted tiny">
-        Lembretes de uso contínuo se repetem todos os dias, mesmo que você marque a dose antes do horário. Mudanças de fuso horário são aplicadas quando você abre o app.
+        Os lembretes não têm entrega garantida: modo Foco, “Não perturbe”, economia de bateria ou o próprio sistema podem atrasá-los ou silenciá-los. Mudanças de fuso horário são aplicadas quando você abre o app. Antes de tomar um remédio, confira o registro no DoseCerta.
       </p>
       <label className="check mt">
         <input type="checkbox" checked={s.settings.notifyPrivate !== false} onChange={(e) => setNotifyPrivate(e.target.checked)} />
