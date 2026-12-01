@@ -1,7 +1,8 @@
+import { LEGACY_UNDO_NOTICE, showNotice } from '@/lib/aviso'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { getNativeStatus, isNative, onNativeStatus, reminderNotice } from '@/lib/native/notifications'
-import { AppHeader, buyByText, Card, ProfileChips, StockPill } from '@/components/ui'
+import { AppHeader, NoticeBar, buyByText, Card, ProfileChips, StockPill } from '@/components/ui'
 import { addDays, dateKey, doseHistory, forecast, scheduleFor, units, type Slot } from '@/lib/calc'
 import { backupDue, logDose, profileOf, setOnboarded, snoozeBackupReminder, undoDose, useAppState, visibleMeds } from '@/lib/store'
 
@@ -37,6 +38,7 @@ function Home() {
   return (
     <main className="screen">
       <AppHeader />
+      <NoticeBar />
       <div className="hello">
         <div className="hello-small">{greeting(now)},</div>
         <div className="hello-name">{active && active.name !== 'Eu' ? active.name : 'seu tratamento'}</div>
@@ -149,7 +151,7 @@ function SlotRow({ slot, who }: { slot: Slot; who?: string }) {
         </div>
       </div>
       {doneish ? (
-        <button className="slot-undo" onClick={() => undoDose(med.id, date, time)} aria-label={`Desfazer ${med.name} ${time}`}>
+        <button className="slot-undo" onClick={() => undoWithNotice(med.id, date, time)} aria-label={`Desfazer ${med.name} ${time}`}>
           {status === 'taken' ? '✓' : '–'}
         </button>
       ) : (
@@ -255,4 +257,8 @@ function NativeReminderWarning({ hasMeds }: { hasMeds: boolean }) {
       {n.text}{n.level !== 'info' && ' Toque para ver detalhes.'}
     </Link>
   )
+}
+
+function undoWithNotice(medId: string, date: string, time: string) {
+  if (undoDose(medId, date, time) === 'estoque-nao-alterado') showNotice(LEGACY_UNDO_NOTICE)
 }

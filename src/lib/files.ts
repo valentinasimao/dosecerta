@@ -4,14 +4,27 @@
  * Browser / PWA: a normal download.
  * Native app: app web views don't support <a download> (WKWebView ignores it; Capacitor has no
  * download handler), so the file is written to the app's private CACHE folder and the system share
- * sheet opens ("Salvar em Arquivos", e-mail, iCloud Drive, Google Drive…). The temporary file is
- * deleted right after the share sheet closes, whether or not the person saved it.
+ * sheet opens ("Salvar em Arquivos", e-mail, iCloud Drive, Google Drive…).
  *
- * Returns what happened so the caller only records a backup as made when it really left the app.
+ * What the result means (checked in the plugin source, @capacitor/share 8.0.3 — V0.5.1 audit):
+ *  - iOS: resolves only when UIActivityViewController reports completed=true; closing the sheet
+ *    rejects with "Share canceled" → 'cancelado'. 'compartilhado' = the chosen destination reported
+ *    completion (e.g. "Salvar em Arquivos" saved, e-mail sent/queued) — not proof it reached a cloud.
+ *  - Android: rejects only when the chooser returns RESULT_CANCELED while the app was NOT stopped. If
+ *    a target app was opened, it resolves even if the person then cancelled INSIDE that app — so on
+ *    Android 'compartilhado' only means "handed to another app". Callers word the message accordingly.
+ *
+ * Temporary file: iOS deletes it as soon as the sheet completes (the destination already has its own
+ * copy). Android: the receiving app may read the file after control returns to us, so it is deleted
+ * after a grace period (ANDROID_GRACE_MS); anything left is removed at the next start-up
+ * (cleanupExports).
  */
 import { Capacitor } from '@capacitor/core'
 
 export type SaveResult = 'baixado' | 'compartilhado' | 'cancelado' | 'erro'
+
+/** Android: time the receiving app gets to read the shared file before it is deleted. */
+export const ANDROID_GRACE_MS = 120_000
 
 export async function saveFile(name: string, content: string, mime: string): Promise<SaveResult> {
   if (!Capacitor.isNativePlatform()) {
@@ -31,7 +44,11 @@ export async function saveFile(name: string, content: string, mime: string): Pro
     // The share sheet rejects when the person closes it without choosing a destination.
     return /cancel/i.test(String((e as Error)?.message ?? e)) ? 'cancelado' : 'erro'
   } finally {
-    if (written) await Filesystem.deleteFile({ path, directory: Directory.Cache }).catch(() => {})
+    if (written) {
+      const remove = () => Filesystem.deleteFile({ path, directory: Directory.Cache }).catch(() => {})
+      if (Capacitor.getPlatform() === 'android') setTimeout(() => void remove(), ANDROID_GRACE_MS)
+      else await remove()
+    }
   }
 }
 

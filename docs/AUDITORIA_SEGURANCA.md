@@ -62,7 +62,7 @@ testing; native items are marked where they couldn't be verified.
 | ID | Finding | Status |
 |---|---|---|
 | L1 | (V0.5.1) `@capacitor/assets` (icon generator) briefly added an old Capacitor CLI with a **critical** `tar` flaw and a vulnerable `sharp`. Build-time only. **Removed**; run on demand with `npx`. Runtime dependencies: `npm audit --omit=dev` = 0. |
-| L1b | `tar` advisory (GHSA-25mm-r35j-6hgm, hang in `UnpackSync`) via `@capacitor/cli` | Accepted: developer-only tool, only unpacks Capacitor's own templates, not shipped. Fix needs `tar@8`, which the CLI doesn't declare support for. Re-check on the next Capacitor update. |
+| L1b | `tar` advisory (GHSA-25mm-r35j-6hgm, hang in `UnpackSync`, affects `>=7.5.22 <8`) via `@capacitor/cli` | **Fixed (V0.5.1-rc1):** reachable only during `npx cap sync` (`android-debug.yml`, `ios-sem-assinatura.yml`), async extract of the CLI's own bundled templates — not exploitable in practice. Pinned `overrides: { tar: 7.5.21 }` (inside the CLI's `^7.5.3`); `npm audit` = 0; build and `cap sync` re-run OK. Remove the override when the CLI adopts `tar@8`. |
 | L2 | "Exportar sem senha" produces a readable file with health data | Accepted: hidden behind a disclosure, with a warning; the encrypted backup is the default |
 | L3 | Backup password minimum is 8 characters, with no strength meter | Recommendation: add a strength hint. PBKDF2-SHA-256 at 600,000 iterations slows guessing. |
 | L4 | iOS keeps Keychain items after the app is deleted | Harmless (the data is gone with the app); "Apagar todos os dados" removes the key |
@@ -96,3 +96,16 @@ testing; native items are marked where they couldn't be verified.
    prompt.
 2. Get an independent security review: a second opinion on this report, ideally by a person.
 3. Optionally fix M6 (pin actions; catalogue updates through a pull request).
+
+## Addendum — independent source-code audit reconciliation (02/12/2026)
+
+Five findings from the independent audit were confirmed and corrected; details, regression tests and before/after
+results in `docs/RECONCILIACAO_AUDITORIA.md`:
+
+- HIGH-01 notification sync: now incremental and verified against the phone's pending list; no stale coverage.
+- HIGH-02 encrypted write failures: always reported (`save-failed`).
+- HIGH-03 migration marker: two verified copies; plaintext removed only after the marker is durable; start-up
+  recovers from a lost marker without deleting data.
+- MEDIUM-01 base64 of large arrays: chunked helper (`src/lib/b64.ts`).
+- MEDIUM-02 legacy dose undo: stock left unchanged, person asked to check.
+

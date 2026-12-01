@@ -90,11 +90,23 @@ describe('dose undo restores exactly what was deducted', () => {
     expect(m1(store).stock).toBe(10)
   })
 
-  it('logs from before V0.4 (no deducted field) still undo with the current dose, as before', async () => {
+  // Audit MEDIUM-02: this test previously expected 10 (current dose put back) — that was the defect.
+  it('logs from before V0.4 (no deducted field): undo removes the mark but leaves stock unchanged and asks to check it', async () => {
     const store = await storeWith(
       state([med({ stock: 9 })], { logs: [{ id: 'l1', medId: 'm1', date: '2026-12-01', time: '08:00', status: 'taken', at: '2026-12-01T08:01:00Z' }] }),
     )
-    store.undoDose('m1', '2026-12-01', '08:00')
+    expect(store.undoDose('m1', '2026-12-01', '08:00')).toBe('estoque-nao-alterado')
+    expect(m1(store).stock).toBe(9)
+    expect(store.getState().logs).toHaveLength(0)
+    const ev = store.getState().stockEvents![0]
+    expect(ev).toMatchObject({ reason: 'dose-desfeita', delta: 0, legado: true, stockBefore: 9, stockAfter: 9 })
+  })
+
+  it('V0.4+ logs still report a normal undo', async () => {
+    const store = await storeWith(
+      state([med({ stock: 9 })], { logs: [{ id: 'l1', medId: 'm1', date: '2026-12-01', time: '08:00', status: 'taken', at: '2026-12-01T08:01:00Z', dose: 1, deducted: 1 }] }),
+    )
+    expect(store.undoDose('m1', '2026-12-01', '08:00')).toBe('ok')
     expect(m1(store).stock).toBe(10)
   })
 })

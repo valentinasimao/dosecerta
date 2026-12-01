@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.1-rc1 (independent audit reconciled; feature freeze kept)
+
+Fixes only — see `docs/RECONCILIACAO_AUDITORIA.md`.
+
+- **HIGH-01 Reminders:** sync is incremental (only changed reminders are cancelled/added) and verified by reading the
+  phone's pending list back. The count, coverage and first gap shown are what is actually scheduled; a partial
+  failure says from when reminders may be missing; coverage from an earlier sync is never kept.
+- **HIGH-02 Saving:** with encrypted storage, a failed save is always reported.
+- **HIGH-03 Encryption marker:** written to two places and read back; the migration stops before deleting anything if
+  it can't be recorded; start-up detects encrypted data even if the marker is lost (and keeps, never deletes,
+  an ambiguous encrypted copy).
+- **MEDIUM-01:** backups and encrypted saves work with large data (chunked base64).
+- **MEDIUM-02:** undoing a dose recorded before V0.4 no longer adds stock; the app asks the person to check.
+- **Sharing:** the success message asks to check the destination (Android can't tell a cancel inside the target app);
+  on Android the temporary file is kept 2 minutes for the receiving app, then deleted (and on start-up).
+- **Build:** `tar` pinned to 7.5.21 via `overrides`; `npm audit` = 0.
+- Tests: 170 → 196 (+ new browser check for the legacy undo).
+
 ## 0.5.1-dev (V0.5.0 frozen as `v0.5.0`)
 
 Product validation starts; feature freeze. Only fixes for device testing and safety.

@@ -110,7 +110,7 @@ function NativeReminderSettings() {
       {st.permission === 'granted' ? (
         <p className="small">
           {st.scheduled > 0
-            ? <>✅ {st.scheduled} horário(s) de lembrete programado(s) no aparelho{st.coveredUntil ? `, até ${new Date(st.coveredUntil).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : ''}. Eles podem aparecer com o app fechado; ao confirmar uma dose, o lembrete dela é retirado.</>
+            ? <>{st.missing ? '⚠️' : '✅'} {st.scheduled} horário(s) de lembrete programado(s) no aparelho (conferido){st.coveredUntil ? `, até ${new Date(st.coveredUntil).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : ''}. Eles podem aparecer com o app fechado; ao confirmar uma dose, o lembrete dela é retirado.</>
             : 'Nenhum lembrete programado no momento.'}
         </p>
       ) : st.permission === 'denied' ? (
@@ -138,6 +138,12 @@ function NativeReminderSettings() {
         <div className="notice" style={{ margin: '8px 0' }} role="alert">
           Não foi possível atualizar os lembretes do aparelho. Um lembrete de dose já registrada pode aparecer — confira seu registro antes de tomar. O app tenta de novo sempre que é aberto.
         </div>
+      )}
+      {!!st.missing && st.firstGap && !st.staleRisk && (
+        <p className="form-errors small" role="alert">
+          {st.missing} lembrete(s) não estão programados no aparelho (conferido agora). A partir de{' '}
+          {new Date(st.firstGap).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} pode não aparecer aviso. Abra o DoseCerta mais tarde para tentar de novo.
+        </p>
       )}
       {st.error && !st.staleRisk && <p className="form-errors small">Não foi possível programar os lembretes: {st.error}</p>}
       <p className="muted tiny">

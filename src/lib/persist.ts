@@ -31,7 +31,7 @@ export interface Snapshot {
 export interface RecoveryCopy {
   id: string
   /** Why it was kept. */
-  reason: 'indexeddb-ilegivel' | 'indexeddb-conflito' | 'localstorage-conflito' | 'antes-restaurar' | 'antes-apagar' | 'cofre-sem-chave'
+  reason: 'indexeddb-ilegivel' | 'indexeddb-conflito' | 'localstorage-conflito' | 'antes-restaurar' | 'antes-apagar' | 'cofre-sem-chave' | 'cofre-sem-marcador'
   savedAt: string
   json: string
   /** V0.5: json is sealed with the device key (encrypted native storage). */

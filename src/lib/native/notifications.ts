@@ -3,7 +3,16 @@
  * keeps its in-app reminder loop (src/lib/reminders.ts).
  *
  * Keeps the phone's pending notifications equal to planNotifications() (rolling window of single
- * notifications — confirming a dose removes its reminder at the next sync):
+ * notifications — confirming a dose removes its reminder at the next sync).
+ *
+ * Audit HIGH-01 (V0.5.1): the sync is INCREMENTAL and VERIFIED. Each notification carries a signature
+ * (extra.sig) of what it says and when. Only pending notifications that are no longer wanted or have
+ * changed are cancelled; only missing or changed ones are scheduled. Afterwards the pending list is
+ * read back from the phone and the status (count, coverage, gaps) is computed from what is ACTUALLY
+ * pending — never from the plan. A partial scheduling failure is reported with the first uncovered
+ * time; stale coverage from an earlier sync is never kept.
+ *
+ * It runs:
  *   - at start-up, whenever treatment data changes (debounced), and every time the app returns
  *     to the foreground (covers time-zone changes, clock changes and the one-shot horizon);
  *   - after a device restart the plugin restores pending notifications itself (BOOT_COMPLETED).
@@ -13,7 +22,7 @@ import { App } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications, type LocalNotificationSchema } from '@capacitor/local-notifications'
 import { activeMeds, getState, subscribe } from '../store'
-import { HORIZON_DAYS, LIMITS, planNotifications, type Plan, type PlannedNotification } from './schedule'
+import { HORIZON_DAYS, LIMITS, notificationId, planNotifications, type Plan, type PlannedNotification } from './schedule'
 
 export type NativePermission = 'granted' | 'denied' | 'prompt' | 'unsupported'
 
@@ -31,6 +40,10 @@ export interface NativeReminderStatus {
   error?: string
   /** Old notifications could not be removed: one may ring for a dose already confirmed. */
   staleRisk?: boolean
+  /** Audit HIGH-01: planned dose reminders that are NOT actually pending on the phone after the sync. */
+  missing?: number
+  /** Audit HIGH-01: time of the first planned dose reminder that is not pending (ISO) — coverage stops before it. */
+  firstGap?: string
 }
 
 let status: NativeReminderStatus = { permission: 'unsupported', exactAlarms: 'not-applicable', scheduled: 0, deferred: 0 }
@@ -57,8 +70,62 @@ export function toSchema(n: PlannedNotification): LocalNotificationSchema {
     body: n.body,
     channelId: CHANNEL,
     schedule: { at: n.at, allowWhileIdle: true },
-    extra: { kind: n.kind, medIds: n.medIds, time: n.time },
+    extra: { kind: n.kind, medIds: n.medIds, time: n.time, sig: signature(n) },
   }
+}
+
+/** Audit HIGH-01: identifies the exact content and time of a notification (changes if either changes). */
+export function signature(n: Pick<PlannedNotification, 'kind' | 'title' | 'body' | 'at'>): string {
+  return `s${notificationId(`${n.kind}|${n.title}|${n.body}|${n.at.toISOString()}`).toString(36)}`
+}
+
+type Pending = { id: number; title?: string; body?: string; extra?: unknown }
+const sigOf = (p: Pending): string | undefined => {
+  const e = p.extra as { sig?: unknown } | null | undefined
+  return e && typeof e === 'object' && typeof e.sig === 'string' ? e.sig : undefined
+}
+/**
+ * Is this pending notification exactly the wanted one? By signature; if the platform returned no
+ * extra (both official plugins do — iOS cap_extra, Android extra), by title + body as a fallback.
+ */
+function matches(want: LocalNotificationSchema | undefined, p: Pending): boolean {
+  if (!want) return false
+  const s = sigOf(p)
+  if (s !== undefined) return s === (want.extra as { sig: string }).sig
+  return p.title === want.title && p.body === want.body
+}
+
+export interface Verification {
+  /** Planned dose reminders actually pending with the right content and time. */
+  scheduled: number
+  /** Planned dose reminders not pending. */
+  missing: number
+  /** First planned dose time not pending (ISO). */
+  firstGap?: string
+  /** Last dose time covered WITHOUT any gap from now (ISO). Undefined if the first dose is missing. */
+  coveredUntil?: string
+  /** Pending ids that are not in the plan (or have old content): could ring for the wrong thing. */
+  unexpected: number
+}
+
+/** Audit HIGH-01: compares the plan with what is actually pending on the phone. Pure; tested. */
+export function verifyAgainstPending(plan: PlannedNotification[], pending: Pending[]): Verification {
+  const actual = new Map(pending.map((p) => [p.id, p]))
+  const wanted = new Map(plan.map((n) => [n.id, toSchema(n)]))
+  const doses = plan.filter((n) => n.kind === 'dose').sort((a, b) => a.at.getTime() - b.at.getTime())
+  let scheduled = 0
+  let firstGap: Date | undefined
+  let coveredUntil: Date | undefined
+  for (const n of doses) {
+    const got = actual.get(n.id)
+    const ok = !!got && matches(wanted.get(n.id), got)
+    if (ok) {
+      scheduled++
+      if (!firstGap) coveredUntil = n.at
+    } else if (!firstGap) firstGap = n.at
+  }
+  const unexpected = pending.filter((p) => !matches(wanted.get(p.id), p)).length
+  return { scheduled, missing: doses.length - scheduled, firstGap: firstGap?.toISOString(), coveredUntil: coveredUntil?.toISOString(), unexpected }
 }
 
 export function currentPlan(now = new Date()): Plan {
@@ -90,7 +157,10 @@ async function readExact(): Promise<NativeReminderStatus['exactAlarms']> {
 let syncing: Promise<void> | null = null
 let again = false
 
-/** Replaces all pending DoseCerta notifications with the current plan. Safe to call often. */
+/**
+ * Makes the phone's pending notifications match the current plan, incrementally, then VERIFIES the
+ * result by reading the pending list back (audit HIGH-01). Safe to call often.
+ */
 export function syncNativeReminders(): Promise<void> {
   if (!isNative()) return Promise.resolve()
   if (syncing) {
@@ -98,40 +168,61 @@ export function syncNativeReminders(): Promise<void> {
     return syncing
   }
   syncing = (async () => {
+    const lastSync = () => new Date().toISOString()
+    let plan: PlannedNotification[] = []
+    let permission: NativePermission = status.permission
+    let exactAlarms = status.exactAlarms
+    let failure: string | undefined
     try {
-      const permission = await readPermission()
-      const exactAlarms = await readExact()
-      // Remove everything pending, then CHECK it is gone (retry once). If old notifications survive,
-      // one could ring for a dose that was already confirmed — the person is told, never silently.
+      permission = await readPermission()
+      exactAlarms = await readExact()
+      const p = permission === 'granted' ? currentPlan() : null
+      plan = p?.notifications ?? []
+      const desired = new Map(plan.map((n) => [n.id, toSchema(n)]))
+      // 1. Cancel only what is no longer wanted or has changed (retry once), then check it is gone.
       for (let attempt = 0; attempt < 2; attempt++) {
-        const pending = await LocalNotifications.getPending()
-        if (!pending.notifications.length) break
-        await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) }).catch(() => {})
+        const pending: Pending[] = (await LocalNotifications.getPending()).notifications
+        const stale = pending.filter((x) => !matches(desired.get(x.id), x))
+        if (!stale.length) break
+        await LocalNotifications.cancel({ notifications: stale.map((x) => ({ id: x.id })) }).catch(() => {})
       }
-      const left = (await LocalNotifications.getPending()).notifications.length
-      if (left > 0) {
-        setStatus({ permission, exactAlarms, staleRisk: true, error: `${left} lembrete(s) antigo(s) não puderam ser removidos`, lastSync: new Date().toISOString() })
-        return // don't add more on top; the next sync (open/resume/change) tries again
-      }
-      if (permission !== 'granted') {
-        setStatus({ permission, exactAlarms, scheduled: 0, deferred: 0, coveredUntil: undefined, lastSync: new Date().toISOString(), error: undefined })
+      const pending: Pending[] = (await LocalNotifications.getPending()).notifications
+      const stillStale = pending.filter((x) => !matches(desired.get(x.id), x))
+      if (stillStale.length) {
+        // Don't add more on top of reminders that may ring for the wrong dose; the next sync retries.
+        const v = verifyAgainstPending(plan, pending)
+        setStatus({ permission, exactAlarms, ...coverage(v, p), staleRisk: true, error: `${stillStale.length} lembrete(s) antigo(s) não puderam ser removidos`, lastSync: lastSync() })
         return
       }
-      const plan = currentPlan()
-      if (plan.notifications.length) await LocalNotifications.schedule({ notifications: plan.notifications.map(toSchema) })
+      if (!p) {
+        setStatus({ permission, exactAlarms, scheduled: 0, deferred: 0, missing: 0, coveredUntil: undefined, firstGap: undefined, lastSync: lastSync(), error: undefined, staleRisk: false })
+        return
+      }
+      // 2. Schedule only what is missing or changed.
+      const have = new Set(pending.map((x) => x.id))
+      const toAdd = plan.filter((n) => !have.has(n.id)).map(toSchema)
+      if (toAdd.length) {
+        try {
+          await LocalNotifications.schedule({ notifications: toAdd })
+        } catch (e) {
+          // The plugin may have scheduled some before failing: the read-back below says what is real.
+          failure = e instanceof Error ? e.message : String(e)
+        }
+      }
+      // 3. Verify against what the phone actually holds.
+      const after: Pending[] = (await LocalNotifications.getPending()).notifications
+      const v = verifyAgainstPending(plan, after)
       setStatus({
         permission,
         exactAlarms,
-        scheduled: plan.notifications.filter((n) => n.kind === 'dose').length,
-        deferred: plan.deferred,
-        coveredUntil: plan.coveredUntil?.toISOString(),
-        lastSync: new Date().toISOString(),
-        error: undefined,
-        staleRisk: false,
+        ...coverage(v, p),
+        lastSync: lastSync(),
+        error: v.missing ? `${v.missing} lembrete(s) não foram programados${failure ? ` (${failure})` : ''}` : undefined,
+        staleRisk: v.unexpected > 0,
       })
     } catch (e) {
-      // Unknown state of the pending list: warn as a possible stale reminder.
-      setStatus({ error: e instanceof Error ? e.message : String(e), staleRisk: true })
+      // Unknown state: never keep coverage from an earlier sync.
+      setStatus({ permission, exactAlarms, error: e instanceof Error ? e.message : String(e), staleRisk: true, scheduled: 0, coveredUntil: undefined, missing: undefined, firstGap: undefined, lastSync: lastSync() })
     } finally {
       syncing = null
       if (again) {
@@ -141,6 +232,10 @@ export function syncNativeReminders(): Promise<void> {
     }
   })()
   return syncing
+}
+
+function coverage(v: Verification, p: Plan | null): Partial<NativeReminderStatus> {
+  return { scheduled: v.scheduled, missing: v.missing, firstGap: v.firstGap, coveredUntil: v.coveredUntil, deferred: p?.deferred ?? 0 }
 }
 
 export async function requestNativePermission(): Promise<NativePermission> {
@@ -198,6 +293,10 @@ export function reminderNotice(st: NativeReminderStatus, hasMeds: boolean, now =
   if (st.permission === 'denied') return { level: 'erro', text: 'As notificações do DoseCerta estão desativadas neste aparelho — nenhum lembrete vai aparecer.' }
   if (st.permission === 'prompt') return { level: 'aviso', text: 'Os lembretes ainda não foram permitidos neste aparelho.' }
   if (st.staleRisk) return { level: 'erro', text: 'Não foi possível atualizar os lembretes do aparelho. Um lembrete de dose já registrada pode aparecer — confira seu registro antes de tomar.' }
+  if (st.missing && st.firstGap) {
+    const gap = new Date(st.firstGap).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+    return { level: 'erro', text: `Alguns lembretes não puderam ser programados neste aparelho. A partir de ${gap} pode não aparecer aviso. Abra o DoseCerta mais tarde para tentar de novo.` }
+  }
   if (st.error) return { level: 'aviso', text: `Os lembretes não puderam ser programados (${st.error}).` }
   if (!st.coveredUntil) return null
   const until = new Date(st.coveredUntil)

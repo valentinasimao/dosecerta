@@ -114,6 +114,8 @@ export interface StockEvent {
   doseLogId?: string
   /** For 'compra' / 'remocao-compra': the purchase record. */
   priceId?: string
+  /** 'dose-desfeita' of a pre-V0.4 dose: the amount removed then is unknown, so stock was not changed (audit MEDIUM-02). */
+  legado?: boolean
 }
 
 /**

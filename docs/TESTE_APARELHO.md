@@ -52,6 +52,8 @@ Use a test profile with made-up medicines. Set times 2–3 minutes ahead to avoi
 | N6 | Daylight-saving change (if your region has it): reminder the day after | Same local time | |
 | N7 | Airplane mode all day | Reminders still ring | |
 | N8 | Permission off → home shows the warning; turn on in Settings → return to app | Warning disappears; reminders scheduled | |
+| N9 | (V0.5.1 audit HIGH-01) Open and close the app several times without changing anything; then confirm one dose | Reminders for other doses still ring at their times (incremental sync didn't remove them) | |
+| N10 | (HIGH-01) Restart the phone, open the app, check Alertas | Count shows "(conferido)" with ✅; no "não estão programados" warning | |
 
 ## Saving files in the native app (V0.5.1)
 
@@ -62,6 +64,8 @@ Use a test profile with made-up medicines. Set times 2–3 minutes ahead to avoi
 | S3 | Restore: Escolher arquivo → pick the file from Arquivos → password | Summary shown; restore works | |
 | S4 | Alertas → Adicionar lembretes ao calendário → share sheet → Calendário (or save, then open in Arquivos) | Events added with private titles | |
 | S5 | Home with reminders scheduled | Shows "Lembretes programados até …"; within 3 days of the end, a warning | |
+| S6 | (Audit V2) **Android**: Criar backup → share → **Google Drive** (and separately **Gmail**) → complete the upload/send | The file arrives complete in Drive/Gmail (temporary file is kept 2 min for the receiving app) | |
+| S7 | (Audit V1) **Android**: share → open Drive → **cancel inside Drive** | Note what the app says (expected limitation: it may say "entregue"; the message asks you to check the destination) | |
 
 ## Encryption (only in a test build with `CRIPTOGRAFIA_NATIVA = 'teste'`, fictional data)
 

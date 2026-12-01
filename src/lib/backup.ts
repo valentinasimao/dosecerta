@@ -13,6 +13,8 @@
  * The header holds no health data — only the creation date and crypto parameters.
  */
 
+import { b64ToBytes, bytesToB64 } from './b64'
+
 export const BACKUP_FORMAT = 'dosecerta-backup'
 export const PBKDF2_ITERATIONS = 600_000
 export const MIN_PASSWORD = 8
@@ -33,8 +35,9 @@ export class BackupError extends Error {
   }
 }
 
-const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u))
-const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
+// Audit MEDIUM-01: chunked conversion (the old spread form overflowed on large data).
+const b64 = bytesToB64
+const unb64 = b64ToBytes
 
 function subtle(): SubtleCrypto {
   const s = globalThis.crypto?.subtle

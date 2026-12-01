@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { IDBFactory } from 'fake-indexeddb'
 import { BackupError, decryptBackup, encryptBackup, isEncryptedBackup } from './backup'
+import { bytesToB64 } from './b64'
 
 const ITER = 100_000 // lowest accepted; the app uses 600 000
 
@@ -35,7 +36,7 @@ describe('encrypted backups', () => {
     const f = JSON.parse(await encryptBackup(data, 'senha-forte-123', ITER))
     const bytes = Uint8Array.from(atob(f.dados), (c) => c.charCodeAt(0))
     bytes[5] ^= 1
-    f.dados = btoa(String.fromCharCode(...bytes))
+    f.dados = bytesToB64(bytes)
     await expect(decryptBackup(JSON.stringify(f), 'senha-forte-123')).rejects.toMatchObject({ code: 'senha' })
   })
 

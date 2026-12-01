@@ -137,13 +137,22 @@ function commit(next: State) {
       }
       localStorage.setItem(REV_KEY, String(rev))
     } catch {
-      lsOk = mirror ? false : true
+      // Audit HIGH-02: only the plaintext mirror counts as a saved copy. With encrypted storage the
+      // mirror is deliberately absent, so a localStorage failure here says nothing about the data.
+      lsOk = false
     }
+    // The localStorage mirror is a real second copy only when it holds the data (no encryption).
+    const mirrorSaved = mirror && lsOk
     if (idbReady) {
       writeSnapshot({ savedAt, json, rev }).then((ok) => {
-        if (!ok && !lsOk) setIssue({ kind: 'save-failed' })
-        else if (issue?.kind === 'save-failed') setIssue(null)
+        // Audit HIGH-02: with encrypted storage the sealed IndexedDB write is the ONLY copy, so its
+        // failure is always reported — it was previously hidden because lsOk stayed true.
+        if (!ok && !mirrorSaved) setIssue({ kind: 'save-failed' })
+        else if (issue?.kind === 'save-failed') setIssue(null) // saved in at least one real copy
       })
+    } else if (!mirror) {
+      // Audit HIGH-02: encrypted storage but IndexedDB never became usable — nothing was persisted.
+      issue = { kind: 'save-failed' }
     } else if (!lsOk) {
       issue = { kind: 'save-failed' }
     } else if (issue?.kind === 'save-failed') {
@@ -487,7 +496,7 @@ function ledger(
   delta: number,
   reason: StockEvent['reason'],
   stockBefore: number,
-  extra: Partial<Pick<StockEvent, 'doseLogId' | 'priceId'>> = {},
+  extra: Partial<Pick<StockEvent, 'doseLogId' | 'priceId' | 'legado'>> = {},
 ): StockEvent[] {
   const ev: StockEvent = { id: uid(), medId, at: new Date().toISOString(), delta: qty(delta), reason, stockBefore, stockAfter: qty(stockBefore + delta), ...extra }
   return [ev, ...(s.stockEvents ?? [])].slice(0, MAX_EVENTS)
@@ -575,16 +584,29 @@ export function logDose(medId: string, date: string, time: string, status: DoseL
 
 /**
  * How much undoing this log puts back. V0.4+ logs: exactly what was removed.
- * Older logs didn't record it: the dose at the time is unknown, so the current dose is used (as before).
+ *
+ * Audit MEDIUM-02: logs from before V0.4 did not record what was removed. Using the CURRENT dose was
+ * wrong when the dose changed since, or when stock was 0 at the time (nothing was removed, yet undo
+ * added units). The amount is unknown, so stock is left unchanged and the person is asked to check it.
  */
-export function undoAmount(log: DoseLog, med: Medication): number {
+export function undoAmount(log: DoseLog, _med?: Medication): number {
   if (log.status !== 'taken') return 0
   if (typeof log.deducted === 'number') return log.deducted
-  return med.dosePerTake
+  return 0
 }
 
-/** Undo a taken/skipped mark; a taken dose puts back exactly what it removed. */
-export function undoDose(medId: string, date: string, time: string) {
+/** True when undoing this log cannot restore stock exactly (taken dose recorded before V0.4). */
+export function isLegacyTaken(log: DoseLog): boolean {
+  return log.status === 'taken' && typeof log.deducted !== 'number'
+}
+
+/**
+ * Undo a taken/skipped mark; a taken dose puts back exactly what it removed.
+ * Returns 'estoque-nao-alterado' for a pre-V0.4 taken dose (stock left unchanged — see undoAmount),
+ * so the screen can ask the person to check the stock; 'ok' otherwise; null if nothing to undo.
+ */
+export function undoDose(medId: string, date: string, time: string): 'ok' | 'estoque-nao-alterado' | null {
+  const found = state.logs.find((l) => l.medId === medId && l.date === date && l.time === time)
   update((s) => {
     const log = s.logs.find((l) => l.medId === medId && l.date === date && l.time === time)
     const med = s.meds.find((m) => m.id === medId)
@@ -594,9 +616,11 @@ export function undoDose(medId: string, date: string, time: string) {
       ...s,
       logs: s.logs.filter((l) => l !== log),
       meds: back > 0 ? patchMed(medId, (m) => ({ ...m, stock: qty(m.stock + back) }), s) : s.meds,
-      stockEvents: log.status === 'taken' ? ledger(s, medId, back, 'dose-desfeita', med.stock, { doseLogId: log.id }) : s.stockEvents,
+      stockEvents: log.status === 'taken' ? ledger(s, medId, back, 'dose-desfeita', med.stock, { doseLogId: log.id, ...(isLegacyTaken(log) ? { legado: true } : {}) }) : s.stockEvents,
     }
   })
+  if (!found) return null
+  return isLegacyTaken(found) ? 'estoque-nao-alterado' : 'ok'
 }
 
 /* ─── Settings & backup ────────────────────────── */

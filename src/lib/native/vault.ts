@@ -16,6 +16,7 @@
  * Migration (plaintext → sealed) is staged and verified; a failure at any step leaves the plaintext
  * data authoritative and untouched. See docs/CRIPTOGRAFIA.md.
  */
+import { b64ToBytes, bytesToB64 } from '../b64'
 import {
   codecActive,
   deleteRaw,
@@ -39,10 +40,17 @@ export interface KeyStore {
 export const KEY_NAME = 'dosecerta-chave-dados-v1'
 /** Marker in localStorage (not sensitive): 'migrando' while migrating, 'ativo' once sealed storage is authoritative. */
 export const MARKER = 'dosecerta:cofre'
+/**
+ * Audit HIGH-03: second copy of the marker, in IndexedDB next to the sealed snapshot. Every marker
+ * write is read back; the migration stops before touching plaintext unless at least one copy verified.
+ */
+export const MARKER_META_KEY = 'cofre-meta'
+type Marker = 'migrando' | 'ativo'
 const PLAINTEXT_KEYS = ['dosecerta:v1', 'dosecerta:v1:salvo-em']
 
-const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u))
-const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
+// Audit MEDIUM-01: chunked conversion (the old spread form overflowed on large data).
+const b64 = bytesToB64
+const unb64 = b64ToBytes
 
 export async function importKey(raw: Uint8Array): Promise<CryptoKey> {
   return crypto.subtle.importKey('raw', raw as BufferSource, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
@@ -94,12 +102,37 @@ export type VaultState = 'desligado' | 'ativo' | 'sem-chave'
  * and writes nothing, so the sealed data is never overwritten.
  */
 export async function bootVault(ks: KeyStore): Promise<VaultState> {
-  const marker = safeGet(MARKER)
+  let marker = await readMarker()
+  if (!marker) {
+    // Audit HIGH-03: both marker copies are missing (failed write, cleared storage). Decide from the
+    // data itself instead of assuming "not encrypted" — which used to hide existing sealed data.
+    const sealed = await readRaw(VAULT_KEY).catch(() => null)
+    if (sealed) {
+      const plain = await readRaw('v1').catch(() => null)
+      const plainInLs = !!safeGet('dosecerta:v1')
+      if (!plain && !plainInLs) {
+        // Only sealed data exists: it is the authoritative copy. Repair the marker and open it.
+        marker = 'ativo'
+        await writeMarker('ativo')
+      } else if (plain && (sealed.rev ?? 0) > (plain.rev ?? 0)) {
+        // Sealed data is newer than the leftover plaintext: the migration finished, cleanup didn't.
+        marker = 'ativo'
+        await writeMarker('ativo')
+      } else {
+        // Ambiguous or interrupted: plaintext stays in use, and the sealed snapshot is KEPT as a
+        // sealed recovery copy (never deleted on a guess) before being removed from the active slot.
+        const { saveCopy } = await import('../persist')
+        if (await saveCopy('cofre-sem-marcador', sealed.json, { alreadySealed: true })) await deleteRaw(VAULT_KEY).catch(() => {})
+        return 'desligado'
+      }
+    }
+  }
   if (marker !== 'ativo') {
-    // An interrupted migration ('migrando') leaves plaintext authoritative: discard the half-written sealed copy.
+    // An interrupted migration ('migrando') leaves plaintext authoritative: discard the half-written
+    // sealed copy (written from the same plaintext snapshot, so nothing is lost).
     if (marker === 'migrando') {
       await deleteRaw(VAULT_KEY).catch(() => {})
-      safeRemove(MARKER)
+      await clearMarker()
     }
     return 'desligado'
   }
@@ -132,10 +165,11 @@ export type MigrationResult = { ok: true } | { ok: false; step: string; error: s
  */
 export async function migrateToVault(ks: KeyStore, opts: { isNative: boolean }): Promise<MigrationResult> {
   if (!opts.isNative) return { ok: false, step: 'plataforma', error: 'Disponível apenas no aplicativo nativo.' }
-  if (codecActive() || safeGet(MARKER) === 'ativo') return { ok: true }
-  const fail = (step: string, e: unknown): MigrationResult => {
-    safeRemove(MARKER)
-    deleteRaw(VAULT_KEY).catch(() => {})
+  if (codecActive() || (await readMarker()) === 'ativo') return { ok: true }
+  const fail = async (step: string, e: unknown): Promise<MigrationResult> => {
+    setCodec(null)
+    await clearMarker()
+    await deleteRaw(VAULT_KEY).catch(() => {})
     return { ok: false, step, error: e instanceof Error ? e.message : String(e) }
   }
   // 1
@@ -146,11 +180,12 @@ export async function migrateToVault(ks: KeyStore, opts: { isNative: boolean }):
     if (safeGet('dosecerta:v1')) return { ok: false, step: 'leitura', error: 'Os dados locais ainda não foram sincronizados; tente de novo em alguns segundos.' }
     try {
       const key = await getDataKey(ks, true)
+      // Audit HIGH-03: never switch to encrypted writes unless the marker is durably recorded.
+      if (!(await writeMarker('ativo'))) throw new Error('não foi possível gravar o marcador de criptografia')
       setCodec(makeCodec(key!))
-      safeSet(MARKER, 'ativo')
       return { ok: true }
     } catch (e) {
-      return fail('chave', e)
+      return await fail('chave', e)
     }
   }
   try {
@@ -164,14 +199,14 @@ export async function migrateToVault(ks: KeyStore, opts: { isNative: boolean }):
     const key = await getDataKey(ks, true)
     codec = makeCodec(key!)
   } catch (e) {
-    return fail('chave', e)
+    return await fail('chave', e)
   }
   try {
     // 3
     const sealed = await codec.seal(plain.json)
     if ((await codec.open(sealed)) !== plain.json) throw new Error('verificação falhou')
     // 4
-    safeSet(MARKER, 'migrando')
+    if (!(await writeMarker('migrando'))) throw new Error('não foi possível gravar o marcador de migração')
     await writeRaw(VAULT_KEY, { ...plain, json: sealed })
     const back = await readRaw(VAULT_KEY)
     if (!back || (await codec.open(back.json)) !== plain.json) throw new Error('verificação após gravar falhou')
@@ -189,10 +224,11 @@ export async function migrateToVault(ks: KeyStore, opts: { isNative: boolean }):
     }
     if (resealed.length) await replaceCopies(resealed)
   } catch (e) {
-    return fail('gravação', e)
+    return await fail('gravação', e)
   }
-  // 6 — point of no return: sealed data verified
-  safeSet(MARKER, 'ativo')
+  // 6 — sealed data verified. Audit HIGH-03: the 'ativo' marker must be durably recorded (read
+  // back) BEFORE any plaintext is removed. If it can't be, abort: plaintext stays authoritative.
+  if (!(await writeMarker('ativo'))) return await fail('marcador', new Error('não foi possível gravar o marcador de criptografia; nada foi apagado'))
   setCodec(codec)
   await finishCleanup()
   return { ok: true }
@@ -212,13 +248,14 @@ export async function startOverWithNewKey(ks: KeyStore): Promise<void> {
   }
   const key = await getDataKey(ks, true)
   setCodec(makeCodec(key!))
-  safeSet(MARKER, 'ativo')
+  // If both marker copies fail, bootVault still detects the sealed-only state (HIGH-03).
+  await writeMarker('ativo')
 }
 
 /** For "apagar todos os dados": removes the device key and the marker. */
 export async function deleteVaultKey(ks: KeyStore): Promise<void> {
   await ks.remove(KEY_NAME).catch(() => {})
-  safeRemove(MARKER)
+  await clearMarker()
   setCodec(null)
 }
 
@@ -229,12 +266,39 @@ function safeGet(k: string): string | null {
     return null
   }
 }
-function safeSet(k: string, v: string) {
+/** Reads both marker copies. 'ativo' in either wins: it is only ever written after sealed data was verified. */
+async function readMarker(): Promise<Marker | null> {
+  const ls = safeGet(MARKER)
+  const meta = (await readRaw(MARKER_META_KEY).catch(() => null))?.json ?? null
+  if (ls === 'ativo' || meta === 'ativo') return 'ativo'
+  if (ls === 'migrando' || meta === 'migrando') return 'migrando'
+  return null
+}
+
+/** Writes the marker to localStorage AND IndexedDB, reading each back. True if at least one copy verified. */
+async function writeMarker(v: Marker): Promise<boolean> {
+  let lsOk = false
   try {
-    localStorage.setItem(k, v)
+    localStorage.setItem(MARKER, v)
+    lsOk = localStorage.getItem(MARKER) === v
   } catch {
-    /* ignore */
+    /* checked below */
   }
+  if (!lsOk) safeRemove(MARKER) // never leave an older value that disagrees
+  let idbOk = false
+  try {
+    await writeRaw(MARKER_META_KEY, { savedAt: new Date().toISOString(), json: v, rev: 0 })
+    idbOk = (await readRaw(MARKER_META_KEY))?.json === v
+  } catch {
+    /* checked below */
+  }
+  if (!idbOk) await deleteRaw(MARKER_META_KEY).catch(() => {})
+  return lsOk || idbOk
+}
+
+async function clearMarker() {
+  safeRemove(MARKER)
+  await deleteRaw(MARKER_META_KEY).catch(() => {})
 }
 function safeRemove(k: string) {
   try {

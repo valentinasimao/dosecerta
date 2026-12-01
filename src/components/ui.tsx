@@ -1,3 +1,4 @@
+import { clearNotice, useNotice } from '@/lib/aviso'
 import { Link, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { fmtDay, type StockForecast } from '@/lib/calc'
@@ -95,6 +96,18 @@ export function StorageBanner() {
         <Link to="/dados" className="chip">Seus dados</Link>
         <button className="chip" onClick={dismissStorageIssue}>Entendi</button>
       </div>
+    </div>
+  )
+}
+
+/** Shows the current short notice (src/lib/aviso.ts), if any. */
+export function NoticeBar() {
+  const msg = useNotice()
+  if (!msg) return null
+  return (
+    <div className="notice" role="status">
+      {msg}{' '}
+      <button className="chip" onClick={clearNotice}>Entendi</button>
     </div>
   )
 }

@@ -89,7 +89,7 @@ function BackupCard({ lastBackupAt }: { lastBackupAt?: string }) {
         setErr('Não foi possível salvar o arquivo. Nada foi registrado como backup.')
       } else {
         markBackup()
-        setMsg('Backup criado e verificado ✅ Guarde o arquivo fora do celular (e-mail, nuvem, computador) e anote a senha.')
+        setMsg(r === 'compartilhado' ? 'Backup criado e verificado ✅ e entregue ao destino escolhido. Confira se o arquivo aparece lá (Arquivos, e-mail, nuvem) e anote a senha.' : 'Backup criado e verificado ✅ Guarde o arquivo fora do celular (e-mail, nuvem, computador) e anote a senha.')
         setPw('')
         setPw2('')
       }
@@ -209,6 +209,8 @@ const REASON: Record<string, string> = {
   'localstorage-conflito': 'Versão diferente encontrada ao iniciar (não usada)',
   'antes-restaurar': 'Dados antes de restaurar um backup',
   'antes-apagar': 'Dados antes de apagar',
+  'cofre-sem-chave': 'Dados criptografados que não puderam ser abertos',
+  'cofre-sem-marcador': 'Cópia criptografada de uma migração interrompida (não usada)',
   recuperacao: 'Dados que não puderam ser lidos',
   'antes-importar': 'Dados antes de importar um backup',
   'antes-recuperar': 'Versão diferente encontrada ao iniciar (não usada)',

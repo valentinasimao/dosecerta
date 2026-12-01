@@ -1,6 +1,7 @@
+import { LEGACY_UNDO_NOTICE, showNotice } from '@/lib/aviso'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { AppHeader, Card, ProfileChips } from '@/components/ui'
+import { AppHeader, NoticeBar, Card, ProfileChips } from '@/components/ui'
 import { addDays, doseHistory, historySummary, type HistoryEntry } from '@/lib/calc'
 import { logDose, profileOf, undoDose, useAppState, visibleMeds } from '@/lib/store'
 
@@ -28,6 +29,7 @@ function Historico() {
   return (
     <main className="screen">
       <AppHeader title={medId && pool[0] ? `Histórico · ${pool[0].name}` : 'Histórico de doses'} back />
+      <NoticeBar />
       {!medId && <ProfileChips />}
       <div className="chips pad">
         {PERIODS.map((d) => (
@@ -77,7 +79,7 @@ function Historico() {
                           <button className="chip" onClick={() => logDose(e.med.id, e.date, e.time, 'skipped')}>Não tomei</button>
                         </>
                       ) : (
-                        <button className="chip" onClick={() => undoDose(e.med.id, e.date, e.time)}>Desfazer</button>
+                        <button className="chip" onClick={() => undoWithNotice(e.med.id, e.date, e.time)}>Desfazer</button>
                       )}
                     </div>
                   </li>
@@ -90,4 +92,8 @@ function Historico() {
       )}
     </main>
   )
+}
+
+function undoWithNotice(medId: string, date: string, time: string) {
+  if (undoDose(medId, date, time) === 'estoque-nao-alterado') showNotice(LEGACY_UNDO_NOTICE)
 }

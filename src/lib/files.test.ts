@@ -4,7 +4,8 @@ const fs = { files: new Map<string, string>(), writeFile: vi.fn(), deleteFile: v
 const share = vi.fn()
 let native = true
 
-vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => native } }))
+let platform = 'ios'
+vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => native, getPlatform: () => platform } }))
 vi.mock('@capacitor/filesystem', () => ({
   Directory: { Cache: 'CACHE' },
   Encoding: { UTF8: 'utf8' },
@@ -31,6 +32,8 @@ describe('saving files in the native app (share sheet)', () => {
     fs.deleteFile.mockReset()
     share.mockReset()
     native = true
+    platform = 'ios'
+    vi.useRealTimers()
   })
 
   it('writes to the private cache, opens the share sheet, then deletes the temporary file', async () => {
@@ -66,6 +69,33 @@ describe('saving files in the native app (share sheet)', () => {
 
   it('start-up cleanup removes export files left by an interrupted share', async () => {
     fs.files.set('export-123-dosecerta-backup.json', 'x')
+    fs.files.set('outro-arquivo', 'y')
+    const { cleanupExports } = await import('./files')
+    expect(await cleanupExports()).toBe(1)
+    expect([...fs.files.keys()]).toEqual(['outro-arquivo'])
+  })
+
+  it('VERIF-share-ios: a completed share (resolve) and a closed sheet (reject "Share canceled") are told apart', async () => {
+    const { saveFile } = await import('./files')
+    share.mockResolvedValueOnce({ activityType: 'com.apple.DocumentManagerUICore.SaveToFiles' })
+    expect(await saveFile('a.json', 'x', 'application/json')).toBe('compartilhado')
+    share.mockRejectedValueOnce(new Error('Share canceled'))
+    expect(await saveFile('a.json', 'x', 'application/json')).toBe('cancelado')
+  })
+
+  it('VERIF-tmp-android: on Android the temporary file survives a grace period for the receiving app, then is deleted', async () => {
+    vi.useFakeTimers()
+    platform = 'android'
+    share.mockResolvedValue({})
+    const { saveFile, ANDROID_GRACE_MS } = await import('./files')
+    expect(await saveFile('b.json', 'x', 'application/json')).toBe('compartilhado')
+    expect(fs.files.size).toBe(1)
+    await vi.advanceTimersByTimeAsync(ANDROID_GRACE_MS + 10)
+    expect(fs.files.size).toBe(0)
+  })
+
+  it('VERIF-tmp-startup: leftover export files (app closed during sharing) are removed at the next start-up', async () => {
+    fs.files.set('export-1-old.json', 'x')
     fs.files.set('outro-arquivo', 'y')
     const { cleanupExports } = await import('./files')
     expect(await cleanupExports()).toBe(1)
