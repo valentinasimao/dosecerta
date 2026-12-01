@@ -40,6 +40,32 @@ Use a test profile with made-up medicines. Set times 2–3 minutes ahead to avoi
 | I6 | Leave the app unopened 7 days with a temporary treatment | Note whether reminders stopped (expected only for one-shots beyond the horizon) | |
 | I7 | iOS PWA (Safari → Add to Home Screen), for comparison | In-app reminders only while open; calendar .ics alarms work | |
 
+## Notifications (V0.5 rolling window): see docs/NOTIFICACOES.md for the expected behaviour
+
+| # | Test | Expected | Result |
+|---|---|---|---|
+| N1 | Reminder 2 min ahead, then **mark the dose before it rings** | Doesn't ring | |
+| N2 | Two medicines at the same time; mark only one | One notification for the other remains, with updated text | |
+| N3 | Default privacy: lock screen shows | "Você tem um lembrete de tratamento (hh:mm)…", no medicine name | |
+| N4 | Alertas shows "programados até …"; on iPhone with more than 12 dose times a day it shows the deferred count | Matches | |
+| N5 | Don't open the app until the window ends (or set many dose times to make it short) | Continuity notice arrives before the last reminder | |
+| N6 | Daylight-saving change (if your region has it): reminder the day after | Same local time | |
+| N7 | Airplane mode all day | Reminders still ring | |
+| N8 | Permission off → home shows the warning; turn on in Settings → return to app | Warning disappears; reminders scheduled | |
+
+## Encryption (only in a test build with `CRIPTOGRAFIA_NATIVA = 'teste'`, fictional data)
+
+| # | Test | Expected | Result |
+|---|---|---|---|
+| C1 | Seus dados → "Criptografar dados (teste)" | Success message; data unchanged | |
+| C2 | Restart the phone, open the app | Data opens normally | |
+| C3 | Install a new build over it (Xcode Run / new APK) | Data still there | |
+| C4 | Turn on the app lock and **cancel** Face ID several times | Stays locked; after unlocking, data intact | |
+| C5 | Make a password backup; restore it on another phone (or after deleting the app) | Opens with the password, without the old phone's key | |
+| C6 | iPhone: encrypted iCloud/Finder backup → restore to the same phone | Data opens (key travels in the encrypted backup) | |
+| C7 | Android: Settings → Apps → DoseCerta → Clear data | App starts empty; restoring the backup works | |
+| C8 | "Apagar todos os dados" | App starts empty; no error on the next open | |
+
 ## Real-world validation (beyond the checklist)
 
 - 2–4 weeks of daily use by 3–5 people with real recurring treatments (see `docs/TESTE_USABILIDADE.md`).

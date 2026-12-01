@@ -6,6 +6,7 @@ import './styles.css'
 import './app.css'
 import { initPersistence } from './lib/store'
 import { startNativeReminders } from './lib/native/notifications'
+import { prepareVault } from './lib/native/vaultApp'
 
 // Hash URLs (…/#/buscar) work on any static host — GitHub Pages, Cloudflare Pages,
 // Netlify — and inside the installed app, with no server rewrite rules.
@@ -28,18 +29,25 @@ root.render(
   </div>,
 )
 
-initPersistence().finally(() => {
-  // Native app only (no-op in the browser): keep the phone's scheduled reminders in sync.
-  void startNativeReminders((medId) => router.navigate({ to: '/remedio/$id', params: { id: medId } }))
-  root.render(
-    <React.StrictMode>
-      <RouterProvider router={router} />
-    </React.StrictMode>,
-  )
-})
+// Native app: open encrypted storage first if it was turned on (no-op otherwise / in the browser).
+// Storage reconciliation always runs, even if that step fails.
+prepareVault()
+  .catch(() => undefined)
+  .then(() => initPersistence())
+  .finally(() => {
+    // Native app only (no-op in the browser): keep the phone's scheduled reminders in sync.
+    void startNativeReminders((medId) => router.navigate({ to: '/remedio/$id', params: { id: medId } }))
+    root.render(
+      <React.StrictMode>
+        <RouterProvider router={router} />
+      </React.StrictMode>,
+    )
+  })
 
-// Offline support + installability. Only in production builds.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// Offline support + installability. Only in production web builds: inside the native app the
+// files are already on the phone, and service workers aren't supported in iOS app web views.
+const native = (globalThis as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()
+if (import.meta.env.PROD && !native && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {
       /* not available here (e.g. inside a preview frame) — the app still works */

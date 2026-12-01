@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { dateKey } from './calc'
 import type { DoseLog, Medication, PriceRecord, PriceReport, Profile, State, StockEvent } from './types'
-import { deleteDatabase, readSnapshot, requestPersistence, saveCopy, writeSnapshot } from './persist'
+import { codecActive, deleteDatabase, readSnapshot, requestPersistence, saveCopy, VaultLockedError, writeSnapshot } from './persist'
 
 /*
  * All data lives on this device (IndexedDB, mirrored to localStorage). Nothing is sent anywhere.
@@ -34,8 +34,9 @@ function isState(x: unknown): x is State {
 
 /** Problems the UI must show — never lose data silently. */
 export interface StorageIssue {
-  /** conflict: two different copies were found; the newer is in use and the other was kept (V0.4). */
-  kind: 'corrupt' | 'unavailable' | 'save-failed' | 'conflict'
+  /** conflict: two different copies were found; the newer is in use and the other was kept (V0.4).
+   *  cofre: encrypted native storage couldn't be opened (key missing) — nothing is written (V0.5). */
+  kind: 'corrupt' | 'unavailable' | 'save-failed' | 'conflict' | 'cofre'
   /** Key where the unreadable data was preserved, for recovery. */
   backupKey?: string
 }
@@ -116,18 +117,27 @@ export function isReady(): boolean {
 
 function commit(next: State) {
   state = next
+  // Never write over encrypted data we couldn't open.
+  if (issue?.kind === 'cofre') {
+    listeners.forEach((l) => l())
+    return
+  }
   // Don't overwrite data we couldn't read until the person has seen the warning.
   if (issue?.kind !== 'corrupt' || issue.backupKey) {
     const json = JSON.stringify(state)
     const savedAt = new Date().toISOString()
     rev = Math.max(rev, readRev()) + 1
+    // With encrypted native storage there is no plaintext mirror; the revision counter isn't sensitive.
+    const mirror = !codecActive()
     let lsOk = true
     try {
-      localStorage.setItem(KEY, json)
-      localStorage.setItem(SAVED_AT_KEY, savedAt)
+      if (mirror) {
+        localStorage.setItem(KEY, json)
+        localStorage.setItem(SAVED_AT_KEY, savedAt)
+      }
       localStorage.setItem(REV_KEY, String(rev))
     } catch {
-      lsOk = false
+      lsOk = mirror ? false : true
     }
     if (idbReady) {
       writeSnapshot({ savedAt, json, rev }).then((ok) => {
@@ -181,6 +191,7 @@ export async function initPersistence(): Promise<'migrated' | 'recovered' | 'in-
 
 async function reconcile(): Promise<'migrated' | 'recovered' | 'in-sync' | 'unavailable'> {
   requestPersistence()
+  if (codecActive()) return reconcileVault()
   let snap
   try {
     // Some browsers (private modes, broken profiles) never answer: don't keep the app waiting.
@@ -262,9 +273,37 @@ async function reconcile(): Promise<'migrated' | 'recovered' | 'in-sync' | 'unav
   return 'migrated'
 }
 
+/** Encrypted native storage: the sealed IndexedDB snapshot is the only copy. */
+async function reconcileVault(): Promise<'recovered' | 'in-sync' | 'unavailable'> {
+  try {
+    const snap = await readSnapshot()
+    idbReady = true
+    if (!snap) return 'in-sync'
+    const parsed = parseState(snap.json)
+    if (!parsed) {
+      issue = { kind: 'cofre' }
+      return 'unavailable'
+    }
+    state = normalize(parsed)
+    rev = Math.max(snap.rev ?? 0, rev)
+    listeners.forEach((l) => l())
+    return 'recovered'
+  } catch (e) {
+    if (e instanceof VaultLockedError) {
+      idbReady = true
+      issue = { kind: 'cofre' }
+    }
+    return 'unavailable'
+  }
+}
+
 function adoptSnapshot(snap: { json: string; savedAt: string; rev?: number }, parsed: State) {
   state = normalize(parsed)
   rev = Math.max(snap.rev ?? 0, rev)
+  if (codecActive()) {
+    listeners.forEach((l) => l())
+    return
+  }
   try {
     localStorage.setItem(KEY, snap.json)
     localStorage.setItem(SAVED_AT_KEY, snap.savedAt)
@@ -692,7 +731,7 @@ export async function importData(json: string): Promise<boolean> {
   const current = JSON.stringify(state)
   if (hasContent(state)) {
     let kept = idbReady && (await saveCopy('antes-restaurar', current))
-    if (!kept) {
+    if (!kept && !codecActive()) {
       try {
         localStorage.setItem(`${KEY}:antes-importar:${Date.now()}`, current)
         kept = true
@@ -702,7 +741,9 @@ export async function importData(json: string): Promise<boolean> {
     }
     if (!kept) return false
   }
-  if (issue?.kind === 'corrupt' || issue?.kind === 'conflict') issue = null
+  // Restoring a backup is the recovery path when encrypted storage can't be opened: the caller
+  // (vault.ts) has already kept the unreadable sealed data and started a new key.
+  if (issue?.kind === 'corrupt' || issue?.kind === 'conflict' || issue?.kind === 'cofre') issue = null
   ready = true
   commit(parsed.state)
   return true
@@ -736,8 +777,29 @@ export function removeLocalCopy(key: string) {
  * Deletes ALL DoseCerta data on this device: personal data, recovery copies, settings and the
  * downloaded catalogue cache. Cannot be undone. The caller offers a backup first.
  */
+/** After the person chose to start over with a new key (encrypted storage), allow writing again. */
+export function resolveVaultIssue() {
+  if (issue?.kind === 'cofre') {
+    issue = null
+    listeners.forEach((l) => l())
+  }
+}
+
+const deleteHooks: Array<() => Promise<void>> = []
+/** Lets the native vault remove its device key when everything is deleted. */
+export function onDeleteAll(fn: () => Promise<void>) {
+  deleteHooks.push(fn)
+}
+
 export async function deleteAllData(): Promise<boolean> {
   let ok = true
+  for (const h of deleteHooks) {
+    try {
+      await h()
+    } catch {
+      ok = false
+    }
+  }
   try {
     const keys: string[] = []
     for (let i = 0; i < localStorage.length; i++) {

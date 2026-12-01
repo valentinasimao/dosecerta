@@ -4,6 +4,8 @@ import { AppHeader, Card } from '@/components/ui'
 import { dateKey } from '@/lib/calc'
 import { BackupError, decryptBackup, encryptBackup, isEncryptedBackup, MIN_PASSWORD } from '@/lib/backup'
 import { download } from '@/lib/ics'
+import { isNative } from '@/lib/native/notifications'
+import { recoverWithNewKey, turnOnVault, useVaultState, vaultOfferedHere } from '@/lib/native/vaultApp'
 import { deleteCopy, listCopies, storageInfo, type RecoveryCopy, type StorageInfo } from '@/lib/persist'
 import {
   deleteAllData,
@@ -13,6 +15,7 @@ import {
   markBackup,
   parseBackup,
   removeLocalCopy,
+  resolveVaultIssue,
   setIcsPrivate,
   setNotifyPrivate,
   useAppState,
@@ -52,6 +55,7 @@ function Dados() {
           <span>Eventos do calendário sem o nome do remédio (o calendário pode estar sincronizado com Google ou iCloud)</span>
         </label>
       </Card>
+      <EncryptionCard />
       <StorageCard />
       <DeleteCard />
     </main>
@@ -258,6 +262,7 @@ function RecoveryCard() {
 }
 
 function StorageCard() {
+  const vault = useVaultState()
   const [info, setInfo] = useState<StorageInfo | null>(null)
   useEffect(() => { storageInfo().then(setInfo) }, [])
   if (!info) return null
@@ -269,9 +274,11 @@ function StorageCard() {
         <li><span>Proteção contra limpeza automática</span><b>{info.persisted ? 'Ativa' : info.persisted === false ? 'Não concedida pelo navegador' : 'Não suportada'}</b></li>
         {info.usageBytes !== undefined && <li><span>Espaço usado</span><b>{(info.usageBytes / 1_048_576).toFixed(1)} MB (inclui o catálogo)</b></li>}
       </ul>
-      <p className="muted tiny mt">
-        Os dados ficam no navegador sem criptografia própria — protegidos pelo bloqueio do aparelho. Se o celular for perdido ou o navegador apagar os dados, só um backup recupera. Veja a política de privacidade.
-      </p>
+      {vault !== 'ativo' && (
+        <p className="muted tiny mt">
+          Os dados ficam no aparelho sem criptografia própria — protegidos pelo bloqueio do aparelho. Se o celular for perdido ou os dados forem apagados, só um backup recupera. Veja a política de privacidade.
+        </p>
+      )}
     </Card>
   )
 }
@@ -302,6 +309,62 @@ function DeleteCard() {
           </div>
         </form>
       )}
+    </Card>
+  )
+}
+
+/** Native app: encrypted storage status, the experimental switch (test builds) and key-loss recovery. */
+function EncryptionCard() {
+  const vault = useVaultState()
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  if (!isNative()) return null
+  if (vault === 'sem-chave') {
+    return (
+      <Card>
+        <h2>Dados criptografados sem chave</h2>
+        <p className="small">
+          Os dados deste aparelho estão criptografados, mas a chave de segurança não está disponível — isso acontece, por exemplo,
+          depois de trocar de celular sem um backup criptografado do aparelho, ou de redefinir o celular. <b>Nada foi apagado.</b>
+        </p>
+        <p className="small mt">Para continuar, restaure um backup do DoseCerta (acima). Os dados antigos ficam guardados, ainda criptografados, caso a chave volte.</p>
+        <button className="btn mt" disabled={busy} onClick={async () => {
+          if (!confirm('Começar com uma nova chave? Os dados antigos continuam guardados (criptografados). Depois, restaure seu backup.')) return
+          setBusy(true)
+          await recoverWithNewKey()
+          resolveVaultIssue()
+          setBusy(false)
+          setMsg('Nova chave criada. Agora restaure seu backup do DoseCerta em “Restaurar ou verificar um backup”.')
+        }}>Começar com nova chave</button>
+        {msg && <p className="small mt" role="status">{msg}</p>}
+      </Card>
+    )
+  }
+  return (
+    <Card>
+      <h2>Criptografia neste aparelho</h2>
+      {vault === 'ativo' ? (
+        <p className="small">✅ Os dados guardados neste aparelho estão criptografados (AES-256), com a chave no armazenamento seguro do sistema (Keychain/Keystore).</p>
+      ) : (
+        <p className="small">Os dados estão protegidos pelo bloqueio do aparelho, sem criptografia própria do DoseCerta.</p>
+      )}
+      <p className="muted tiny mt">
+        Criptografia e bloqueio do app (digital/rosto) são proteções diferentes: o bloqueio protege a tela; a criptografia protege os arquivos.
+        Se a chave se perder (ex.: celular novo sem backup do aparelho), os dados criptografados não podem ser abertos — por isso mantenha um backup do DoseCerta com senha. Se você perder a senha do backup, ele também não pode ser aberto, por ninguém.
+      </p>
+      {vault === 'desligado' && vaultOfferedHere() && (
+        <div className="notice mt" style={{ margin: '12px 0 0' }}>
+          <b>Experimental (versão de teste).</b> Use apenas com dados fictícios. Faça um backup antes.
+          <button className="btn block mt" disabled={busy} onClick={async () => {
+            if (!confirm('Criptografar os dados deste aparelho? (experimental — faça um backup antes)')) return
+            setBusy(true)
+            const r = await turnOnVault()
+            setBusy(false)
+            setMsg(r.ok ? 'Dados criptografados ✅' : `Não foi possível (${r.step}): ${r.error}. Nada foi alterado.`)
+          }}>Criptografar dados (teste)</button>
+        </div>
+      )}
+      {msg && <p className="small mt" role="status">{msg}</p>}
     </Card>
   )
 }

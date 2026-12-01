@@ -77,7 +77,9 @@ export function StorageBanner() {
       ? 'Não conseguimos ler os dados salvos neste aparelho. Guardamos uma cópia intacta — veja em Seus dados → Cópias de recuperação, ou restaure um backup.'
       : issue.kind === 'unavailable'
         ? 'Este navegador não permite salvar dados (modo privado?). O que você registrar agora pode se perder ao fechar o app.'
-        : issue.kind === 'conflict'
+        : issue.kind === 'cofre'
+          ? 'Os dados criptografados deste aparelho não puderam ser abertos (a chave de segurança não está disponível). Nada foi apagado. Veja Seus dados para restaurar um backup.'
+          : issue.kind === 'conflict'
           ? 'Encontramos duas versões diferentes dos seus dados. Usamos a mais recente; a outra ficou guardada em Seus dados → Cópias de recuperação.'
           : 'Não foi possível salvar a última alteração (armazenamento cheio ou bloqueado). Faça um backup em Seus dados.'
   return (
