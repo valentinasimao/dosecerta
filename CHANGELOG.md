@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.5.1-dev (V0.5.0 frozen as `v0.5.0`)
+
+Product validation starts; feature freeze. Only fixes for device testing and safety.
+
+- **Native file saving:** backups, the calendar and recovery copies now open the system share sheet (web views ignore
+  `<a download>`). A backup is recorded only when the file really left the app. Temporary files are deleted after
+  sharing and on start-up.
+- **Reminder safety:**
+  - Cancellation is verified, with one retry. If old notifications survive, nothing is added and the person is
+    warned that a reminder for a confirmed dose may appear.
+  - The home screen shows how far ahead reminders are scheduled, and warns within 3 days of the end.
+- **Encryption:** can start at first installation (no plaintext ever written). `VALIDACAO_CRIPTOGRAFIA.md` covers
+  the 12 scenarios and the plaintext audit.
+- **Decisions recorded:**
+  - key recovery through encrypted Apple backups;
+  - catalogue bundled;
+  - dedicated support e-mail;
+  - official Apple installation only (sideloading removed from the guide).
+- **Docs:** exact GitHub upload steps; release gates and founder checklist; V0.6 end-to-end-encrypted sync design
+  (`ARQUITETURA_V06.md`, draft SQL; nothing activated); independent review package (`REVISAO_INDEPENDENTE.md`,
+  coverage).
+- **Tests:** 170 app tests (new: file saving, native sync with a simulated notification centre, first-install
+  encryption, pharmacy providers).
+
 ## 0.5.0-dev (branch `v0.5-dev`; V0.4 tagged `v0.4.0`)
 
 **Theme: native device validation readiness, security and beta readiness. No major new features.**

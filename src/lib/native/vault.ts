@@ -140,7 +140,19 @@ export async function migrateToVault(ks: KeyStore, opts: { isNative: boolean }):
   }
   // 1
   const plain = await readRaw('v1').catch(() => null)
-  if (!plain) return { ok: false, step: 'leitura', error: 'Nenhum dado local para proteger ainda.' }
+  if (!plain) {
+    // First installation: nothing to migrate. Only allowed when there is truly no local data
+    // (no plaintext mirror either) — otherwise refuse and change nothing.
+    if (safeGet('dosecerta:v1')) return { ok: false, step: 'leitura', error: 'Os dados locais ainda não foram sincronizados; tente de novo em alguns segundos.' }
+    try {
+      const key = await getDataKey(ks, true)
+      setCodec(makeCodec(key!))
+      safeSet(MARKER, 'ativo')
+      return { ok: true }
+    } catch (e) {
+      return fail('chave', e)
+    }
+  }
   try {
     JSON.parse(plain.json)
   } catch (e) {

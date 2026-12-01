@@ -38,5 +38,6 @@ and storage, but that still needs checking.
   but offline works from the first launch with no extra download.
 - The catalogue is refreshed monthly. A native user gets updates through app updates, so a monthly native release (or
   an in-app catalogue download) will be needed after launch.
-- **Recommendation:** keep it bundled for the beta and decide after measuring the real app size.
+- **Decision (advisor, V0.5.1):** keep the whole catalogue bundled in the native app; offline identification is a
+  core feature.
 - The service worker isn't registered inside the native app; it isn't needed and isn't supported in iOS app web views.

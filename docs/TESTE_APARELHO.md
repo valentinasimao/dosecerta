@@ -53,6 +53,16 @@ Use a test profile with made-up medicines. Set times 2–3 minutes ahead to avoi
 | N7 | Airplane mode all day | Reminders still ring | |
 | N8 | Permission off → home shows the warning; turn on in Settings → return to app | Warning disappears; reminders scheduled | |
 
+## Saving files in the native app (V0.5.1)
+
+| # | Test | Expected | Result |
+|---|---|---|---|
+| S1 | Seus dados → Criar backup → share sheet → **Salvar em Arquivos** | File appears in Arquivos; app shows "Backup criado e verificado"; "Último backup" updated | |
+| S2 | Same, but **close** the share sheet without choosing | App says nothing was saved; "Último backup" **not** updated; the reminder to back up stays | |
+| S3 | Restore: Escolher arquivo → pick the file from Arquivos → password | Summary shown; restore works | |
+| S4 | Alertas → Adicionar lembretes ao calendário → share sheet → Calendário (or save, then open in Arquivos) | Events added with private titles | |
+| S5 | Home with reminders scheduled | Shows "Lembretes programados até …"; within 3 days of the end, a warning | |
+
 ## Encryption (only in a test build with `CRIPTOGRAFIA_NATIVA = 'teste'`, fictional data)
 
 | # | Test | Expected | Result |

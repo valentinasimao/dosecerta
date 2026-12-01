@@ -36,30 +36,45 @@ coming to your computer, i.e. the closed beta (V0.9). Until then, the free Apple
 
 ## Part 1: put the code on GitHub (keeps all history and tags)
 
-You only do this once. You need a GitHub account with access to `valentinasimao/dosecerta`.
+You do this once, on any computer (Mac or Windows). You need your GitHub account, the owner of
+`valentinasimao/dosecerta`.
+
+> ⚠️ The repository is **public**: anything pushed can be seen by anyone. The V0.5 security audit found no secrets
+> or personal data in it. Never add real health data, passwords or keys to it.
 
 1. **Install Git:**
-   - Mac: open *Terminal* and type `git --version`. If it isn't installed, macOS offers to install it.
-   - Windows: install [Git for Windows](https://git-scm.com/download/win) with the default options.
-2. **Unzip** `dosecerta-v0.5.zip`. You get a `dosecerta` folder that already contains the full history (a hidden
-   `.git` folder).
-3. **Open a terminal in that folder:**
-   - Mac: *Terminal* → type `cd ` (with a space), drag the folder into the window, press Enter.
-   - Windows: right-click inside the folder → *Open Git Bash here*.
-4. **Sign in to GitHub from the terminal.** The easiest way is the GitHub CLI
-   ([cli.github.com](https://cli.github.com)): run `gh auth login`, then choose *GitHub.com → HTTPS → Login with a
-   web browser*. Alternatively, [GitHub Desktop](https://desktop.github.com) works too.
-5. **Push everything, branches and tags:**
+   - Mac: open *Terminal* and type `git --version`. If it isn't installed, macOS offers to install it; accept.
+   - Windows: install [Git for Windows](https://git-scm.com/download/win), keeping the default options. Afterwards
+     use the program **Git Bash**.
+2. **Install the GitHub CLI** from [cli.github.com](https://cli.github.com). GitHub doesn't accept your account
+   password in the terminal; this tool signs you in through the browser instead.
+3. **Unzip** `dosecerta-v0.5.1.zip` into a simple place, for example *Documentos*. You get a `dosecerta` folder. It
+   contains a hidden `.git` folder with the full history: don't delete it.
+4. **Open the terminal in that folder.** Type `cd ` (with a space), drag the `dosecerta` folder into the window,
+   press Enter.
+5. **Sign in**, once: run `gh auth login` and choose *GitHub.com → HTTPS → Yes (authenticate Git) → Login with a web
+   browser*. Copy the code it shows into the page that opens.
+6. **Check where it will be sent:**
    ```bash
-   git remote -v                       # should show https://github.com/valentinasimao/dosecerta
-   git push origin --all               # all branches: main, v0.2-dev … v0.5-dev
-   git push origin --tags              # v0.1.0 … v0.5.0-dev
+   git remote -v
    ```
-   If GitHub refuses with "non-fast-forward", **stop**: someone changed `main` on GitHub. Tell me before forcing
-   anything.
-6. **Make V0.5 the main version (optional).** On github.com, go to the repository → *Pull requests* → *New* → base
-   `main`, compare `v0.5-dev` → *Create* → *Merge*. This also publishes the web version on GitHub Pages; the
-   deployment workflow is already set up.
+   Both lines must show `https://github.com/valentinasimao/dosecerta`. If not, run
+   `git remote set-url origin https://github.com/valentinasimao/dosecerta.git`.
+7. **Send all branches and all tags:**
+   ```bash
+   git push origin --all
+   git push origin --tags
+   ```
+   - Expected: lines such as `* [new branch] v0.5-dev -> v0.5-dev` and `* [new tag] v0.5.0 -> v0.5.0`.
+   - If you see **"rejected (non-fast-forward)"**, stop and send me the message. It means `main` on GitHub changed
+     since the copy I worked from. Don't use `--force`.
+8. **Check on github.com:** the *branches* list shows `v0.2-dev` … `v0.5-dev`, and *tags* shows `v0.1.0` …
+   `v0.5.1-dev`.
+9. **Optional: make V0.5 the main version.**
+   - Go to *Pull requests → New pull request*, with base `main` and compare `v0.5-dev`, then *Create pull request →
+     Merge*.
+   - Effect: GitHub Pages publishes the new web version at `https://valentinasimao.github.io/dosecerta/`. It's free,
+     but it is public. If you'd rather not publish yet, skip this step: the iPhone build doesn't need it.
 
 ## Part 2A: with a Mac (recommended)
 
@@ -123,6 +138,12 @@ The shortcut `npm run ios` does the last three steps.
    **Ajustes → Geral → VPN e Gerenciamento de Dispositivos**, tap your Apple ID, then **Confiar**.
 3. Open DoseCerta on the iPhone. After this you can disconnect the cable.
 
+### Backups on the iPhone
+
+In the app, *Seus dados → Criar backup* opens the iPhone's share sheet. Choose **Salvar em Arquivos** (iCloud Drive
+or "No meu iPhone"), or e-mail it to yourself. If you close the sheet without choosing, the app says so and **doesn't
+count it as a backup**. To restore, use *Escolher arquivo* and pick it from Arquivos.
+
 ### 2A.7 Every 7 days (free account)
 
 The app stops opening after 7 days. Connect the iPhone and press **Run** in Xcode again (no need to delete anything).
@@ -141,35 +162,21 @@ Then press Run in Xcode. Installing over the existing app keeps the data. Test t
 ## Part 2B: Windows only
 
 **There's no supported way to build an iOS app on Windows.** Running macOS in a virtual machine on a PC breaks
-Apple's licence terms, so it isn't recommended. Realistic options:
+Apple's licence terms, so it isn't recommended.
+
+**Decision (advisor, V0.5.1): use official Apple methods only, and don't give Apple ID credentials to third-party
+software without first discussing the security implications.** Sideloading tools (Sideloadly, AltStore) are
+therefore **not recommended for now**. The unsigned-build workflow stays in the repository but **on hold**.
 
 | Option | Cost | Notes |
 |---|---|---|
-| **B1. GitHub builds it, you sign it on Windows** (below) | Free on a public repository | GitHub's macOS runner builds an *unsigned* app. A sideloading tool signs it with your Apple ID and installs it by cable. Same 7-day and 3-app limits. |
-| B2. Borrow a Mac for an afternoon | Free | Follow Part 2A. Afterwards you still need a Mac every 7 days, so B1 or B4 may be easier. |
-| B3. Rent a cloud Mac | Paid (**needs your approval**) | Remote desktop to a Mac; you can't plug in your iPhone, so it's only useful together with B1 |
-| B4. Install the web version (PWA) for now | Free | Safari → `valentinasimao.github.io/dosecerta` → Share → *Adicionar à Tela de Início*. Everything except reliable notifications with the app closed: use the calendar (.ics) for those. |
+| **A. Borrow a Mac** (a friend, work, a university lab) | Free | Follow Part 2A. A free Apple ID install lasts 7 days, so you'd need the Mac again to renew it, or switch to TestFlight later. |
+| **B. Use the web version for now** | Free | Safari → `valentinasimao.github.io/dosecerta` (after step 9 of Part 1) → Share → *Adicionar à Tela de Início*. Tests everything except native reminders, Face ID and encrypted storage. Reminders with the app closed: use the calendar. |
+| **C. Rent a cloud Mac** | Paid, **needs your approval** | Remote Mac in a browser window. Builds work, but you can't plug in your iPhone, so it's only useful together with TestFlight. |
+| **D. Join the Apple Developer Program and use TestFlight** | $99/year, **needs your approval** | Official. A Mac (own, borrowed or rented) is still needed to upload each build, but testers (including you) install over the internet with the TestFlight app, for 90 days per build. |
 
-### B1 step by step
-
-1. Do Part 1 so the code is on GitHub. The workflow file `.github/workflows/ios-sem-assinatura.yml` is included.
-2. On github.com, go to the repository → **Actions** → **iOS build (unsigned, manual)** → **Run workflow** (branch
-   `v0.5-dev`). It takes about 15–25 minutes.
-   - Free on **public** repositories. On a private repository, macOS minutes count 10× against the free allowance,
-     so check first.
-3. When it finishes, download the artifact **DoseCerta-ios-sem-assinatura** and unzip it to get the `.ipa`.
-4. On Windows, install **iTunes from apple.com** (not the Microsoft Store version) and a sideloading tool such as
-   **Sideloadly** ([sideloadly.io](https://sideloadly.io)).
-5. Connect the iPhone and trust the computer. Open Sideloadly, drag in the `.ipa`, enter your Apple ID, and press
-   **Start**.
-6. On the iPhone, trust the developer as in 2A.6 step 2, and turn on Developer Mode as in 2A.5 step 3.
-
-> ⚠️ **Security note:** Sideloadly is third-party software, and it asks for your Apple ID password to sign the app
-> with Apple. **Use a separate, new free Apple ID for this, not your main one** (with your photos, iCloud and
-> payments). Signed apps expire after 7 days; refresh them with the same tool.
-
-This path is **untested**: the workflow has never run (this workspace can't push to GitHub). If the build step fails,
-send me the log.
+**Recommendation for a Windows-only founder:** start with **B** today, plus **A** once for a first native install
+and the device checklist. Decide on **D** when the closed beta (V0.9) gets close.
 
 ## Part 3: what to test once it's installed
 
@@ -183,4 +190,3 @@ Follow **`docs/TESTE_APARELHO.md`**, starting with the iPhone section and the no
 - Capacitor 8 environment (Xcode 26+, Node 22+): https://capacitorjs.com/docs/getting-started/environment-setup and https://capacitorjs.com/docs/updating/8-0
 - TestFlight (part of the paid program; 100 internal / 10,000 external testers; external needs Beta App Review): https://developer.apple.com/testflight/
 - GitHub-hosted runners (free on public repositories; macOS 26 image with Xcode 26): https://docs.github.com/en/actions/reference/runners/github-hosted-runners
-- Sideloadly FAQ (free Apple ID, 7 days): https://sideloadly.io/faq

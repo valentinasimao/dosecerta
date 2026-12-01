@@ -20,3 +20,4 @@ capturas/
 *.mobileprovision
 *.cer
 android/key.properties
+coverage/

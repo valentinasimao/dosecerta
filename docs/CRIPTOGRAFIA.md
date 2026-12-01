@@ -41,7 +41,9 @@
   only inside an *encrypted* device backup (iCloud, or Finder with encryption on).
   - The alternative, `whenUnlockedThisDeviceOnly`, never leaves the phone. It's stronger, but data would be
     unreadable after any phone migration, even with a full iCloud backup.
-  - **Decision for your approval:** `whenUnlocked` was chosen to reduce data loss for patients.
+  - **Decision (approved by the advisor, V0.5.1):** `whenUnlocked`. Recovery through supported **encrypted** Apple
+    device backups is allowed, subject to device testing (C6). Independent password-encrypted DoseCerta backups
+    remain the primary recovery path.
 - **Android:** the plugin wraps the value with an Android Keystore key. App data, including WebView storage and
   SharedPreferences, is excluded from Google backups (V0.4), so moving to a new phone requires a DoseCerta backup.
 - **Authenticated encryption:** a modified sealed file is detected and not loaded (tested).

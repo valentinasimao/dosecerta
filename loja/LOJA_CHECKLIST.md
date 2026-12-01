@@ -7,12 +7,12 @@ Play account ($25), **both waiting for your approval**, plus the device tests an
 
 | Item | Status | Where |
 |---|---|---|
-| App icon (1024×1024, no transparency) | ✅ Generated from the DoseCerta logo; installed in the iOS and Android projects (all sizes, Android adaptive icon) | `assets/icon-only.png`, `ios/App/App/Assets.xcassets/AppIcon.appiconset`, `android/app/src/main/res/mipmap-*` |
+| App icon (1024×1024, no transparency) | ✅ Generated from the DoseCerta logo; installed in the iOS and Android projects (all sizes, Android adaptive icon). To regenerate after a logo change: `npx @capacitor/assets@latest generate --ios --android --iconBackgroundColor '#0D1B2A' --splashBackgroundColor '#0D1B2A'` (not kept as a dependency, see security report) | `assets/icon-only.png`, `ios/App/App/Assets.xcassets/AppIcon.appiconset`, `android/app/src/main/res/mipmap-*` |
 | Splash screen | ✅ Navy background, logo and name, light and dark | `assets/splash.png`, iOS `Splash.imageset`, Android `drawable*` |
 | Screenshots | 🟡 **Drafts** from the web build at 6.9" iPhone size (1320×2868), fictional data. Final screenshots should come from the native app on an iPhone (the native Alertas screen differs). | `loja/screenshots/`, `scripts/capturas_loja.py` |
 | Description (PT-BR) | ✅ Draft below | — |
 | Privacy policy | ✅ In the app (`#/privacidade`) and `docs/PRIVACIDADE.md`. **Needs a public URL:** GitHub Pages, `https://valentinasimao.github.io/dosecerta/#/privacidade`. Legal review pending. | — |
-| Support information | 🟡 Needs a support e-mail or page. **You decide which address to publish.** | — |
+| Support information | 🟡 **Decision:** a dedicated DoseCerta support e-mail (not a personal one), to be created by you. Then add it to the listing, the privacy policy and the app's Sobre page. | — |
 | App privacy (nutrition labels) | ✅ Answers below ("Data Not Collected") | — |
 | Permission descriptions | ✅ Camera and Face ID (iOS `Info.plist`); notifications are requested in context | `ios/App/App/Info.plist` |
 | Privacy manifest | ✅ `PrivacyInfo.xcprivacy` (no tracking, no data collected, no required-reason APIs) added to the Xcode target. **Confirm with Xcode's privacy report on the first archive.** | `ios/App/App/PrivacyInfo.xcprivacy` |

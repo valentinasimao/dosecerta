@@ -1,4 +1,7 @@
-# Roadmap and status (V0.5)
+# Roadmap and status (V0.5.1)
+
+> **Feature freeze (from V0.5.0).** Only fixes needed for device testing, security or safety until the
+> physical-device results are in. V0.6 is design only.
 
 **The goal before any commercial step:** a small group of real people managing recurring treatments keeps using
 DoseCerta every day, voluntarily. The app has to be useful without pharmacy partnerships. It has three sections in
@@ -13,8 +16,9 @@ one app:
 | V0.1–0.2 | Medication tracker, Brazilian catalogue, barcode | ✅ |
 | V0.3 | Pharmacy price engine (architecture; live feeds pending approval) | ✅ code |
 | V0.4 | Data integrity, privacy, native foundation, usability | ✅ frozen (`v0.4.0`) |
-| **V0.5** | **Device-validation readiness, security, beta readiness** | ✅ code and docs; **device tests pending** |
-| V0.6 | Optional accounts and sync (Supabase), family sharing, recovery | After the LGPD review |
+| V0.5 | Device-validation readiness, security, beta readiness | ✅ frozen (`v0.5.0`) |
+| **V0.5.1** | **Fixes for iPhone testing:** share-sheet file saving (backups didn't save in native), verified reminder cancellation, reminder window on home, encryption from first install; review package | ✅ code; **device tests pending** |
+| V0.6 | Optional accounts and sync (Supabase, end-to-end encrypted), family sharing, recovery | **Design only** (`docs/ARQUITETURA_V06.md`); nothing activated |
 | V0.7 | Live pharmacy integrations | After the activation gate (AFILIADOS_GUIA §5) |
 | V0.9 | Closed beta (TestFlight / Play internal testing) | Needs paid store accounts (your approval) |
 | V1.0 | Public launch | — |
@@ -52,20 +56,48 @@ one app:
 
 | Decision | Status |
 |---|---|
-| Android cloud backup off | ✅ Approved by the advisor |
-| Reminders: individual notifications + rolling window (replaces repeating) | ✅ Implemented as the advisor asked |
+| Android cloud backup off | ✅ Approved |
+| Reminders: individual notifications + rolling window | ✅ Implemented |
 | App lock opt-in | ✅ Approved |
-| Encrypted storage off until device-tested | ✅ Accepted for development; **must be on before real-user beta** |
-| Capacitor 8 pinned (plugin compatibility) | ✅ Verified: official plugins updated 12/2026; community plugins 02/2026 and 09/2026 (security report L7) |
-| **Open:** iOS key accessibility `whenUnlocked` (survives encrypted device backups) vs `whenUnlockedThisDeviceOnly` (stronger, data lost on phone change) | Your call (`docs/CRIPTOGRAFIA.md` §2) |
-| **Open:** native catalogue bundled (about 45 MB app) vs downloaded in the app | Recommendation: bundled for the beta (`docs/OFFLINE.md`) |
-| **Open:** support e-mail or page for the store listing | Yours to choose |
+| Encrypted storage off until device-tested | ✅ Development only; **must be on before real-user beta** |
+| Capacitor 8 pinned | ✅ Accepted, subject to dependency verification (security report L7) |
+| iOS key `whenUnlocked`: recovery through supported **encrypted** Apple backups, subject to testing; password DoseCerta backups remain | ✅ Approved (V0.5.1) |
+| Whole catalogue bundled in the native app | ✅ Approved (V0.5.1) |
+| Dedicated DoseCerta support e-mail | ✅ Approved; to be created by you |
+| Official Apple installation and distribution only; no Apple credentials in third-party tools without discussion | ✅ Approved. Sideloading removed from the guide; unsigned-build workflow on hold. |
+
+## Release gates: no public beta until ALL are met
+
+| Gate | Status |
+|---|---|
+| Physical iPhone tests completed (TESTE_APARELHO) | ❌ Not started |
+| Physical Android tests completed | ❌ Not started |
+| Native encryption validated (VALIDACAO_CRIPTOGRAFIA, 12 scenarios) | ❌ Not started |
+| Critical and high security issues resolved | 🟡 0 critical; 1 high (H1 = encryption off) depends on the previous gate |
+| Independent security review completed (REVISAO_INDEPENDENTE package) | ❌ Package ready, review not done |
+| Initial usability testing (3–5 participants) | ❌ Script ready |
+| Brazilian legal and privacy review (REGULACAO §3, PRIVACIDADE §3) | ❌ Not started |
+
+Pharmacy monetisation additionally needs the activation gate (AFILIADOS_GUIA §5) and commercial and regulatory
+approval.
+
+## Founder checklist
+
+- [ ] Download and keep `dosecerta-v0.5.1.zip` (and the review package)
+- [ ] Upload to GitHub (GUIA_IPHONE Part 1)
+- [ ] Create the dedicated DoseCerta support e-mail
+- [ ] Install on your iPhone (GUIA_IPHONE Part 2A, or 2B if Windows only)
+- [ ] Test with fictional medicines (TESTE_APARELHO; encryption C1–C12 in a test build)
+- [ ] Complete the Awin and Lomadee applications
+- [ ] Arrange the independent code and security review (send REVISAO_INDEPENDENTE)
+- [ ] Arrange the Brazilian regulatory and LGPD review
 
 ## Outstanding blockers
 
 | Blocker | Owner |
 |---|---|
 | **Which computer is available (Mac or Windows only)**: decides the iPhone install path | You |
+| Creating a Supabase test project (V0.6.1, fictional data) | Your approval |
 | Physical-device testing (list above) | You, with the guides |
 | Regulatory legal review (REGULACAO §3, 12 questions incl. ANVISA SaMD) | Lawyer |
 | LGPD review and privacy policy sign-off | Data-protection lawyer |

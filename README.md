@@ -3,11 +3,13 @@
 **Nunca fique sem seus remédios.** A medication tracker and price-comparison app for Brazil: dose schedule, stock
 forecast, refill alerts, family profiles, and an official medication catalogue built from ANVISA/CMED open data.
 
-Version **0.5.0-dev** (branch `v0.5-dev`). V0.1–V0.4 are tagged `v0.1.0` … `v0.4.0`. See [CHANGELOG](CHANGELOG.md)
+Version **0.5.1-dev** (branch `v0.5-dev`). V0.1–V0.5 are tagged `v0.1.0` … `v0.5.0`. **Feature freeze: product validation on real devices.** See [CHANGELOG](CHANGELOG.md)
 and [docs/ROADMAP.md](docs/ROADMAP.md), which lists implemented work, device tests not yet performed, and blockers.
 
 **Start here to put DoseCerta on your phone:** [docs/GUIA_IPHONE.md](docs/GUIA_IPHONE.md) ·
 [docs/GUIA_ANDROID.md](docs/GUIA_ANDROID.md) · then [docs/TESTE_APARELHO.md](docs/TESTE_APARELHO.md).
+
+**For reviewers:** [docs/REVISAO_INDEPENDENTE.md](docs/REVISAO_INDEPENDENTE.md) · **Next (design only):** [docs/ARQUITETURA_V06.md](docs/ARQUITETURA_V06.md)
 
 **V0.5 documents:**
 
@@ -74,7 +76,7 @@ Nothing is deployed automatically from here, and nothing here costs money. The s
    ```bash
    git checkout main && git pull
    git checkout -b v0.5-dev
-   unzip ~/Downloads/dosecerta-v0.5.zip -d /tmp/dc     # the ZIP from this delivery
+   unzip ~/Downloads/dosecerta-v0.5.1.zip -d /tmp/dc     # the ZIP from this delivery
    rsync -a --delete --exclude .git /tmp/dc/dosecerta/ ./
    git add -A && git commit -m "DoseCerta V0.5"
    git push -u origin v0.5-dev

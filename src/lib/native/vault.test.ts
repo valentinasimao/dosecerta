@@ -208,4 +208,25 @@ describe('encrypted native storage (vault)', () => {
     expect(b.store.getStorageIssue()?.kind).toBe('cofre')
     expect(b.store.getState().meds).toHaveLength(0)
   })
+
+  it('first installation (no data yet): encrypted from the first record', async () => {
+    const p = phone()
+    const a = await start(p, { vault: false })
+    expect(await a.vault.migrateToVault(p.ks, { isNative: true })).toEqual({ ok: true })
+    a.store.addProfile('Avó Teste')
+    await settle()
+    expect(await everythingAtRest(p, a.persist)).not.toContain('Avó Teste')
+    const b = await start(p)
+    expect(b.bootState).toBe('ativo')
+    expect(b.store.getState().profiles.map((x) => x.name)).toContain('Avó Teste')
+  })
+
+  it('refuses first-install mode if plaintext data exists only in the mirror (nothing changed)', async () => {
+    const p = phone()
+    const a = await start(p, { vault: false })
+    p.ls.set('dosecerta:v1', data) // mirror without an IndexedDB snapshot
+    expect(await a.vault.migrateToVault(p.ks, { isNative: true })).toMatchObject({ ok: false, step: 'leitura' })
+    expect(p.keychain.size).toBe(0)
+    expect(p.ls.get('dosecerta:v1')).toBe(data)
+  })
 })

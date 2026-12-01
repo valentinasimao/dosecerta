@@ -61,12 +61,13 @@ testing; native items are marked where they couldn't be verified.
 
 | ID | Finding | Status |
 |---|---|---|
-| L1 | `tar` advisory (GHSA-25mm-r35j-6hgm, hang in `UnpackSync`) via `@capacitor/cli` | Accepted: developer-only tool, only unpacks Capacitor's own templates, not shipped. Fix needs `tar@8`, which the CLI doesn't declare support for. Re-check on the next Capacitor update. |
+| L1 | (V0.5.1) `@capacitor/assets` (icon generator) briefly added an old Capacitor CLI with a **critical** `tar` flaw and a vulnerable `sharp`. Build-time only. **Removed**; run on demand with `npx`. Runtime dependencies: `npm audit --omit=dev` = 0. |
+| L1b | `tar` advisory (GHSA-25mm-r35j-6hgm, hang in `UnpackSync`) via `@capacitor/cli` | Accepted: developer-only tool, only unpacks Capacitor's own templates, not shipped. Fix needs `tar@8`, which the CLI doesn't declare support for. Re-check on the next Capacitor update. |
 | L2 | "Exportar sem senha" produces a readable file with health data | Accepted: hidden behind a disclosure, with a warning; the encrypted backup is the default |
 | L3 | Backup password minimum is 8 characters, with no strength meter | Recommendation: add a strength hint. PBKDF2-SHA-256 at 600,000 iterations slows guessing. |
 | L4 | iOS keeps Keychain items after the app is deleted | Harmless (the data is gone with the app); "Apagar todos os dados" removes the key |
 | L5 | Android debug builds are debuggable (WebView inspection) | By design, for testing only; release builds aren't. Never distribute debug APKs beyond testers. |
-| L6 | The Windows install path (Sideloadly) asks for an Apple ID password in third-party software | The guide recommends a separate, new free Apple ID |
+| L6 | The Windows install path (Sideloadly) asks for an Apple ID password in third-party software | **Resolved (V0.5.1):** removed from the recommended path. Official Apple methods only; the unsigned-build workflow is on hold. |
 | L7 | Plugin maintenance: `@aparajita/capacitor-biometric-auth` last published 02/2026, `@aparajita/capacitor-secure-storage` 09/2026 (one maintainer each); official Capacitor plugins updated 12/2026 | Versions pinned. Re-evaluate before launch (alternatives: Capawesome plugins, or a small in-house plugin). |
 | L8 | iOS WebView data (IndexedDB) is included in iCloud/Finder device backups | Apple encrypts iCloud backups; with H1 enabled the backup holds ciphertext only. **Fixed** for Android (backup off, V0.4). |
 

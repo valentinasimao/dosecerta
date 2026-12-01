@@ -1,3 +1,5 @@
+# ON HOLD (V0.5.1 decision): signing this file requires third-party sideloading software that receives
+# Apple ID credentials — not recommended until its security implications are discussed. Kept for reference.
 # Builds an UNSIGNED iOS app (.ipa) on GitHub's macOS runner, for people without a Mac.
 # The file is signed on your own computer with your free Apple ID by a sideloading tool
 # (see docs/GUIA_IPHONE.md, "Caminho B"). Nothing is signed or published here, and no Apple
