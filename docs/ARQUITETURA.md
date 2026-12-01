@@ -1,4 +1,4 @@
-# Architecture (V0.3)
+# Architecture (V0.4)
 
 ## Data areas: kept apart on purpose
 
@@ -21,6 +21,21 @@ private tables mirror the local model, so sync can be added without rebuilding t
 | `settings` | `preferencia_notificacao`, `consentimento` |
 
 ## Local persistence (`src/lib/persist.ts`, `src/lib/store.ts`)
+
+V0.4 changes:
+
+- **Start-up gate:** the app renders a loading screen until reconciliation ends, with a 4 s timeout if IndexedDB
+  never answers. Changes made before that are queued.
+- **Revisions:** every save increments `dosecerta:v1:rev` (also stored in the snapshot). If another tab saved a
+  higher revision, its data is loaded before applying this tab's change.
+- **Conflicts:**
+  - When the copies differ, the newer one wins (by revision, then by time).
+  - The other copy is stored in the `copias` store, or in a localStorage key as a fallback. If it can't be stored
+    anywhere, **nothing is overwritten**.
+  - Unreadable snapshots are kept before anything replaces them.
+  - Copies are shown in Seus dados.
+- **Stock ledger:** every change to `stock` writes a `StockEvent` (reason, delta, before/after, link to the dose log
+  or purchase). `DoseLog.deducted` makes undo exact.
 
 - IndexedDB is the primary copy. localStorage is a synchronous mirror, so the first screen draws instantly and
   V0.1/V0.2 still find the data.
@@ -103,6 +118,20 @@ dose, form, pack quantity and barcode.
   adesivos, colírios.
 - **Grouping:** results are grouped by product and manufacturer, and every presentation stays separate.
 - **No prices** in mixed-brand results.
+
+## Units (`src/lib/units.ts`)
+
+`presentationCount(item)` gives the counted unit and the package size from the official description, or `null` with a
+reason. `checkUnits(med, item)` allows purchase calculations only when the medication's unit equals the package's unit
+and the size is known. No conversions are assumed.
+
+## Native reminders (`src/lib/native/`)
+
+- `schedule.ts`: pure planner (repeating vs one-shot, iOS limit).
+- `notifications.ts`: Capacitor sync on start, on change and on resume.
+- `lock.ts`: optional app lock.
+
+Details are in NATIVO.md.
 
 ## Inventory units
 

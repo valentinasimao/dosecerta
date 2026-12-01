@@ -264,7 +264,7 @@ function StorageCard() {
   return (
     <Card>
       <h2>Armazenamento</h2>
-      <ul className="facts small">
+      <ul className="kv small">
         <li><span>Onde</span><b>{info.backend === 'indexeddb' ? 'Banco local do navegador (IndexedDB) + cópia espelho' : 'Somente armazenamento simples do navegador'}</b></li>
         <li><span>Proteção contra limpeza automática</span><b>{info.persisted ? 'Ativa' : info.persisted === false ? 'Não concedida pelo navegador' : 'Não suportada'}</b></li>
         {info.usageBytes !== undefined && <li><span>Espaço usado</span><b>{(info.usageBytes / 1_048_576).toFixed(1)} MB (inclui o catálogo)</b></li>}

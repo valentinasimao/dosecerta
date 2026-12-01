@@ -1,5 +1,86 @@
 # Changelog
 
+## 0.4.0-dev (branch `v0.4-dev`; V0.3 tagged `v0.3.0`)
+
+Driven by the independent source-code audit of V0.3. Every audit finding has a regression test.
+
+**V0.4.1: correctness and data integrity**
+
+- **Fixed (audit A):** undoing a dose restored the *current* dose, not what was deducted, which created phantom
+  stock. Dose logs now store the prescribed and the actually deducted quantity.
+- **Fixed (audit B):** unified stock ledger covering initial stock, purchase, purchase removal, adjustment, edit,
+  dose, undo, loss and expired. Replaying it gives the current stock.
+- **Fixed (audit C):**
+  - The app waits for storage reconciliation before accepting changes.
+  - Revision numbers; changes made in another tab are applied first.
+  - Every differing or unreadable copy is preserved as a recovery copy, and nothing is overwritten if the copy
+    can't be kept.
+- **Fixed (audit D):** unit compatibility layer. Purchase quantities are only calculated when the units match and the
+  package size is verified. Drops, mL, bottles, inhaler doses, patches and pens are never assumed interchangeable.
+- Editing ingredient, strength or unit removes the catalogue link, with a warning.
+- Forecast:
+  - a future start date is no longer "out" today;
+  - fractional doses have no floating-point drift.
+- Strict number parsing and limits; backups validated field by field.
+- End treatment (archive) keeps history, purchases and spending; deletion is only offered for archived treatments.
+- IndexedDB connections are closed after use (deleting data was being blocked).
+
+**V0.4.2: privacy, security, backups**
+
+- Password-encrypted backups:
+  - Web Crypto, AES-256-GCM, PBKDF2-SHA-256 with 600k iterations;
+  - checked right after creation;
+  - verify-only and restore flows;
+  - reminder after 30 days.
+- New "Seus dados" screen:
+  - recovery copies (download, restore, delete);
+  - storage status;
+  - privacy options;
+  - delete everything, with typed confirmation.
+- Notifications hide medicine names by default.
+- Privacy policy in plain Portuguese (`#/privacidade`); `docs/PRIVACIDADE.md` (data inventory, exposure review);
+  `docs/SEGURANCA.md` (app lock vs key storage vs database encryption).
+
+**V0.4.3: regulatory and price safeguards**
+
+- One policy file is shared by the app and the server-side feed generator, with a parity test on 175 real rows.
+- Hospital-only and inactive-registration categories added. Unknown categories show no prices and no links.
+- Prices and offers:
+  - promotions without a verified full price are suppressed;
+  - promotions and conditional prices are suppressed where discounts are off;
+  - affiliate URLs are never published while affiliate links are disabled;
+  - links are kept only if they are https on the merchant's own domain.
+- Barcodes:
+  - GTIN check digits validated;
+  - ambiguous barcodes quarantined;
+  - merchant allowlist.
+- Dates and availability:
+  - the source's verification date is kept separate from the import date;
+  - offers without a date are never shown as current;
+  - out-of-stock offers are excluded from ordering and calculations.
+- Honest CEP message; the scanner warns on invalid check digits.
+
+**V0.4.4: native app (Android first)**
+
+- Capacitor 8 Android and iOS projects.
+- Local reminders:
+  - repeating or one-shot as appropriate;
+  - capped for the iOS 64-notification limit;
+  - resynced on change and on resume;
+  - restored after reboot by the plugin.
+- Permission and Android exact-alarm handling.
+- Optional biometric/PIN app lock.
+- Android cloud backup of health data off.
+- `docs/NATIVO.md`, `docs/TESTE_APARELHO.md`.
+- **Not built into an APK here and not tested on a device.**
+
+**V0.4.5: usability**
+
+- Guided first-medication onboarding.
+- Dose history (7/30/90 days) with taken, skipped and "sem registro", with no advice on missed doses.
+- Notice for unregistered doses on the home screen; root error screen.
+- `docs/TESTE_USABILIDADE.md`.
+
 ## 0.3.0-dev (branch `v0.3-dev`)
 
 - **Price comparison architecture.**

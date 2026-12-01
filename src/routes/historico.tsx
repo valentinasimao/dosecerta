@@ -44,7 +44,7 @@ function Historico() {
             {sum.total === 0 ? (
               <p className="muted small">Nenhuma dose programada no período (as doses contam a partir do dia em que o remédio foi cadastrado).</p>
             ) : (
-              <ul className="facts small">
+              <ul className="kv small">
                 <li><span>Marcadas como tomadas</span><b>{sum.taken} de {sum.total}</b></li>
                 <li><span>Puladas</span><b>{sum.skipped}</b></li>
                 <li><span>Sem registro</span><b>{sum.missed}</b></li>

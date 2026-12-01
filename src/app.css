@@ -329,6 +329,12 @@
 .prose ul { padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
 .onboarding h2 { margin-bottom: 4px; }
 .steps { padding-left: 20px; display: grid; gap: 10px; font-size: 14px; margin-top: 12px; }
-.hist-day { font-weight: 600; font-size: 13px; color: var(--muted, #667); margin: 14px 0 6px; text-transform: capitalize; }
+.hist-day { font-weight: 600; font-size: 13px; color: var(--muted, #667); margin: 14px 0 6px; }
+.hist-day::first-letter { text-transform: uppercase; }
+.hist-entry .presets { flex-wrap: nowrap; flex-shrink: 0; }
 .hist-entry { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eef; }
 .st-taken { color: #0a8f5b; } .st-skipped { color: #8a6d00; } .st-missed { color: #b3261e; }
+.kv { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.kv li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; border-bottom: 1px solid #eef; padding-bottom: 6px; }
+.kv li span { color: var(--muted, #667); }
+.kv li b { text-align: right; }
