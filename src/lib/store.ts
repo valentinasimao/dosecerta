@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { dateKey } from './calc'
-import type { DoseLog, Medication, PriceRecord, Profile, State } from './types'
+import type { DoseLog, Medication, PriceRecord, PriceReport, Profile, State, StockEvent } from './types'
+import { readSnapshot, requestPersistence, writeSnapshot } from './persist'
 
 /*
  * All data lives on this device (localStorage). Nothing is sent anywhere.
@@ -8,6 +9,7 @@ import type { DoseLog, Medication, PriceRecord, Profile, State } from './types'
  */
 
 const KEY = 'dosecerta:v1'
+const SAVED_AT_KEY = 'dosecerta:v1:salvo-em'
 export const PROFILE_COLORS = ['#00C896', '#F5C842', '#5B8DEF', '#FF5C5C', '#B57EDC', '#FF9F43']
 
 export function uid(): string {
@@ -90,18 +92,102 @@ export function readRecoveryCopy(key: string): string | null {
 let state: State = load()
 const listeners = new Set<() => void>()
 
+let idbReady = false
+
 function commit(next: State) {
   state = next
   // Don't overwrite data we couldn't read until the person has seen the warning.
   if (issue?.kind !== 'corrupt' || issue.backupKey) {
+    const json = JSON.stringify(state)
+    const savedAt = new Date().toISOString()
+    let lsOk = true
     try {
-      localStorage.setItem(KEY, JSON.stringify(state))
-      if (issue?.kind === 'save-failed') issue = null
+      localStorage.setItem(KEY, json)
+      localStorage.setItem(SAVED_AT_KEY, savedAt)
     } catch {
+      lsOk = false
+    }
+    if (idbReady) {
+      writeSnapshot({ savedAt, json }).then((ok) => {
+        if (!ok && !lsOk) setIssue({ kind: 'save-failed' })
+        else if (issue?.kind === 'save-failed') setIssue(null)
+      })
+    } else if (!lsOk) {
       issue = { kind: 'save-failed' }
+    } else if (issue?.kind === 'save-failed') {
+      issue = null
     }
   }
   listeners.forEach((l) => l())
+}
+
+function setIssue(i: StorageIssue | null) {
+  issue = i
+  listeners.forEach((l) => l())
+}
+
+/**
+ * Called once at start-up: moves data into IndexedDB (or recovers from it) and asks for
+ * persistent storage. Safe to call when IndexedDB isn't available — the app keeps using localStorage.
+ */
+export async function initPersistence(): Promise<'migrated' | 'recovered' | 'in-sync' | 'unavailable'> {
+  requestPersistence()
+  let snap
+  try {
+    snap = await readSnapshot()
+  } catch {
+    return 'unavailable'
+  }
+  idbReady = true
+  let lsSavedAt: string | null = null
+  try {
+    lsSavedAt = localStorage.getItem(SAVED_AT_KEY)
+  } catch {
+    /* unavailable */
+  }
+  if (snap) {
+    let parsed: unknown = null
+    try {
+      parsed = JSON.parse(snap.json)
+    } catch {
+      /* ignore */
+    }
+    let lsRaw: string | null = null
+    try {
+      lsRaw = localStorage.getItem(KEY)
+    } catch {
+      /* unavailable */
+    }
+    if (lsRaw === snap.json) return 'in-sync'
+    const lsBroken = !lsRaw || issue?.kind === 'corrupt' || issue?.kind === 'unavailable'
+    // localStorage wins only when it holds readable data at least as new as the IndexedDB copy.
+    // Data written without a timestamp (by an older version of the app) counts as newer.
+    const idbNewer = !!lsSavedAt && snap.savedAt > lsSavedAt
+    if (isState(parsed) && (lsBroken || idbNewer)) {
+      if (lsRaw && !lsBroken) {
+        // Never silently drop the other copy: keep it under a recovery key.
+        try {
+          localStorage.setItem(`${KEY}:antes-recuperar:${Date.now()}`, lsRaw)
+        } catch {
+          /* best effort */
+        }
+      }
+      state = normalize(parsed)
+      if (issue?.kind === 'corrupt') issue = null // the damaged copy stays under its recovery key
+      try {
+        localStorage.setItem(KEY, snap.json)
+        localStorage.setItem(SAVED_AT_KEY, snap.savedAt)
+      } catch {
+        /* mirror only */
+      }
+      listeners.forEach((l) => l())
+      return 'recovered'
+    }
+  }
+  if (issue?.kind === 'corrupt') return 'in-sync' // don't overwrite the IndexedDB copy with an empty state
+  const savedAt = lsSavedAt ?? new Date().toISOString()
+  await writeSnapshot({ savedAt, json: JSON.stringify(state) })
+  return 'migrated'
 }
 
 function update(fn: (s: State) => State) {
@@ -188,42 +274,62 @@ export function saveMed(med: Medication) {
 }
 
 export function deleteMed(id: string) {
-  update((s) => ({ ...s, meds: s.meds.filter((m) => m.id !== id), logs: s.logs.filter((l) => l.medId !== id) }))
+  update((s) => ({
+    ...s,
+    meds: s.meds.filter((m) => m.id !== id),
+    logs: s.logs.filter((l) => l.medId !== id),
+    stockEvents: (s.stockEvents ?? []).filter((e) => e.medId !== id),
+  }))
 }
 
 function patchMed(id: string, fn: (m: Medication) => Medication, s: State): Medication[] {
   return s.meds.map((m) => (m.id === id ? fn(m) : m))
 }
 
+function stockEvent(s: State, medId: string, delta: number, reason: StockEvent['reason'], stockAfter: number): StockEvent[] {
+  const ev: StockEvent = { id: uid(), medId, at: new Date().toISOString(), delta, reason, stockAfter }
+  return [ev, ...(s.stockEvents ?? [])].slice(0, 2000)
+}
+
 export function setStock(id: string, stock: number) {
-  update((s) => ({ ...s, meds: patchMed(id, (m) => ({ ...m, stock: Math.max(0, stock) }), s) }))
+  update((s) => {
+    const med = s.meds.find((m) => m.id === id)
+    if (!med) return s
+    const next = Math.max(0, stock)
+    return {
+      ...s,
+      meds: patchMed(id, (m) => ({ ...m, stock: next }), s),
+      stockEvents: stockEvent(s, id, next - med.stock, 'ajuste', next),
+    }
+  })
 }
 
 /** Records a price. If it was bought, the units are added to stock. */
 export function addPrice(medId: string, rec: Omit<PriceRecord, 'id' | 'date'>) {
   const full: PriceRecord = { ...rec, id: uid(), date: new Date().toISOString() }
-  update((s) => ({
-    ...s,
-    meds: patchMed(
-      medId,
-      (m) => ({ ...m, prices: [full, ...m.prices], stock: rec.bought ? m.stock + rec.units : m.stock }),
-      s,
-    ),
-  }))
+  update((s) => {
+    const med = s.meds.find((m) => m.id === medId)
+    if (!med) return s
+    return {
+      ...s,
+      meds: patchMed(medId, (m) => ({ ...m, prices: [full, ...m.prices], stock: rec.bought ? m.stock + rec.units : m.stock }), s),
+      stockEvents: rec.bought ? stockEvent(s, medId, rec.units, 'compra', med.stock + rec.units) : s.stockEvents,
+    }
+  })
 }
 
 export function removePrice(medId: string, priceId: string) {
-  update((s) => ({
-    ...s,
-    meds: patchMed(medId, (m) => {
-      const rec = m.prices.find((p) => p.id === priceId)
-      return {
-        ...m,
-        prices: m.prices.filter((p) => p.id !== priceId),
-        stock: rec?.bought ? Math.max(0, m.stock - rec.units) : m.stock,
-      }
-    }, s),
-  }))
+  update((s) => {
+    const med = s.meds.find((m) => m.id === medId)
+    const rec = med?.prices.find((p) => p.id === priceId)
+    if (!med || !rec) return s
+    const after = rec.bought ? Math.max(0, med.stock - rec.units) : med.stock
+    return {
+      ...s,
+      meds: patchMed(medId, (m) => ({ ...m, prices: m.prices.filter((p) => p.id !== priceId), stock: after }), s),
+      stockEvents: rec.bought ? stockEvent(s, medId, after - med.stock, 'remocao-compra', after) : s.stockEvents,
+    }
+  })
 }
 
 /* ─── Doses ────────────────────────────────────── */
@@ -295,6 +401,27 @@ export function medByBarcode(code: string): Medication | undefined {
   return state.meds.find((m) => m.barcode === clean || m.barcodes?.includes(clean))
 }
 
+/* ─── Price reports (V0.3) ─────────────────────── */
+
+export function addReport(r: Omit<PriceReport, 'id' | 'createdAt'>) {
+  const full: PriceReport = { ...r, id: uid(), createdAt: new Date().toISOString() }
+  update((s) => ({ ...s, reports: [full, ...(s.reports ?? [])] }))
+}
+
+export function removeReport(id: string) {
+  update((s) => ({ ...s, reports: (s.reports ?? []).filter((r) => r.id !== id) }))
+}
+
+/** Keeps only the first 5 digits of a CEP (the region), or clears it. */
+export function setCep(cep: string) {
+  const d = cep.replace(/\D/g, '').slice(0, 5)
+  update((s) => ({ ...s, settings: { ...s.settings, cep: d.length === 5 ? d : undefined } }))
+}
+
+export function setIcsPrivate(on: boolean) {
+  update((s) => ({ ...s, settings: { ...s.settings, icsPrivate: on } }))
+}
+
 export function setNotify(on: boolean) {
   update((s) => ({ ...s, settings: { ...s.settings, notify: on } }))
 }
@@ -339,7 +466,10 @@ export function isValidBackup(s: State): boolean {
         typeof m.stock === 'number' &&
         Array.isArray(m.times),
     ) &&
-    s.logs.every((l) => typeof l?.medId === 'string' && typeof l.date === 'string' && typeof l.time === 'string')
+    s.logs.every((l) => typeof l?.medId === 'string' && typeof l.date === 'string' && typeof l.time === 'string') &&
+    (s.reports === undefined ||
+      (Array.isArray(s.reports) &&
+        s.reports.every((r) => typeof r?.catalogId === 'string' && Number.isInteger(r.priceCents) && r.priceCents >= 0 && r.units > 0)))
   )
 }
 

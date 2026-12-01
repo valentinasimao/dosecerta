@@ -23,8 +23,38 @@ export function at(day: Date, time: string): Date {
   return new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m)
 }
 
+/** Is the treatment active on this day (start/end dates) and scheduled for this weekday? */
 export function takesOn(med: Medication, day: Date): boolean {
+  const key = dateKey(day)
+  if (med.startDate && key < med.startDate) return false
+  if (med.endDate && key > med.endDate) return false
   return med.daysOfWeek.length === 0 || med.daysOfWeek.includes(day.getDay())
+}
+
+export function parseDay(key: string): Date {
+  const [y, m, d] = key.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+/** Treatment finished (end date before today). */
+export function isFinished(med: Medication, now = new Date()): boolean {
+  return !!med.endDate && med.endDate < dateKey(now)
+}
+
+/**
+ * Units the prescribed schedule uses from now until `until` (inclusive), not counting doses already
+ * logged today. Used for "how much do I need to buy" — it reads the schedule, never changes it.
+ */
+export function unitsNeeded(med: Medication, logs: DoseLog[], until: Date, now = new Date()): number {
+  const handled = new Set(logs.filter((l) => l.medId === med.id && l.date === dateKey(now)).map((l) => l.time))
+  let total = 0
+  const days = Math.min(daysBetween(now, until), 3650)
+  for (let i = 0; i <= days; i++) {
+    const day = addDays(now, i)
+    if (!takesOn(med, day)) continue
+    for (const t of med.times) if (!(i === 0 && handled.has(t))) total += med.dosePerTake
+  }
+  return total
 }
 
 /** Average units used per day. */
@@ -41,6 +71,8 @@ export interface StockForecast {
   /** Last day to buy to keep the warning margin (never before today). */
   buyBy: Date | null
   status: 'ok' | 'low' | 'out'
+  /** Temporary treatment whose remaining doses are all covered by the stock. */
+  coversUntilEnd?: boolean
 }
 
 /**
@@ -49,8 +81,12 @@ export interface StockForecast {
  * today's unlogged doses — even late ones — are assumed to still be taken.
  */
 export function forecast(med: Medication, logs: DoseLog[], now = new Date()): StockForecast {
-  if (med.dosePerTake <= 0 || med.times.length === 0) {
+  if (med.dosePerTake <= 0 || med.times.length === 0 || isFinished(med, now)) {
     return { runOutAt: null, daysLeft: Infinity, buyBy: null, status: 'ok' }
+  }
+  const lastDay = med.endDate ? parseDay(med.endDate) : null
+  if (lastDay && unitsNeeded(med, logs, lastDay, now) <= med.stock) {
+    return { runOutAt: null, daysLeft: Infinity, buyBy: null, status: 'ok', coversUntilEnd: true }
   }
   if (med.stock < med.dosePerTake) {
     return { runOutAt: now, daysLeft: 0, buyBy: startOfDay(now), status: 'out' }
@@ -65,6 +101,7 @@ export function forecast(med: Medication, logs: DoseLog[], now = new Date()): St
 
   outer: for (let i = 0; i < 731; i++) {
     const day = addDays(now, i)
+    if (lastDay && day > lastDay) break
     if (!takesOn(med, day)) continue
     for (const t of times) {
       if (i === 0 && handled.has(t)) continue
@@ -124,6 +161,9 @@ const UNITS: Record<UnitKind, [string, string]> = {
   aplicacao: ['aplicação', 'aplicações'],
   ampola: ['ampola', 'ampolas'],
   frasco: ['frasco', 'frascos'],
+  dose: ['dose', 'doses'],
+  adesivo: ['adesivo', 'adesivos'],
+  caneta: ['caneta', 'canetas'],
   unidade: ['unidade', 'unidades'],
 }
 export const UNIT_OPTIONS = Object.entries(UNITS).map(([k, v]) => ({ value: k as UnitKind, label: v[1] }))

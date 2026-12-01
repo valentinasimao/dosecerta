@@ -68,3 +68,39 @@ describe('helpers', () => {
     expect(unitPrice({ price: 218, units: 6 })).toBeCloseTo(36.33, 2)
   })
 })
+
+import { unitsNeeded, isFinished } from './calc'
+import { buildIcs } from './ics'
+
+describe('temporary treatments', () => {
+  const temp = med({ times: ['08:00', '20:00'], stock: 10, startDate: '2026-11-25', endDate: '2026-12-05' })
+  it('needs only the doses until the end date', () => {
+    // Dec 1 (08 + 20) … Dec 5 = 5 days × 2
+    expect(unitsNeeded(temp, [], new Date(2026, 11, 5), now)).toBe(10)
+  })
+  it('stock covering the rest of the treatment never triggers a refill', () => {
+    const f = forecast(temp, [], now)
+    expect(f.coversUntilEnd).toBe(true)
+    expect(f.status).toBe('ok')
+    expect(forecast({ ...temp, stock: 4 }, [], now).status).toBe('low')
+  })
+  it('no doses before the start or after the end', () => {
+    const s = scheduleFor([med({ startDate: '2026-12-02' })], [], now, now)
+    expect(s).toHaveLength(0)
+    expect(isFinished(med({ endDate: '2026-11-30' }), now)).toBe(true)
+  })
+  it('calendar events stop on the end date and can hide names', () => {
+    const ics = buildIcs([temp], [], [{ id: 'p1', name: 'Eu', color: '' }], now)
+    expect(ics).toContain('RRULE:FREQ=DAILY;UNTIL=20261205T235959')
+    expect(ics).toContain('SUMMARY:💊 Atenolol 25mg')
+    const priv = buildIcs([temp], [], [{ id: 'p1', name: 'Eu', color: '' }], now, { private: true })
+    expect(priv).not.toContain('Atenolol')
+    expect(priv).toContain('Lembrete DoseCerta')
+    expect(buildIcs([{ ...temp, endDate: '2026-11-30' }], [], [], now)).not.toContain('BEGIN:VEVENT')
+  })
+  it('weekly schedules keep their days and start date', () => {
+    const w = buildIcs([med({ daysOfWeek: [1, 3], startDate: '2026-12-10' })], [], [], now)
+    expect(w).toContain('RRULE:FREQ=WEEKLY;BYDAY=MO,WE')
+    expect(w).toContain('DTSTART:20261210T080000')
+  })
+})

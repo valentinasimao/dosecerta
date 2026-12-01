@@ -4,6 +4,7 @@ import { RouterProvider, createHashHistory, createRouter } from '@tanstack/react
 import { routeTree } from './routeTree.gen'
 import './styles.css'
 import './app.css'
+import { initPersistence } from './lib/store'
 
 // Hash URLs (…/#/buscar) work on any static host — GitHub Pages, Cloudflare Pages,
 // Netlify — and inside the installed app, with no server rewrite rules.
@@ -20,6 +21,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <RouterProvider router={router} />
   </React.StrictMode>,
 )
+
+initPersistence()
 
 // Offline support + installability. Only in production builds.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

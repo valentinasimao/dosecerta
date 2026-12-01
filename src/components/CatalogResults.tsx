@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Card } from './ui'
-import { SearchRowLink } from './catalog'
+import { FORM_FILTERS, SearchRowLink } from './catalog'
 import { fmtNumber } from '@/lib/calc'
 import { loadIndex, sourceDate, titleCase, useCatalogIndex } from '@/lib/catalog/catalog'
 import { search } from '@/lib/catalog/search'
@@ -9,6 +9,7 @@ import { search } from '@/lib/catalog/search'
 export function CatalogResults({ query, codigo }: { query: string; codigo?: string }) {
   const idx = useCatalogIndex(true)
   const [open, setOpen] = useState<string | null>(null)
+  const [form, setForm] = useState<string | null>(null)
 
   if (idx.status !== 'ready' && idx.status !== 'error') {
     const pct = idx.status === 'loading' && idx.total ? Math.min(99, Math.round(((idx.loaded ?? 0) / idx.total) * 100)) : null
@@ -32,13 +33,29 @@ export function CatalogResults({ query, codigo }: { query: string; codigo?: stri
     )
   }
 
-  const groups = search(idx.index, query)
+  const all = search(idx.index, query, 200)
+  const filter = FORM_FILTERS.find((f) => f.id === form)
+  const counts = FORM_FILTERS.map((f) => ({ f, n: all.reduce((acc, g) => acc + g.rows.filter(f.test).length, 0) })).filter((x) => x.n > 0)
+  const groups = (filter
+    ? all.map((g) => ({ ...g, rows: g.rows.filter(filter.test) })).filter((g) => g.rows.length > 0)
+    : all
+  ).slice(0, 40)
   return (
     <Card>
       <div className="card-head">
         <h2>Catálogo oficial</h2>
         <span className="muted tiny">{fmtNumber(idx.meta.totais.apresentacoes)} apresentações · CMED {sourceDate(idx.meta, 'CMED')}</span>
       </div>
+      {counts.length > 1 && (
+        <div className="chips wrap filter-chips" role="group" aria-label="Filtrar por forma">
+          <button className={`chip${!form ? ' on' : ''}`} onClick={() => setForm(null)}>Todas</button>
+          {counts.map(({ f, n }) => (
+            <button key={f.id} className={`chip${form === f.id ? ' on' : ''}`} onClick={() => setForm(form === f.id ? null : f.id)}>
+              {f.label} <span className="muted tiny">&nbsp;{n}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {groups.length === 0 ? (
         <p className="muted small">Nada encontrado para “{query}”. Tente só o nome ou o princípio ativo.</p>
       ) : (
@@ -63,7 +80,7 @@ export function CatalogResults({ query, codigo }: { query: string; codigo?: stri
           })}
         </ul>
       )}
-      <p className="muted tiny mt">PMC = preço máximo permitido por lei, não o preço da farmácia.</p>
+      <p className="muted tiny mt">Cada marca e apresentação aparece separada. Abra uma apresentação para ver dados oficiais e preços.</p>
     </Card>
   )
 }

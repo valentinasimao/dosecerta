@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { SafetyNote } from './ui'
-import { barcodesOf, fmtNumber, UNIT_OPTIONS, unitName, WEEKDAYS } from '@/lib/calc'
+import { barcodesOf, dateKey, fmtNumber, UNIT_OPTIONS, unitName, WEEKDAYS } from '@/lib/calc'
 import { titleCase } from '@/lib/catalog/catalog'
 import type { CatalogItem } from '@/lib/catalog/types'
 import { uid, useAppState } from '@/lib/store'
@@ -13,9 +13,22 @@ export function prefillFromCatalog(item: CatalogItem) {
     name: `${titleCase(item.produto)}${ap.dosagem ? ' ' + titleCase(ap.dosagem) : ''}`,
     activeIngredient: item.substancias.map((x) => x.toLowerCase()).join(' + '),
     strength: titleCase(ap.concentracao ?? ap.dosagem ?? ''),
-    unit: (ap.unidade ?? 'unidade') as UnitKind,
+    unit: catalogUnit(item),
     packageSize: ap.quantidade ?? undefined,
   }
+}
+
+/** Inventory unit for a presentation: what the person actually counts when taking it. */
+export function catalogUnit(item: CatalogItem): UnitKind {
+  const ap = item.apresentacao
+  const raw = (ap.raw ?? '').toUpperCase()
+  const forma = (ap.forma ?? '').toLowerCase()
+  if (/\bCAN(ETA)?\b/.test(raw)) return 'caneta'
+  if (forma.includes('aerossol') || forma.includes('inalação') || /\bDOSES?\b/.test(raw)) return 'dose'
+  if (forma.includes('adesivo')) return 'adesivo'
+  if (forma.includes('gotas')) return 'gota'
+  if (['comprimido', 'capsula', 'seringa', 'ampola', 'frasco', 'ml', 'sache', 'unidade'].includes(ap.unidade ?? '')) return ap.unidade as UnitKind
+  return 'unidade'
 }
 
 const PRESETS: Record<string, string[]> = {
@@ -50,6 +63,9 @@ export function MedForm({ initial, barcode, catalogItem, catalogVersion, onSave 
   const [dose, setDose] = useState(initial ? String(initial.dosePerTake).replace('.', ',') : pre ? '' : '1')
   const [times, setTimes] = useState<string[]>(initial?.times ?? (pre ? [] : ['08:00']))
   const [everyDay, setEveryDay] = useState(!initial || initial.daysOfWeek.length === 0)
+  const [startDate, setStartDate] = useState(initial?.startDate ?? dateKey(new Date()))
+  const [temporary, setTemporary] = useState(!!initial?.endDate)
+  const [endDate, setEndDate] = useState(initial?.endDate ?? '')
   const [days, setDays] = useState<number[]>(initial?.daysOfWeek.length ? initial.daysOfWeek : [1, 2, 3, 4, 5])
   const [stock, setStock] = useState(initial ? String(initial.stock).replace('.', ',') : '')
   const [packageSize, setPackageSize] = useState(initial?.packageSize ? String(initial.packageSize) : pre?.packageSize ? fmtNumber(pre.packageSize) : '')
@@ -73,6 +89,8 @@ export function MedForm({ initial, barcode, catalogItem, catalogVersion, onSave 
     if (!everyDay && days.length === 0) errs.push('Escolha pelo menos um dia da semana.')
     if (stock.trim() === '' || !(stockN >= 0)) errs.push('Informe quanto você tem em casa (pode ser 0).')
     if (!(refillN >= 0)) errs.push('Informe com quantos dias de antecedência avisar.')
+    if (temporary && !endDate) errs.push('Informe a data de término do tratamento, como está na receita.')
+    if (temporary && endDate && startDate && endDate < startDate) errs.push('A data de término não pode ser antes do início.')
     const codes = [...new Set(code.split(/[\s,;]+/).map((c) => c.replace(/\D/g, '')).filter(Boolean))]
     setErrors(errs)
     if (errs.length) {
@@ -89,6 +107,8 @@ export function MedForm({ initial, barcode, catalogItem, catalogVersion, onSave 
       dosePerTake: doseN,
       times: uniqueTimes,
       daysOfWeek: everyDay ? [] : [...days].sort(),
+      startDate: startDate || undefined,
+      endDate: temporary && endDate ? endDate : undefined,
       stock: stockN,
       packageSize: num(packageSize) > 0 ? num(packageSize) : undefined,
       refillDays: Math.round(refillN),
@@ -189,6 +209,25 @@ export function MedForm({ initial, barcode, catalogItem, catalogVersion, onSave 
               ))}
             </div>
           )}
+        </div>
+        <div className="field">
+          <span>Duração</span>
+          <div className="presets">
+            <button type="button" className={`chip${!temporary ? ' on' : ''}`} onClick={() => setTemporary(false)}>Uso contínuo</button>
+            <button type="button" className={`chip${temporary ? ' on' : ''}`} onClick={() => setTemporary(true)}>Até uma data</button>
+          </div>
+          <div className="row2 mt">
+            <label className="field">
+              <span>Início</span>
+              <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+            </label>
+            {temporary && (
+              <label className="field">
+                <span>Último dia *</span>
+                <input type="date" value={endDate} min={startDate} onChange={(e) => setEndDate(e.target.value)} />
+              </label>
+            )}
+          </div>
         </div>
       </fieldset>
 

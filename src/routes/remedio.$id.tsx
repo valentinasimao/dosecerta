@@ -1,3 +1,4 @@
+import type { Medication } from '@/lib/types'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { AppHeader, buyByText, Card, SafetyNote, StockPill } from '@/components/ui'
@@ -66,11 +67,14 @@ function MedDetail() {
         <div className="stock-big">
           {fmtNumber(med.stock)} <span>{unitName(med.unit, med.stock)}</span>
         </div>
-        <div className="muted">{buyByText(f) ?? 'Defina horários para prever quando acaba.'}</div>
+        <div className="muted">{f.coversUntilEnd ? 'O estoque cobre até o fim do tratamento.' : buyByText(f) ?? 'Defina horários para prever quando acaba.'}</div>
         {f.runOutAt && f.status !== 'out' && (
           <div className="small muted">
             Primeira dose sem estoque: {f.runOutAt.toLocaleDateString('pt-BR')} às {f.runOutAt.toTimeString().slice(0, 5)}
           </div>
+        )}
+        {mode === 'none' && med.catalogo && (
+          <Link to="/catalogo/$id" params={{ id: med.catalogo.id }} search={{ med: med.id }} className="btn outline block mt">Comparar preços desta apresentação</Link>
         )}
         {mode === 'none' && (
           <div className="row2 mt">
@@ -100,6 +104,8 @@ function MedDetail() {
           <br />
           <span className="muted">
             {med.daysOfWeek.length ? med.daysOfWeek.map((d) => WEEKDAYS[d]).join(', ') : 'Todos os dias'}
+            {med.startDate && ` · desde ${new Date(med.startDate + 'T00:00:00').toLocaleDateString('pt-BR')}`}
+            {med.endDate ? ` · até ${new Date(med.endDate + 'T00:00:00').toLocaleDateString('pt-BR')}` : ' · uso contínuo'}
             {scheduled > 0 && ` · últimos 7 dias: ${taken}/${scheduled} doses registradas`}
           </span>
         </p>
@@ -118,7 +124,7 @@ function MedDetail() {
             {med.prices.map((p) => (
               <li key={p.id} className={p === best && med.prices.length > 1 ? 'best' : ''}>
                 <div>
-                  <div><strong>{p.store}</strong> {p.bought ? '' : <span className="tag">visto</span>} {p === best && med.prices.length > 1 && <span className="tag green">melhor</span>}</div>
+                  <div><strong>{p.store}</strong> {p.bought ? '' : <span className="tag">visto</span>} {p === best && med.prices.length > 1 && <span className="tag green">menor R$/un.</span>}</div>
                   <div className="muted small">{new Date(p.date).toLocaleDateString('pt-BR')} · {units(p.units, med.unit)}{p.price > 0 && ` por ${fmtMoney(p.price)}`}</div>
                 </div>
                 <div className="price-right">
@@ -130,6 +136,8 @@ function MedDetail() {
           </ul>
         )}
       </Card>
+
+      <StockHistory medId={med.id} unit={med.unit} />
 
       <Card>
         <h2>Embalagem</h2>
@@ -165,5 +173,34 @@ function MedDetail() {
       </div>
       <SafetyNote />
     </main>
+  )
+}
+
+/** Purchases, adjustments and doses for this medication, newest first. */
+function StockHistory({ medId, unit }: { medId: string; unit: Medication['unit'] }) {
+  const s = useAppState()
+  const [all, setAll] = useState(false)
+  const events = [
+    ...(s.stockEvents ?? []).filter((e) => e.medId === medId).map((e) => ({ at: e.at, delta: e.delta, label: e.reason === 'compra' ? 'Compra' : e.reason === 'ajuste' ? 'Ajuste de estoque' : 'Compra removida' })),
+    ...s.logs.filter((l) => l.medId === medId && l.status === 'taken').map((l) => {
+      const m = s.meds.find((x) => x.id === medId)
+      return { at: l.at, delta: -(m?.dosePerTake ?? 0), label: `Dose das ${l.time}` }
+    }),
+  ].sort((a, b) => b.at.localeCompare(a.at))
+  if (events.length === 0) return null
+  const shown = all ? events : events.slice(0, 5)
+  return (
+    <Card>
+      <h2>Histórico de estoque</h2>
+      <ul className="hist">
+        {shown.map((e, i) => (
+          <li key={i}>
+            <span>{e.label}<span className="muted tiny"> · {new Date(e.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span></span>
+            <b className={e.delta >= 0 ? 'plus' : 'minus'}>{e.delta >= 0 ? '+' : ''}{fmtNumber(e.delta)} {unitName(unit, Math.abs(e.delta))}</b>
+          </li>
+        ))}
+      </ul>
+      {events.length > 5 && <button className="link-btn small" onClick={() => setAll(!all)}>{all ? 'Ver menos' : `Ver tudo (${events.length})`}</button>}
+    </Card>
   )
 }

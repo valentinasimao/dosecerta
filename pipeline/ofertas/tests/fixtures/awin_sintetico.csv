@@ -1,0 +1,6 @@
+aw_product_id,merchant_product_id,product_name,search_price,rrp_price,merchant_name,merchant_id,aw_deep_link,merchant_deep_link,delivery_cost,in_stock,last_updated,ean
+1,SKU1,TESTE Heparinox 40mg 6 seringas,"218.00",,Farmácia Teste A,111,https://www.awin1.com/cread.php?test=1,https://farmacia-a.example/heparinox,15.00,1,2026-12-01 10:00:00,7896676435610
+2,SKU2,TESTE mesmo produto EAN 14 dígitos,"230.00",250.00,Farmácia Teste B,222,https://www.awin1.com/cread.php?test=2,https://farmacia-b.example/p,0,0,2026-12-01 09:00:00,07896676435610
+3,SKU3,TESTE produto fora do catálogo,"10.00",,Farmácia Teste A,111,https://www.awin1.com/cread.php?test=3,,0,1,2026-12-01 10:00:00,7890000000001
+4,SKU4,TESTE sem código de barras,"20.00",,Farmácia Teste A,111,,,0,1,2026-12-01 10:00:00,
+5,SKU5,TESTE sem preço,,,Farmácia Teste A,111,,,0,1,2026-12-01 10:00:00,7896676430875

@@ -18,14 +18,6 @@ export const Route = createFileRoute('/buscar')({
 
 const SUGGESTIONS = ['Enoxaparina 40 mg', 'Losartana 50 mg', 'Metformina 850 mg', 'Omeprazol 20 mg', 'Atenolol 25 mg']
 
-interface LiveResult {
-  title: string
-  price: string
-  price_raw: number
-  store: string
-  link: string
-  delivery: string | null
-}
 
 function Buscar() {
   const { q = '', codigo } = Route.useSearch()
@@ -126,7 +118,6 @@ function Buscar() {
             )}
           </Card>
 
-          {__HAS_BACKEND__ && <LivePrices query={query} />}
 
           <Card className="soft">
             <h2>Farmácia Popular</h2>
@@ -156,7 +147,7 @@ function MineRow({ med, who, open, onToggle }: { med: Medication; who?: string; 
           <div className="med-row-name">{med.name}{who && <span className="muted small"> · {who}</span>}</div>
           <div className="muted small">
             {best
-              ? <>Melhor: <strong>{fmtMoney(unitPrice(best))}</strong>/{unitName(med.unit, 1)} na {best.store}{last && last !== best && ` · último: ${fmtMoney(unitPrice(last))}`}</>
+              ? <>Menor valor registrado: <strong>{fmtMoney(unitPrice(best))}</strong>/{unitName(med.unit, 1)} na {best.store}{last && last !== best && ` · último: ${fmtMoney(unitPrice(last))}`}</>
               : 'Nenhum preço registrado ainda'}
           </div>
         </Link>
@@ -164,49 +155,5 @@ function MineRow({ med, who, open, onToggle }: { med: Medication; who?: string; 
       </div>
       {open && <PriceForm med={med} bought={false} onDone={onToggle} />}
     </li>
-  )
-}
-
-/** Live Google Shopping results — only on the Netlify deploy with SCALESERP_API_KEY set. */
-function LivePrices({ query }: { query: string }) {
-  const [state, setState] = useState<{ q: string; loading: boolean; error?: string; results?: LiveResult[] }>({ q: '', loading: false })
-
-  async function load() {
-    setState({ q: query, loading: true })
-    try {
-      const res = await fetch(`/.netlify/functions/prices?q=${encodeURIComponent(query)}`)
-      const data = await res.json()
-      if (!res.ok) throw new Error()
-      setState({ q: query, loading: false, results: [...(data.results ?? [])].sort((a: LiveResult, b: LiveResult) => (a.price_raw || 0) - (b.price_raw || 0)) })
-    } catch {
-      setState({ q: query, loading: false, error: 'Não foi possível buscar preços agora.' })
-    }
-  }
-
-  const fresh = state.q === query
-  return (
-    <Card>
-      <div className="card-head">
-        <h2>Preços ao vivo</h2>
-        <button className="chip" onClick={load} disabled={state.loading}>{state.loading ? 'Buscando…' : fresh ? 'Atualizar' : 'Buscar'}</button>
-      </div>
-      {fresh && state.error && <p className="form-errors">{state.error}</p>}
-      {fresh && state.results && (
-        state.results.length === 0 ? <p className="muted small">Nada encontrado.</p> : (
-          <ul className="price-list">
-            {state.results.map((r, i) => (
-              <li key={i} className={i === 0 ? 'best' : ''}>
-                <a href={r.link} target="_blank" rel="noopener noreferrer">
-                  <div><strong>{r.store}</strong></div>
-                  <div className="muted small">{r.title}{r.delivery && ` · ${r.delivery}`}</div>
-                </a>
-                <div className="price-unit">{r.price}</div>
-              </li>
-            ))}
-          </ul>
-        )
-      )}
-      <p className="muted small">Via Google Shopping. Confirme no site da farmácia antes de comprar.</p>
-    </Card>
   )
 }

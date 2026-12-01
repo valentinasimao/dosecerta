@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Daily rebuild so authorised price feeds (if configured) stay fresh. Does nothing extra without secrets.
+  schedule:
+    - cron: "41 8 * * *"
+
 
 permissions:
   contents: read
@@ -29,6 +33,17 @@ jobs:
       - run: python -m unittest discover -s pipeline -t .
       - run: npm ci
       - run: npm test
+      # Price feeds are fetched here, with secrets, and only the resulting offers go into the site.
+      # Without the secret this step is skipped and the app shows "aguardando credenciais".
+      - name: Ofertas Awin (opcional)
+        env:
+          AWIN_FEED_URL: ${{ secrets.AWIN_FEED_URL }}
+        run: |
+          if [ -n "$AWIN_FEED_URL" ]; then
+            python -m pipeline.ofertas.feeds awin --out public/ofertas || echo "::warning::Feed Awin falhou; site publicado sem ofertas Awin"
+          else
+            echo "AWIN_FEED_URL não configurado — pulando."
+          fi
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

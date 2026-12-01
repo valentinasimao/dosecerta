@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 export const Route = createFileRoute('/sobre')({
   component: LandingPage,
@@ -30,13 +30,6 @@ function jump(id: string) {
     e.preventDefault()
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   }
-}
-
-/* ─── Netlify Forms encode helper ────────────────── */
-function encode(data: Record<string, string>) {
-  return Object.entries(data)
-    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
-    .join('&')
 }
 
 /* ─── Root ───────────────────────────────────────── */
@@ -85,25 +78,23 @@ function Hero() {
         </h1>
         <p className="hero-sub">
           O app que calcula quando seus remedios vao acabar, avisa antes e
-          encontra a melhor opcao de compra com entrega.
+          mostra onde encontrar exatamente o remedio da sua receita.
         </p>
         <div className="cta-row">
-          <a href="#cta" onClick={jump("cta")} className="btn-primary">
-            ✉ Criar conta gratuita
-          </a>
+          <Link to="/" className="btn-primary">
+            Abrir o app
+          </Link>
           <a href="#como" onClick={jump("como")} className="btn-ghost">
             Ver como funciona &rarr;
           </a>
-          {__HAS_BACKEND__ && (
           <Link to="/buscar" className="btn-ghost" style={{ borderColor: 'rgba(0,200,150,.4)', color: 'var(--pill)' }}>
-            💊 Buscar precos
+            💊 Buscar remédio
           </Link>
-          )}
         </div>
         <div className="stat-row">
           <div className="stat-item">
-            <strong>ate 30%</strong>
-            <span>de economia potencial</span>
+            <strong>26 mil</strong>
+            <span>apresentações no catálogo oficial</span>
           </div>
           <div className="stat-item">
             <strong>R$0</strong>
@@ -122,7 +113,7 @@ function Hero() {
           <div className="float-card price-card">
             <div className="float-label">💊 Omeprazol 20mg</div>
             <div className="float-price">R$ 12,90</div>
-            <div className="float-savings">Opcao mais em conta encontrada</div>
+            <div className="float-savings">Exemplo ilustrativo</div>
           </div>
           <div className="float-card alert-card">
             <div className="float-alert-icon">⏰</div>
@@ -303,13 +294,13 @@ function HowItWorks() {
                 <div className="price-amount" style={p.best ? { color: 'var(--pill)' } : undefined}>
                   {p.price}
                 </div>
-                {p.best && <div className="price-best-badge">🏅 Melhor opcao</div>}
+                
               </div>
             </div>
           ))}
 
           <div className="price-tip">
-            💡 Voce poderia economizar ate R$ 7,00 nesse remedio escolhendo a melhor opcao
+            💡 O mesmo remedio, na mesma apresentacao, pode ter precos diferentes em cada farmacia
           </div>
           <div className="price-table-disclaimer">
             * Valores e farmacias ilustrativos. Precos reais virao da integracao com parceiros.
@@ -333,7 +324,7 @@ const NOTIFS = [
     iconCls: 'green',
     icon: '💸',
     title: 'Opcao mais barata encontrada',
-    msg: 'Encontramos uma opcao melhor para Atenolol 25mg. Confira antes de comprar.',
+    msg: 'Atenolol 25mg acaba em 3 dias. Hora de planejar a compra.',
     time: 'Ha 3 minutos · DoseCerta',
   },
   {
@@ -364,9 +355,9 @@ function AlertsSection() {
           Chega de post-it no espelho. Chega de WhatsApp para familiar lembrando
           de comprar. O app avisa voce com antecedencia suficiente para nao correr.
         </p>
-        <a href="#cta" onClick={jump("cta")} className="btn-primary" style={{ width: 'fit-content' }}>
-          Criar conta gratuita &rarr;
-        </a>
+        <Link to="/" className="btn-primary" style={{ width: 'fit-content' }}>
+          Abrir o app &rarr;
+        </Link>
       </div>
 
       <div className="alert-mockups reveal" style={{ order: 1 }}>
@@ -386,78 +377,19 @@ function AlertsSection() {
 }
 
 /* ─── CTA ────────────────────────────────────────── */
+// No sign-up backend: the app works without an account, with data kept on the phone.
 function CtaSection() {
-  const [email, setEmail] = useState('')
-  const [submitted, setSubmitted] = useState(false)
-  const [error, setError] = useState(false)
-  const [sending, setSending] = useState(false)
-  const [sendFailed, setSendFailed] = useState(false)
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!email || !email.includes('@')) {
-      setError(true)
-      return
-    }
-    setSending(true)
-    setSendFailed(false)
-    try {
-      // Netlify Forms receives this POST; the static skeleton lives in public/early-access.html
-      const res = await fetch(`${import.meta.env.BASE_URL}early-access.html`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: encode({ 'form-name': 'early-access', email }),
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      setSubmitted(true)
-    } catch {
-      // Only claim success when the email was actually saved
-      setSendFailed(true)
-    } finally {
-      setSending(false)
-    }
-  }
-
   return (
     <section className="cta-section" id="cta">
-      <span className="section-label cta-label">Acesso antecipado</span>
+      <span className="section-label cta-label">Grátis</span>
       <h2 className="cta-title">
-        Pronto para nunca<br />ficar sem <em>remedios?</em>
+        Pronto para nunca<br />ficar sem <em>remédios?</em>
       </h2>
       <p className="cta-sub">
-        Crie seu acesso gratuito e seja uma das primeiras pessoas a testar o DoseCerta.
+        Use agora, sem cadastro. Seus dados ficam no seu celular.
       </p>
-
-      {submitted ? (
-        <p className="success-msg">
-          🎉 Acesso criado! Vamos te avisar quando a versao de teste estiver disponivel.
-        </p>
-      ) : (
-        <form onSubmit={handleSubmit} className="cta-form">
-          <input type="hidden" name="form-name" value="early-access" />
-          <div className="input-row">
-            <input
-              type="email"
-              name="email"
-              className={`email-input${error ? ' input-error' : ''}`}
-              placeholder="seu@email.com"
-              value={email}
-              onChange={(e) => { setEmail(e.target.value); setError(false) }}
-              required
-            />
-            <button type="submit" className="btn-primary" disabled={sending}>
-              {sending ? 'Enviando...' : <>Criar acesso &rarr;</>}
-            </button>
-          </div>
-          {sendFailed && (
-            <p className="cta-fine" role="alert">
-              Nao conseguimos registrar seu email agora. Tente novamente em alguns minutos.
-            </p>
-          )}
-        </form>
-      )}
-
-      <p className="cta-fine">Sem spam. Sem cartao. Cancele quando quiser.</p>
+      <Link to="/" className="btn-primary" style={{ width: 'fit-content' }}>Abrir o DoseCerta &rarr;</Link>
+      <p className="cta-fine">No iPhone: Compartilhar → Adicionar à Tela de Início. No Android: Instalar app.</p>
     </section>
   )
 }

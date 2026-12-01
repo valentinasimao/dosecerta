@@ -7,3 +7,6 @@ dist
 # Official source files downloaded by pipeline/catalogo/fetch.py
 data/raw/
 __pycache__/
+
+# Price offers are generated at deploy time from authorised feeds (never committed)
+public/ofertas/

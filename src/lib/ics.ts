@@ -1,4 +1,4 @@
-import { addDays, dateKey, forecast, units } from './calc'
+import { addDays, dateKey, forecast, isFinished, units } from './calc'
 import type { DoseLog, Medication, Profile } from './types'
 
 /*
@@ -17,29 +17,46 @@ function stamp(d: Date): string {
   return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
 }
 
-export function buildIcs(meds: Medication[], logs: DoseLog[], profiles: Profile[], now = new Date()): string {
+/**
+ * Times are "floating" (no time zone): the phone shows each dose at the same local clock time
+ * wherever it is, which is what a medication schedule needs. Each event has a stable UID, so
+ * importing a new file updates events in calendars that honour UIDs (Apple/Google) instead of
+ * duplicating them — but imported events never sync on their own with later changes in the app.
+ */
+export function buildIcs(
+  meds: Medication[],
+  logs: DoseLog[],
+  profiles: Profile[],
+  now = new Date(),
+  opts: { private?: boolean } = {},
+): string {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DoseCerta//PT-BR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:DoseCerta']
   const today = compact(dateKey(now))
   const dtstamp = stamp(now)
   const many = profiles.length > 1
 
   for (const med of meds) {
-    const who = many ? ` (${profiles.find((p) => p.id === med.profileId)?.name ?? ''})` : ''
+    if (isFinished(med, now)) continue
+    const who = many && !opts.private ? ` (${profiles.find((p) => p.id === med.profileId)?.name ?? ''})` : ''
+    const start = med.startDate && compact(med.startDate) > today ? compact(med.startDate) : today
+    const until = med.endDate ? `;UNTIL=${compact(med.endDate)}T235959` : ''
     for (const time of med.times) {
       const hhmm = time.replace(':', '') + '00'
       const rule = med.daysOfWeek.length
-        ? `RRULE:FREQ=WEEKLY;BYDAY=${med.daysOfWeek.map((d) => WD[d]).join(',')}`
-        : 'RRULE:FREQ=DAILY'
+        ? `RRULE:FREQ=WEEKLY;BYDAY=${med.daysOfWeek.map((d) => WD[d]).join(',')}${until}`
+        : `RRULE:FREQ=DAILY${until}`
+      const title = opts.private ? '💊 Lembrete DoseCerta' : `💊 ${med.name}${who}`
+      const desc = opts.private ? 'Abra o DoseCerta para ver o lembrete.' : `Tomar ${units(med.dosePerTake, med.unit)}.${med.notes ? ' ' + med.notes : ''}`
       lines.push(
         'BEGIN:VEVENT',
         `UID:dose-${med.id}-${time}@dosecerta`,
         `DTSTAMP:${dtstamp}`,
-        `DTSTART:${today}T${hhmm}`,
+        `DTSTART:${start}T${hhmm}`,
         'DURATION:PT10M',
         rule,
-        `SUMMARY:${esc(`💊 ${med.name}${who}`)}`,
-        `DESCRIPTION:${esc(`Tomar ${units(med.dosePerTake, med.unit)}.${med.notes ? ' ' + med.notes : ''}`)}`,
-        'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(med.name)}`, 'TRIGGER:PT0M', 'END:VALARM',
+        `SUMMARY:${esc(title)}`,
+        `DESCRIPTION:${esc(desc)}`,
+        'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(opts.private ? 'DoseCerta' : med.name)}`, 'TRIGGER:PT0M', 'END:VALARM',
         'END:VEVENT',
       )
     }
@@ -51,9 +68,9 @@ export function buildIcs(meds: Medication[], logs: DoseLog[], profiles: Profile[
         `DTSTAMP:${dtstamp}`,
         `DTSTART;VALUE=DATE:${compact(dateKey(f.buyBy))}`,
         `DTEND;VALUE=DATE:${compact(dateKey(addDays(f.buyBy, 1)))}`,
-        `SUMMARY:${esc(`🛒 Comprar ${med.name}${who}`)}`,
-        `DESCRIPTION:${esc(`Pela previsão do DoseCerta, o estoque acaba em ${f.runOutAt!.toLocaleDateString('pt-BR')}.`)}`,
-        'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc('Comprar ' + med.name)}`, 'TRIGGER:PT9H', 'END:VALARM',
+        `SUMMARY:${esc(opts.private ? '🛒 Lembrete de compra (DoseCerta)' : `🛒 Comprar ${med.name}${who}`)}`,
+        `DESCRIPTION:${esc(opts.private ? 'Abra o DoseCerta para ver qual remédio está acabando.' : `Pela previsão do DoseCerta, o estoque acaba em ${f.runOutAt!.toLocaleDateString('pt-BR')}.`)}`,
+        'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(opts.private ? 'DoseCerta' : 'Comprar ' + med.name)}`, 'TRIGGER:PT9H', 'END:VALARM',
         'END:VEVENT',
       )
     }

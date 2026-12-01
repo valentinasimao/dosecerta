@@ -4,7 +4,7 @@ import { AppHeader, buyByText, Card, ProfileChips, StockPill } from '@/component
 import { addDays, fmtDay, forecast, scheduleFor, units } from '@/lib/calc'
 import { buildIcs, download } from '@/lib/ics'
 import { notificationsSupported, notify, requestPermission } from '@/lib/reminders'
-import { logDose, profileOf, setNotify, useAppState, visibleMeds } from '@/lib/store'
+import { logDose, profileOf, setIcsPrivate, setNotify, useAppState, visibleMeds } from '@/lib/store'
 
 export const Route = createFileRoute('/alertas')({
   component: Alertas,
@@ -66,6 +66,11 @@ function Alertas() {
                     </div>
                     <StockPill f={f} />
                   </Link>
+                  {m.catalogo ? (
+                    <Link to="/catalogo/$id" params={{ id: m.catalogo.id }} search={{ med: m.id }} className="chip compare-chip">Comparar preços</Link>
+                  ) : (
+                    <Link to="/buscar" search={{ q: m.activeIngredient || m.name }} className="chip compare-chip">Encontrar no catálogo</Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -124,14 +129,20 @@ function NotificationSettings() {
       </p>
       <button
         className="btn outline block mt"
-        onClick={() => download('dosecerta-lembretes.ics', buildIcs(s.meds, s.logs, s.profiles), 'text/calendar')}
+        onClick={() => download('dosecerta-lembretes.ics', buildIcs(s.meds, s.logs, s.profiles, new Date(), { private: !!s.settings.icsPrivate }), 'text/calendar')}
         disabled={s.meds.length === 0}
       >
         📅 Adicionar lembretes ao calendário
       </button>
+      <label className="check mt">
+        <input type="checkbox" checked={!!s.settings.icsPrivate} onChange={(e) => setIcsPrivate(e.target.checked)} />
+        <span className="small">Esconder nomes dos remédios no calendário (título genérico “Lembrete DoseCerta”)</span>
+      </label>
       <p className="muted small">
-        Mais confiável com o app fechado: cria um alarme no calendário do celular para cada dose e um lembrete de compra.
-        Baixe de novo quando mudar horários ou registrar uma compra.
+        Funciona com o app fechado: um alarme no calendário para cada dose (respeitando início e fim do tratamento) e um
+        lembrete de compra. <b>O calendário não acompanha mudanças feitas depois no app</b> — ao mudar horários, baixe e
+        importe o arquivo de novo (os eventos são atualizados, não duplicados, no iPhone e no Google Agenda). Para
+        remover, apague o calendário/os eventos “DoseCerta” no app de calendário.
       </p>
     </Card>
   )

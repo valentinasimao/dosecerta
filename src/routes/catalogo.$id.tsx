@@ -3,18 +3,20 @@ import { AppHeader, Card } from '@/components/ui'
 import { CatalogSourceNote, PresentationCard, SearchRowLink } from '@/components/catalog'
 import { fmtMoney } from '@/lib/calc'
 import { getItem, pmcRange, priceAt, sourceDate, stateRates, titleCase, useAsync, useCatalogIndex, useCatalogMeta } from '@/lib/catalog/catalog'
-import { PHARMACIES } from '@/lib/pharmacies'
+import { PriceComparison } from '@/components/PriceComparison'
 import { setIcms, useAppState } from '@/lib/store'
 
 export const Route = createFileRoute('/catalogo/$id')({
-  validateSearch: (s: Record<string, unknown>): { codigo?: string } =>
-    s.codigo != null && String(s.codigo) ? { codigo: String(s.codigo).replace(/\D/g, '') } : {},
+  validateSearch: (s: Record<string, unknown>): { codigo?: string; med?: string } => ({
+    ...(s.codigo != null && String(s.codigo) ? { codigo: String(s.codigo).replace(/\D/g, '') } : {}),
+    ...(s.med != null && String(s.med) ? { med: String(s.med) } : {}),
+  }),
   component: CatalogProduct,
 })
 
 function CatalogProduct() {
   const { id } = Route.useParams()
-  const { codigo } = Route.useSearch()
+  const { codigo, med: medId } = Route.useSearch()
   const navigate = useNavigate()
   const s = useAppState()
   const meta = useCatalogMeta()
@@ -50,7 +52,7 @@ function CatalogProduct() {
       </PresentationCard>
 
       <Card>
-        <h2>Preço máximo regulado (CMED)</h2>
+        <h2>Preço máximo ao consumidor (CMED)</h2>
         <p className="muted small">
           É o <b>teto legal</b> que farmácias podem cobrar — não é o preço praticado. Na farmácia o valor costuma ser
           bem menor. Varia com o ICMS do estado.
@@ -82,15 +84,9 @@ function CatalogProduct() {
             {item.preco_com_asterisco && <p className="muted tiny">Valor marcado com “*” na lista oficial da CMED.</p>}
           </>
         )}
-        <p className="small mt"><b>Preços reais nas farmácias:</b> a comparação automática ainda não está disponível.</p>
-        <div className="pharmacy-grid">
-          {PHARMACIES.slice(0, 4).map((p) => (
-            <a key={p.name} href={p.url(`${titleCase(item.produto)} ${item.apresentacao.dosagem ?? ''}`.trim())} target="_blank" rel="noopener noreferrer" className="pharmacy">
-              <span className="pharmacy-dot" style={{ background: p.color }} />{p.name}<span className="ext">↗</span>
-            </a>
-          ))}
-        </div>
       </Card>
+
+      <PriceComparison item={item} med={medId ? s.meds.find((m) => m.id === medId) : s.meds.find((m) => m.catalogo?.id === item.id)} />
 
       <Card>
         <h2>Informações regulatórias</h2>

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as PerfisRouteImport } from './routes/perfis'
 import { Route as NovoRouteImport } from './routes/novo'
+import { Route as GastosRouteImport } from './routes/gastos'
 import { Route as EscanearRouteImport } from './routes/escanear'
 import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as AlertasRouteImport } from './routes/alertas'
@@ -33,6 +34,11 @@ const PerfisRoute = PerfisRouteImport.update({
 const NovoRoute = NovoRouteImport.update({
   id: '/novo',
   path: '/novo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GastosRoute = GastosRouteImport.update({
+  id: '/gastos',
+  path: '/gastos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EscanearRoute = EscanearRouteImport.update({
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/alertas': typeof AlertasRoute
   '/buscar': typeof BuscarRoute
   '/escanear': typeof EscanearRoute
+  '/gastos': typeof GastosRoute
   '/novo': typeof NovoRoute
   '/perfis': typeof PerfisRoute
   '/sobre': typeof SobreRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/alertas': typeof AlertasRoute
   '/buscar': typeof BuscarRoute
   '/escanear': typeof EscanearRoute
+  '/gastos': typeof GastosRoute
   '/novo': typeof NovoRoute
   '/perfis': typeof PerfisRoute
   '/sobre': typeof SobreRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/alertas': typeof AlertasRoute
   '/buscar': typeof BuscarRoute
   '/escanear': typeof EscanearRoute
+  '/gastos': typeof GastosRoute
   '/novo': typeof NovoRoute
   '/perfis': typeof PerfisRoute
   '/sobre': typeof SobreRoute
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/alertas'
     | '/buscar'
     | '/escanear'
+    | '/gastos'
     | '/novo'
     | '/perfis'
     | '/sobre'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/alertas'
     | '/buscar'
     | '/escanear'
+    | '/gastos'
     | '/novo'
     | '/perfis'
     | '/sobre'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/alertas'
     | '/buscar'
     | '/escanear'
+    | '/gastos'
     | '/novo'
     | '/perfis'
     | '/sobre'
@@ -152,6 +164,7 @@ export interface RootRouteChildren {
   AlertasRoute: typeof AlertasRoute
   BuscarRoute: typeof BuscarRoute
   EscanearRoute: typeof EscanearRoute
+  GastosRoute: typeof GastosRoute
   NovoRoute: typeof NovoRoute
   PerfisRoute: typeof PerfisRoute
   SobreRoute: typeof SobreRoute
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/novo'
       fullPath: '/novo'
       preLoaderRoute: typeof NovoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gastos': {
+      id: '/gastos'
+      path: '/gastos'
+      fullPath: '/gastos'
+      preLoaderRoute: typeof GastosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/escanear': {
@@ -240,6 +260,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlertasRoute: AlertasRoute,
   BuscarRoute: BuscarRoute,
   EscanearRoute: EscanearRoute,
+  GastosRoute: GastosRoute,
   NovoRoute: NovoRoute,
   PerfisRoute: PerfisRoute,
   SobreRoute: SobreRoute,

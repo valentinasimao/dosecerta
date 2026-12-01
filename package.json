@@ -20,15 +20,15 @@
     "vite-tsconfig-paths": "^6.0.2"
   },
   "devDependencies": {
-    "@netlify/functions": "^2.0.0",
     "@tailwindcss/vite": "^4.0.6",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "fake-indexeddb": "^6.2.8",
     "typescript": "^5.7.2",
     "vite": "^7.1.7",
     "vitest": "^5.1.2"
   },
-  "version": "0.2.0-dev"
+  "version": "0.3.0-dev"
 }

@@ -80,7 +80,11 @@ function Home() {
           <Card>
             <div className="card-head">
               <h2>Estoque</h2>
-              <Link to="/novo" className="link">+ Adicionar</Link>
+              <span>
+                <Link to="/gastos" className="link">Gastos</Link>
+                <span className="muted"> · </span>
+                <Link to="/novo" className="link">+ Adicionar</Link>
+              </span>
             </div>
             <ul className="med-rows">
               {meds

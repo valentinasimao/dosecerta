@@ -1,0 +1,9 @@
+{
+  "appId": "br.com.dosecerta.app",
+  "appName": "DoseCerta",
+  "webDir": "dist",
+  "ios": { "contentInset": "always" },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#00C896" }
+  }
+}

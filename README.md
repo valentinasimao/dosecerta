@@ -3,8 +3,21 @@
 **Nunca fique sem seus remédios.** A medication tracker and price-comparison app for Brazil: dose schedule, stock
 forecast, refill alerts, family profiles, and an official medication catalogue built from ANVISA/CMED open data.
 
-Version **0.2.0-dev** (branch `v0.2-dev`). V0.1 is tagged `v0.1.0`. See [CHANGELOG](CHANGELOG.md) and
-[docs/ROADMAP.md](docs/ROADMAP.md).
+Version **0.3.0-dev** (branch `v0.3-dev`). V0.1 and V0.2 are tagged `v0.1.0` and `v0.2.0`. See
+[CHANGELOG](CHANGELOG.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+
+**New in V0.3:**
+
+- Price comparison for the exact presentation (authorised feeds plus your own records; never simulated prices).
+- A per-category regulatory layer ([docs/REGULACAO.md](docs/REGULACAO.md)).
+- Temporary treatments with start and end dates.
+- IndexedDB storage, stock history and monthly spending (`#/gastos`).
+- Affiliate setup guide: [docs/AFILIADOS_GUIA.md](docs/AFILIADOS_GUIA.md).
+- Architecture: [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+- Backends, notifications and native app plan: [docs/INFRA_E_NATIVO.md](docs/INFRA_E_NATIVO.md).
+
+**Price feeds (optional):** add the `AWIN_FEED_URL` repository secret once Awin approves the account. The deploy
+workflow converts the feed server-side, and the key never reaches the site.
 
 ## What works
 
@@ -53,15 +66,15 @@ Nothing is deployed automatically from here, and nothing here costs money. The s
 1. **Get the code into the repository.** From a copy of `valentinasimao/dosecerta` on a computer:
    ```bash
    git checkout main && git pull
-   git checkout -b v0.2-dev
-   unzip ~/Downloads/dosecerta-v0.2.zip -d /tmp/dc     # the ZIP from this delivery
+   git checkout -b v0.3-dev
+   unzip ~/Downloads/dosecerta-v0.3.zip -d /tmp/dc     # the ZIP from this delivery
    rsync -a --delete --exclude .git /tmp/dc/dosecerta/ ./
-   git add -A && git commit -m "DoseCerta V0.2: official catalogue + scanner"
-   git push -u origin v0.2-dev
+   git add -A && git commit -m "DoseCerta V0.3"
+   git push -u origin v0.3-dev
    git push origin v0.1.0                               # optional: keep the V0.1 tag on GitHub
    ```
    (Or apply the code patch with `git am 0001-*.patch` and then copy `public/catalogo/` from the ZIP.)
-2. **Open a pull request** `v0.2-dev → main` on GitHub and merge it when you're happy.
+2. **Open a pull request** `v0.3-dev → main` on GitHub and merge it when you're happy.
 3. **One-time Pages setting:** repository → Settings → Pages → *Build and deployment* → Source: **GitHub Actions**.
 4. Each push to `main` runs the tests (Python + JS), builds and publishes to
    `https://valentinasimao.github.io/dosecerta/`.
@@ -69,7 +82,7 @@ Nothing is deployed automatically from here, and nothing here costs money. The s
    **Read and write permissions**. Then Actions → *Atualizar catálogo* → **Run workflow** once to check it can reach
    dados.anvisa.gov.br.
 
-Cloudflare Pages or Netlify also work: build command `npm run build`, output folder `dist`.
+Cloudflare Pages also works: build command `npm run build`, output folder `dist`.
 
 ## Install on a phone
 

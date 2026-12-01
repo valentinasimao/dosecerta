@@ -7,9 +7,8 @@ import tsconfigPaths from 'vite-tsconfig-paths'
 
 // Relative asset paths + hash routing (see src/main.tsx) let the same build run
 // from any folder: GitHub Pages (/dosecerta/), Cloudflare Pages or Netlify (/).
-// Netlify sets NETLIFY=true during its build; the signup form and price search
-// need Netlify (Forms + Functions), so they are only switched on there.
-const onNetlify = process.env.NETLIFY === 'true'
+// No server-side code runs in the browser build: price feeds are prepared by
+// pipeline/ofertas (GitHub Actions, with secrets) and published as static files.
 
 /** Lists every built JS/CSS file in precache.json so the service worker can cache all screens on install. */
 function precacheList(): Plugin {
@@ -25,9 +24,6 @@ function precacheList(): Plugin {
 
 export default defineConfig({
   base: './',
-  define: {
-    __HAS_BACKEND__: JSON.stringify(onNetlify),
-  },
   test: {
     environment: 'node',
   },

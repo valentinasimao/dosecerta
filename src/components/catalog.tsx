@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { fmtMoney, fmtNumber, unitName } from '@/lib/calc'
+import { fmtNumber, unitName } from '@/lib/calc'
 import { titleCase } from '@/lib/catalog/catalog'
 import type { CatalogItem, SearchRow } from '@/lib/catalog/types'
 import type { UnitKind } from '@/lib/types'
@@ -43,14 +43,7 @@ export function SearchRowLink({ row, codigo }: { row: SearchRow; codigo?: string
         <div className="small"><b>{row.dosagem ?? ''}</b> {row.forma ?? ''}{qty ? ` · ${qty}` : ''}</div>
         <div className="muted tiny">{row.apresentacao}</div>
       </div>
-      <div className="cat-row-price">
-        {row.hosp ? <span className="tiny muted">uso hospitalar</span> : row.pmcMax != null ? (
-          <>
-            <span className="tiny muted">PMC até</span>
-            <span className="small">{fmtMoney(row.pmcMax)}</span>
-          </>
-        ) : null}
-      </div>
+      {row.hosp && <span className="tiny muted">uso hospitalar</span>}
     </Link>
   )
 }
@@ -63,3 +56,17 @@ export function CatalogSourceNote({ date }: { date: string | null }) {
     </p>
   )
 }
+
+/* ─── Form filters for search results ─────────────── */
+
+export const FORM_FILTERS: { id: string; label: string; test: (r: SearchRow) => boolean }[] = [
+  { id: 'oral-solido', label: 'Comprimidos e cápsulas', test: (r) => r.unidade === 'comprimido' || r.unidade === 'capsula' },
+  { id: 'seringa', label: 'Seringas', test: (r) => r.unidade === 'seringa' },
+  { id: 'injetavel', label: 'Injetáveis', test: (r) => /injet|infus/.test(r.forma ?? '') },
+  { id: 'gotas', label: 'Gotas', test: (r) => /gotas/.test(r.forma ?? '') },
+  { id: 'liquido', label: 'Xaropes e soluções orais', test: (r) => /xarope|elixir|solução oral|suspensão oral|emulsão oral/.test(r.forma ?? '') },
+  { id: 'inalatorio', label: 'Inalatórios e sprays', test: (r) => /aerossol|inala|spray/.test(r.forma ?? '') },
+  { id: 'topico', label: 'Cremes, pomadas e géis', test: (r) => /creme|pomada|gel|loção/.test(r.forma ?? '') },
+  { id: 'adesivo', label: 'Adesivos', test: (r) => /adesivo/.test(r.forma ?? '') },
+  { id: 'colirio', label: 'Colírios e oftálmicos', test: (r) => /oftálm/.test(r.forma ?? '') },
+]
