@@ -13,15 +13,15 @@ describe('shard', () => {
   })
 })
 
-// Real rows from the CMED list of 09/10/2026, in the compact search format.
+// Real rows copied from the generated catalogue (CMED list of 09/10/2026), in the compact search format.
 const file = {
   cols: ['id', 'produto', 'substancias', 'laboratorio', 'apresentacao', 'dosagem', 'forma', 'tipo', 'eans', 'unidade', 'quantidade', 'pmc_min', 'pmc_max', 'hosp', 'situacao'],
   rows: [
-    ['538920110094105', 'HEPARINOX', 'ENOXAPARINA SÓDICA', 'CRISTÁLIA PRODUTOS QUÍMICOS FARMACÊUTICOS LTDA.', '40 MG SOL INJ CT 6 SER PREENC VD TRANS GRAD X 0,4 ML + SIST SEGURANÇA', '40 MG', 'solução injetável', 'Biológico', ['7896676435610'], 'seringa', 6, 503.1, 560.2, 0, 'Ativo'],
-    ['538920110093105', 'HEPARINOX', 'ENOXAPARINA SÓDICA', 'CRISTÁLIA PRODUTOS QUÍMICOS FARMACÊUTICOS LTDA.', '40 MG SOL INJ CT 2 SER PREENC VD TRANS GRAD X 0,4 ML + SIST SEGURANÇA', '40 MG', 'solução injetável', 'Biológico', ['7896676430875'], 'seringa', 2, 167.7, 186.7, 0, 'Ativo'],
-    ['526112090104303', 'CLEXANE', 'ENOXAPARINA SÓDICA', 'SANOFI MEDLEY FARMACÊUTICA LTDA.', '40 MG SOL INJ CT 6 SER PRÉ - ENCHIDAS VD INC X 0,4 ML + SIST SEGURANÇA', '40 MG', 'solução injetável', 'Biológico', ['7891058004460'], 'seringa', 6, 529.5, 589.6, 0, 'Ativo'],
-    ['500000000000001', 'ACEBROFILINA', 'ACEBROFILINA', 'EMS S/A', '5 MG/ML XPE CT FR VD AMB X 120 ML + COP', '5 MG/ML', 'xarope', 'Genérico', ['7891317002688'], 'ml', 120, 30.1, 33.4, 0, null],
-    ['500000000000002', 'ALPRAZOLAM', 'ALPRAZOLAM', 'EMS S/A', '1,0 MG COM CT BL AL PLAS OPC X 30', '1,0 MG', 'comprimido', 'Genérico', ['7891317462031'], 'comprimido', 30, 50, 60, 0, 'Inativo'],
+    ["506725100105507", "HEPARINOX", "ENOXAPARINA SÓDICA", "CRISTÁLIA PRODUTOS QUÍMICOS FARMACÊUTICOS LTDA.", "40 MG SOL INJ CT 6 SER PREENC VD TRANS GRAD X 0,4 ML + SIST SEGURANÇA", "40 MG", "solução injetável", "Biológico", ["7896676435610"], "seringa", 6.0, 491.15, 561.31, 0, "Ativo"],
+    ["506720020081107", "HEPARINOX", "ENOXAPARINA SÓDICA", "CRISTÁLIA PRODUTOS QUÍMICOS FARMACÊUTICOS LTDA.", "40 MG SOL INJ CT 2 SER PREENC VD TRANS GRAD X 0,4 ML + SIST SEGURANÇA", "40 MG", "solução injetável", "Biológico", ["7896676430875"], "seringa", 2.0, 163.7, 187.09, 0, "Ativo"],
+    ["576720030057617", "CLEXANE", "ENOXAPARINA SÓDICA", "SANOFI MEDLEY FARMACÊUTICA LTDA.", "40 MG SOL INJ CT 6 SER PRÉ - ENCHIDAS VD INC X 0,4 ML + SIST SEGURANÇA", "40 MG", "solução injetável", "Biológico", ["7891058004460"], "seringa", 6.0, 516.9, 590.74, 0, "Ativo"],
+    ["508017401132117", "ACEBROFILINA", "ACEBROFILINA", "EUROFARMA LABORATORIOS S.A.", "5 MG/ML XPE CT FR VD AMB X 120 ML + COP", "5 MG/ML", "xarope", "Genérico", ["7891317002688"], "ml", 120.0, 30.12, 34.42, 0, "Ativo"],
+    ["508018804117114", "ALPRAZOLAM", "ALPRAZOLAM", "EUROFARMA LABORATORIOS S.A.", "1,0 MG COM CT BL AL PLAS OPC X 30", "1,0 MG", "comprimido", "Genérico", ["7891317462031"], "comprimido", 30.0, 55.45, 63.36, 0, "Inativo"],
   ],
 }
 const rows = rowsFromFile(file)
@@ -45,6 +45,7 @@ describe('catalogue search', () => {
   it('finds by active ingredient + dose, manufacturer and form', () => {
     expect(names('enoxaparina 40mg')).toHaveLength(2)
     expect(names('sanofi')).toEqual(['CLEXANE'])
+    expect(names('eurofarma xarope')).toEqual(['ACEBROFILINA'])
     expect(names('xarope')).toEqual(['ACEBROFILINA'])
   })
   it('finds by barcode, with or without spaces', () => {
@@ -62,7 +63,7 @@ describe('catalogue search', () => {
 
 describe('catalogue → medication form', () => {
   const item: CatalogItem = {
-    id: '538920110094105',
+    id: '506725100105507',
     produto: 'HEPARINOX',
     substancias: ['ENOXAPARINA SÓDICA'],
     apresentacao: { raw: '40 MG SOL INJ CT 6 SER PREENC VD TRANS GRAD X 0,4 ML + SIST SEGURANÇA', dosagem: '40 MG', concentracao: '40 MG/0,4 ML', unidade: 'seringa', quantidade: 6 },

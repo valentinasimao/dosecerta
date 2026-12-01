@@ -26,6 +26,10 @@
   install the app on the Home Screen and export backups.
 - **No retail prices.** The CMED PMC is a legal ceiling and is always labelled as such. Real offers need authorised
   sources (step 5).
+- **Offline scanning works only for codes looked up before.** Offline, every screen opens, catalogue search works
+  once the index has been downloaded, and product pages and barcodes that were opened before still open. A barcode
+  that was never looked up needs a connection: about 1 MB per shard family would have to be pre-downloaded. That is
+  planned with step 7.
 - **Products outside CMED price regulation** (some OTC/notified products, supplements, cosmetics) aren't in the
   catalogue. Their barcodes fall back to manual registration.
 - **3.4% of presentations** have pack quantities the parser can't read with confidence. The quantity is left blank.

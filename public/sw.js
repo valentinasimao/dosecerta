@@ -5,8 +5,19 @@
  * Bump VERSION to drop old caches. */
 const VERSION = 'dosecerta-v2'
 
+// Cache the app shell and every screen's code up front, so any screen opens offline after the first visit.
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icons/icon-192.png'])))
+  event.waitUntil(
+    caches.open(VERSION).then(async (c) => {
+      await c.addAll(['./', './index.html', './manifest.webmanifest', './icons/icon-192.png'])
+      try {
+        const files = await (await fetch('./precache.json', { cache: 'no-cache' })).json()
+        await c.addAll(files.map((f) => './' + f))
+      } catch {
+        /* dev server or missing list: screens are cached as they are opened */
+      }
+    }),
+  )
   self.skipWaiting()
 })
 
@@ -25,11 +36,11 @@ function networkFirst(req, key) {
       }
       return res
     })
-    .catch(() => caches.match(key || req))
+    .catch(() => caches.match(key || req, { ignoreVary: true }))
 }
 
 function cacheFirst(req) {
-  return caches.match(req).then(
+  return caches.match(req, { ignoreVary: true }).then(
     (hit) =>
       hit ||
       fetch(req).then((res) => {

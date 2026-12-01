@@ -92,7 +92,7 @@ finaliser, mod 100). Both are tested with the same expected values.
 
 | Option | For | Against | Decision |
 |---|---|---|---|
-| **Static compressed JSON + IndexedDB (chosen)** | Free on GitHub Pages; nothing to install; search index downloaded once per version (~1 MB); details fetched on demand in small shards; works offline afterwards | Search runs in JS over 26k rows — measured 60–90 ms per query in Chrome with 4× CPU slowdown (not yet measured on a real phone); index kept in memory while searching | ✅ |
+| **Static compressed JSON + IndexedDB (chosen)** | Free on GitHub Pages; nothing to install; search index downloaded once per version (~1 MB); details fetched on demand in small shards; works offline afterwards | Search runs in JS over 26k rows — measured 40–130 ms per query in Chrome with 4× CPU slowdown (not yet measured on a real phone); index kept in memory while searching | ✅ |
 | SQLite in the browser (sql.js / wa-sqlite) | Real SQL, full-text search | +1 MB WebAssembly; the database (~20 MB) must be downloaded whole, unless an HTTP-range VFS is used (fragile on GitHub Pages); more moving parts | Reconsider if the catalogue grows past ~100k rows or needs complex queries |
 | Everything in IndexedDB | Fully offline product pages | ~36 MB per device per month; iOS storage limits | Rejected — only the search index is stored |
 | Server API (Supabase) | Smallest download | Needs a server and a network for every search; costs | Later, for pharmacy offers (Phase 3), not for public catalogue data |
