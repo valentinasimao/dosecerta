@@ -3,3 +3,7 @@ dist
 .env
 .netlify
 *.local
+
+# Official source files downloaded by pipeline/catalogo/fetch.py
+data/raw/
+__pycache__/

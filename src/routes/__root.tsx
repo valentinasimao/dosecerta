@@ -2,6 +2,7 @@ import { createRootRoute, Link, Outlet, useRouterState } from '@tanstack/react-r
 import { useAppState, visibleMeds } from '@/lib/store'
 import { forecast, scheduleFor } from '@/lib/calc'
 import { useReminderLoop } from '@/lib/reminders'
+import { StorageBanner } from '@/components/ui'
 
 // Page <head> (title, description, fonts, manifest) lives in index.html — this is a client-side app.
 export const Route = createRootRoute({
@@ -25,6 +26,7 @@ function Root() {
 
   return (
     <div className="app">
+      <StorageBanner />
       <Outlet />
       <TabBar path={path} />
     </div>

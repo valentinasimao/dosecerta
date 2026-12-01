@@ -12,6 +12,8 @@ export type UnitKind =
   | 'gota'
   | 'sache'
   | 'aplicacao'
+  | 'ampola'
+  | 'frasco'
   | 'unidade'
 
 /** A price someone saw or paid. `bought: true` also added stock. */
@@ -42,10 +44,25 @@ export interface Medication {
   packageSize?: number
   /** Warn this many days before running out. */
   refillDays: number
+  /** First barcode (kept for V0.1 data and backups). */
   barcode?: string
+  /** All barcodes known for this medication — packages from different batches/suppliers can differ. */
+  barcodes?: string[]
+  /** The official catalogue presentation this medication was matched to, if any. */
+  catalogo?: CatalogRef
   notes?: string
   prices: PriceRecord[]
   createdAt: string
+}
+
+export interface CatalogRef {
+  /** CMED GGREM code of the presentation. */
+  id: string
+  produto: string
+  apresentacao: string
+  laboratorio?: string
+  /** Catalogue version the match was made with. */
+  versao?: string
 }
 
 export interface DoseLog {
@@ -64,5 +81,9 @@ export interface State {
   activeProfileId: string
   meds: Medication[]
   logs: DoseLog[]
-  settings: { notify: boolean }
+  settings: {
+    notify: boolean
+    /** ICMS rate used to show the regulated maximum price (PMC) — depends on the state. */
+    icms?: string
+  }
 }

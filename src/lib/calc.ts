@@ -122,6 +122,8 @@ const UNITS: Record<UnitKind, [string, string]> = {
   gota: ['gota', 'gotas'],
   sache: ['sachê', 'sachês'],
   aplicacao: ['aplicação', 'aplicações'],
+  ampola: ['ampola', 'ampolas'],
+  frasco: ['frasco', 'frascos'],
   unidade: ['unidade', 'unidades'],
 }
 export const UNIT_OPTIONS = Object.entries(UNITS).map(([k, v]) => ({ value: k as UnitKind, label: v[1] }))
@@ -156,4 +158,9 @@ export function norm(s: string): string {
 
 export function unitPrice(p: { price: number; units: number }): number {
   return p.units > 0 ? p.price / p.units : Infinity
+}
+
+/** Every barcode stored on a medication (old single field + list), without duplicates. */
+export function barcodesOf(m: { barcode?: string; barcodes?: string[] }): string[] {
+  return [...new Set([...(m.barcodes ?? []), ...(m.barcode ? [m.barcode] : [])])]
 }

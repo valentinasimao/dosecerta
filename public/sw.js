@@ -1,7 +1,9 @@
-/* DoseCerta service worker — makes the app open offline and installable.
- * Pages: network first, fall back to the cached copy. Built assets: cache first
- * (their file names change on every build). Bump VERSION to drop old caches. */
-const VERSION = 'dosecerta-v1'
+/* DoseCerta service worker — offline app + offline catalogue.
+ * - Pages and catalogo/meta.json: network first, cached copy when offline.
+ * - Built assets and catalogue shards (catalogo/<versao>/…): cache first — their paths change with every version.
+ * - The big search index (busca.json) is not cached here: the app keeps it in IndexedDB.
+ * Bump VERSION to drop old caches. */
+const VERSION = 'dosecerta-v2'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(VERSION).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icons/icon-192.png'])))
@@ -14,38 +16,43 @@ self.addEventListener('activate', (event) => {
   )
 })
 
+function networkFirst(req, key) {
+  return fetch(req)
+    .then((res) => {
+      if (res.ok) {
+        const copy = res.clone()
+        caches.open(VERSION).then((c) => c.put(key || req, copy))
+      }
+      return res
+    })
+    .catch(() => caches.match(key || req))
+}
+
+function cacheFirst(req) {
+  return caches.match(req).then(
+    (hit) =>
+      hit ||
+      fetch(req).then((res) => {
+        if (res.ok) {
+          const copy = res.clone()
+          caches.open(VERSION).then((c) => c.put(req, copy))
+        }
+        return res
+      }),
+  )
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET') return
   const url = new URL(req.url)
   if (url.origin !== self.location.origin || url.pathname.includes('/.netlify/')) return
 
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone()
-          caches.open(VERSION).then((c) => c.put('./index.html', copy))
-          return res
-        })
-        .catch(() => caches.match('./index.html')),
-    )
-    return
-  }
-
-  event.respondWith(
-    caches.match(req).then(
-      (hit) =>
-        hit ||
-        fetch(req).then((res) => {
-          if (res.ok) {
-            const copy = res.clone()
-            caches.open(VERSION).then((c) => c.put(req, copy))
-          }
-          return res
-        }),
-    ),
-  )
+  if (req.mode === 'navigate') return event.respondWith(networkFirst(req, './index.html'))
+  if (url.pathname.endsWith('/busca.json')) return // IndexedDB holds it
+  if (url.pathname.endsWith('/catalogo/meta.json')) return event.respondWith(networkFirst(req))
+  if (url.pathname.includes('/assets/') || /\/catalogo\/[^/]+\/(p|ean)\//.test(url.pathname)) return event.respondWith(cacheFirst(req))
+  event.respondWith(networkFirst(req))
 })
 
 // Tapping a reminder opens (or focuses) the app.

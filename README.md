@@ -1,78 +1,96 @@
 # DoseCerta
 
-**Nunca fique sem seus remédios.** DoseCerta organiza os horários, calcula quando cada remédio vai acabar,
-avisa antes e ajuda a comparar preços.
+**Nunca fique sem seus remédios.** A medication tracker and price-comparison app for Brazil: dose schedule, stock
+forecast, refill alerts, family profiles, and an official medication catalogue built from ANVISA/CMED open data.
 
-## O que já funciona
+Version **0.2.0-dev** (branch `v0.2-dev`). V0.1 is tagged `v0.1.0`. See [CHANGELOG](CHANGELOG.md) and
+[docs/ROADMAP.md](docs/ROADMAP.md).
 
-| Tela | O que faz |
+## What works
+
+| Screen | What it does |
 |---|---|
-| **Início** (`#/`) | Doses de hoje (tomei / pular / desfazer), próxima dose, estoque de cada remédio com previsão de quando acaba |
-| **Buscar** (`#/buscar`) | Busca pelos seus remédios (nome ou princípio ativo), melhor preço por unidade que você registrou, atalhos para a busca de Consulta Remédios, Drogasil, Droga Raia, Drogaria São Paulo, Pague Menos e Google Shopping, Farmácia Popular |
-| **Escanear** (`#/escanear`) | Lê o código de barras da caixa pela câmera (BarcodeDetector no Android, ZXing no iPhone). Remédio conhecido → registrar nova caixa; desconhecido → cadastro com o código preenchido |
-| **Alertas** (`#/alertas`) | Doses atrasadas, remédios para comprar, próximas doses, notificações e exportação para o calendário (.ics) |
-| Remédio (`#/remedio/:id`) | Estoque, data em que acaba e data limite de compra, registrar compra (soma ao estoque) ou preço visto, ajustar estoque, histórico de preços com R$/unidade |
-| Perfis (`#/perfis`) | Vários perfis (família), ver todos juntos, backup/restauração em JSON |
-| Sobre (`#/sobre`) | Landing page original |
+| **Início** (`#/`) | Today's doses (taken / skip / undo), next dose, stock and run-out date for each medication |
+| **Buscar** (`#/buscar`) | Searches the **whole official catalogue** (26,635 presentations) by name, partial name, ingredient (accents optional), manufacturer, dose, form or barcode — no need to register first. Also your own medications with your recorded prices, and links to pharmacy searches |
+| **Produto** (`#/catalogo/:id`) | Official presentation: form, pack quantity, ingredient, manufacturer, prescription requirement, registration and status, barcodes, tax lists, other presentations, and the **regulated maximum price (PMC) by ICMS rate — clearly labelled as a ceiling, not a pharmacy price** |
+| **Escanear** (`#/escanear`) | Camera barcode reader (native on Android Chrome, ZXing on iPhone) or typed code → finds the presentation in the catalogue → you confirm → the form is pre-filled. **Dose and schedule are never pre-filled.** Unknown codes → search by name or manual entry. Medications can hold several barcodes |
+| **Alertas** (`#/alertas`) | Late doses, refills due, upcoming doses, notifications, calendar export |
+| Remédio (`#/remedio/:id`) | Stock, run-out and buy-by dates, purchases and prices per unit, link to the catalogue, barcodes |
+| Perfis (`#/perfis`) | Family profiles, backup export/import (validated; the replaced data is kept) |
 
-Todos os dados ficam **no aparelho** (localStorage) — sem servidor, sem custo, sem dados de saúde saindo do celular.
-`src/lib/store.ts` é o único lugar a trocar quando entrarem contas (Supabase).
+Personal data stays **on the device**. The public catalogue is served as static files and cached for offline use.
 
-O app só registra o tratamento como prescrito: não altera doses nem sugere substituições.
-
-## Como o estoque é calculado
-
-`src/lib/calc.ts → forecast()` percorre a agenda a partir de agora, tirando uma dose de cada vez do estoque. Doses de hoje
-já marcadas não contam de novo; as não marcadas (mesmo atrasadas) contam. O resultado é a primeira dose que o estoque não cobre,
-os dias até lá e a data limite de compra (essa data menos os dias de aviso). Marcar "Tomei" tira a dose do estoque; registrar
-uma compra soma.
-
-## Rodar
+## Run locally
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm test           # testes do cálculo de estoque e agenda
+npm run dev                                  # http://localhost:3000
+npm test                                     # app tests (vitest)
 npm run typecheck
-npm run build      # gera dist/
+python3 -m unittest discover -s pipeline -t .   # catalogue pipeline tests (Python 3.10+, no installs)
+npm run build                                # production build in dist/ (includes the catalogue)
 ```
 
-## Publicar (grátis)
+## Catalogue
 
-O build usa caminhos relativos e rotas com `#`, então a mesma pasta `dist/` funciona em qualquer hospedagem estática:
+- Sources, field mapping and data quirks: [docs/FONTES_DE_DADOS.md](docs/FONTES_DE_DADOS.md)
+- Pipeline, file format, schema, storage choice: [docs/CATALOGO.md](docs/CATALOGO.md)
 
-- **GitHub Pages** (já configurado): cada push na `main` roda os testes, gera o build e publica em
-  `valentinasimao.github.io/dosecerta` (`.github/workflows/deploy-pages.yml`).
-- **Cloudflare Pages**: build command `npm run build`, output `dist`.
-- **Netlify**: `netlify.toml` já configurado; liga também o cadastro (Netlify Forms) e os preços ao vivo
-  (`netlify/functions/prices.ts`, precisa de `SCALESERP_API_KEY`).
+Rebuild by hand:
 
-É um PWA: no Android, "Instalar app"; no iPhone, Compartilhar → Adicionar à Tela de Início. Funciona offline.
-
-## Lembretes
-
-- Notificações: enquanto o app está aberto ou em segundo plano (`src/lib/reminders.ts`).
-- Calendário (.ics): alarme diário para cada dose e lembrete de compra — funciona com o app fechado.
-- Push de verdade com o app fechado precisa de servidor (fase de lançamento).
-
-## Estrutura
-
-```
-src/lib/types.ts         modelo de dados
-src/lib/store.ts         dados no aparelho + ações (tomar dose, compra, perfis, backup)
-src/lib/calc.ts          previsão de estoque, agenda do dia, formatação  (calc.test.ts)
-src/lib/ics.ts           exportação para calendário
-src/lib/reminders.ts     notificações
-src/lib/pharmacies.ts    links de busca das farmácias
-src/components/          cabeçalho, formulário de remédio, formulário de preço
-src/routes/              telas (rotas por arquivo, TanStack Router)
-public/sw.js             service worker (offline)
-public/manifest.webmanifest, public/icons/
+```bash
+python3 -m pipeline.catalogo.fetch --dir data/raw
+python3 -m pipeline.catalogo.build --cmed data/raw/TA_PRECO_MEDICAMENTO.csv \
+  --anvisa data/raw/DADOS_ABERTOS_MEDICAMENTOS.csv --fontes data/raw/fontes.json
 ```
 
-## Próximos passos
+It rebuilds automatically every month through `.github/workflows/catalogo.yml`.
 
-1. **Catálogo**: importar a lista de preços da CMED (tem EAN, apresentação e preço máximo ao consumidor) — o scanner passa a
-   reconhecer qualquer caixa e a busca mostra o teto de preço.
-2. Contas e sincronização entre aparelhos (Supabase) com consentimento LGPD.
-3. Fontes de preço autorizadas / parcerias com farmácias.
+## Deploy to GitHub Pages (free)
+
+Nothing is deployed automatically from here, and nothing here costs money. The steps:
+
+1. **Get the code into the repository.** From a copy of `valentinasimao/dosecerta` on a computer:
+   ```bash
+   git checkout main && git pull
+   git checkout -b v0.2-dev
+   unzip ~/Downloads/dosecerta-v0.2.zip -d /tmp/dc     # the ZIP from this delivery
+   rsync -a --delete --exclude .git /tmp/dc/dosecerta/ ./
+   git add -A && git commit -m "DoseCerta V0.2: official catalogue + scanner"
+   git push -u origin v0.2-dev
+   git push origin v0.1.0                               # optional: keep the V0.1 tag on GitHub
+   ```
+   (Or apply the code patch with `git am 0001-*.patch` and then copy `public/catalogo/` from the ZIP.)
+2. **Open a pull request** `v0.2-dev → main` on GitHub and merge it when you're happy.
+3. **One-time Pages setting:** repository → Settings → Pages → *Build and deployment* → Source: **GitHub Actions**.
+4. Each push to `main` runs the tests (Python + JS), builds and publishes to
+   `https://valentinasimao.github.io/dosecerta/`.
+5. **One-time Actions setting for the monthly catalogue:** Settings → Actions → General → *Workflow permissions* →
+   **Read and write permissions**. Then Actions → *Atualizar catálogo* → **Run workflow** once to check it can reach
+   dados.anvisa.gov.br.
+
+Cloudflare Pages or Netlify also work: build command `npm run build`, output folder `dist`.
+
+## Install on a phone
+
+- **iPhone:** open the site in **Safari** → Share → **Adicionar à Tela de Início**. Open it from the icon.
+- **Android:** Chrome → menu → **Instalar app**.
+
+## Safety
+
+DoseCerta records treatment exactly as prescribed. It never suggests doses or schedules (not even from a scanned box),
+never recommends switching brand or formulation, and labels the regulated maximum price as a legal ceiling, not as an
+offer.
+
+## Structure
+
+```
+pipeline/catalogo/        fetch.py, fontes.py (readers), apresentacao.py (presentation parser), build.py, tests/
+public/catalogo/          generated catalogue (meta.json, relatorio.json, <versao>/busca.json, p/, ean/)
+src/lib/catalog/          catalogue client: meta, IndexedDB cache, barcode lookup, search
+src/lib/store.ts          personal data on the device (+ recovery of unreadable data, backup validation)
+src/lib/calc.ts           stock forecast and schedule
+src/routes/               screens (TanStack Router, file-based, hash URLs)
+public/sw.js              service worker (offline app + catalogue shards)
+docs/                     data sources, catalogue format, roadmap and limitations
+```

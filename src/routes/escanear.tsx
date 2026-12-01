@@ -1,9 +1,13 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { AppHeader, Card } from '@/components/ui'
-import { getState } from '@/lib/store'
+import { PresentationCard } from '@/components/catalog'
+import { getItems, lookupBarcode, useAsync } from '@/lib/catalog/catalog'
+import { addBarcode, medByBarcode, useAppState } from '@/lib/store'
 
 export const Route = createFileRoute('/escanear')({
+  validateSearch: (s: Record<string, unknown>): { codigo?: string } =>
+    s.codigo != null && String(s.codigo).replace(/\D/g, '') ? { codigo: String(s.codigo).replace(/\D/g, '') } : {},
   component: Escanear,
 })
 
@@ -14,6 +18,11 @@ type Phase = 'idle' | 'starting' | 'scanning' | 'error'
  * (Chrome on Android) and falls back to ZXing (iPhone/Safari, desktop) — both free and on-device.
  */
 function Escanear() {
+  const { codigo } = Route.useSearch()
+  return codigo ? <ScanResult codigo={codigo} /> : <Scanner />
+}
+
+function Scanner() {
   const navigate = useNavigate()
   const video = useRef<HTMLVideoElement>(null)
   const stopRef = useRef<() => void>(() => {})
@@ -28,9 +37,7 @@ function Escanear() {
     const clean = code.replace(/\D/g, '')
     if (!clean) return
     if (navigator.vibrate) navigator.vibrate(80)
-    const known = getState().meds.find((m) => m.barcode === clean)
-    if (known) navigate({ to: '/remedio/$id', params: { id: known.id }, search: { compra: true } })
-    else navigate({ to: '/novo', search: { barcode: clean } })
+    navigate({ to: '/escanear', search: { codigo: clean } })
   }
 
   async function start() {
@@ -85,7 +92,7 @@ function Escanear() {
       <AppHeader title="Escanear" />
       <Card className="scan-card">
         <div className={`scan-view${phase === 'scanning' ? ' live' : ''}`}>
-          <video ref={video} playsInline muted />
+          <video ref={video} playsInline muted autoPlay />
           {phase !== 'scanning' && (
             <div className="scan-placeholder">
               <div className="scan-emoji">📦</div>
@@ -111,10 +118,110 @@ function Escanear() {
           <button className="btn" type="submit">OK</button>
         </form>
         <p className="muted small">
-          Se o remédio já está cadastrado, você vai direto para registrar a nova caixa. Se não, abrimos o cadastro com o
-          código preenchido.
+          Procuramos o código no catálogo oficial da ANVISA/CMED. Se o remédio já está no seu tratamento, você vai
+          direto para registrar a nova caixa.
         </p>
       </Card>
+    </main>
+  )
+}
+
+/** What a scanned or typed code matched: the person's own medication, catalogue presentations, or nothing. */
+function ScanResult({ codigo }: { codigo: string }) {
+  const navigate = useNavigate()
+  const s = useAppState()
+  const mine = medByBarcode(codigo)
+  const { data: items, loading, error } = useAsync(async () => (mine ? [] : getItems(await lookupBarcode(codigo))), [codigo, mine?.id])
+  const [attach, setAttach] = useState(false)
+
+  if (mine) {
+    return (
+      <Shell>
+        <Card>
+          <div className="muted small">Código {codigo}</div>
+          <h2 className="mt">{mine.name}</h2>
+          <p className="muted small">Este remédio já está no seu tratamento.</p>
+          <div className="stack mt">
+            <Link to="/remedio/$id" params={{ id: mine.id }} search={{ compra: true }} className="btn">Registrar nova caixa</Link>
+            <Link to="/remedio/$id" params={{ id: mine.id }} className="btn outline">Ver remédio</Link>
+          </div>
+        </Card>
+        <ScanAgain />
+      </Shell>
+    )
+  }
+
+  return (
+    <Shell>
+      <div className="muted small">Código {codigo}</div>
+      {loading && <Card><p className="muted">Procurando no catálogo oficial…</p></Card>}
+      {error && (
+        <Card>
+          <p>Não foi possível consultar o catálogo agora (sem internet?). Você pode cadastrar manualmente.</p>
+        </Card>
+      )}
+      {items && items.length > 0 && (
+        <>
+          <h2 className="section-h">{items.length === 1 ? 'Encontramos no catálogo oficial' : `${items.length} apresentações com este código — confira a caixa`}</h2>
+          {items.map((it) => (
+            <PresentationCard key={it.id} item={it}>
+              <div className="row2 mt">
+                <Link to="/catalogo/$id" params={{ id: it.id }} search={{ codigo }} className="btn outline">Detalhes</Link>
+                <button className="btn" onClick={() => navigate({ to: '/novo', search: { catalogo: it.id, barcode: codigo } })}>É este</button>
+              </div>
+            </PresentationCard>
+          ))}
+          <p className="muted tiny">Confira nome, dose e quantidade com a embalagem antes de confirmar.</p>
+        </>
+      )}
+      {items && items.length === 0 && !error && (
+        <Card>
+          <h2>Código não encontrado</h2>
+          <p className="muted small">
+            Este código não está na lista oficial da CMED. Pode ser um produto não regulado (ex.: alguns suplementos),
+            importado, ou uma embalagem nova. Encontre pelo nome ou cadastre manualmente.
+          </p>
+          <div className="stack mt">
+            <Link to="/buscar" search={{ codigo }} className="btn">Buscar pelo nome</Link>
+            <Link to="/novo" search={{ barcode: codigo }} className="btn outline">Cadastrar manualmente</Link>
+          </div>
+        </Card>
+      )}
+      {!loading && s.meds.length > 0 && (
+        <Card className="soft">
+          {!attach ? (
+            <button className="link-btn" onClick={() => setAttach(true)}>Já tenho este remédio cadastrado →</button>
+          ) : (
+            <>
+              <h2>Adicionar este código a…</h2>
+              <ul className="med-rows">
+                {s.meds.map((m) => (
+                  <li key={m.id}>
+                    <button className="med-row as-btn" onClick={() => { addBarcode(m.id, codigo); navigate({ to: '/remedio/$id', params: { id: m.id }, search: { compra: true } }) }}>
+                      <span className="med-row-main"><span className="med-row-name">{m.name}</span></span>
+                      <span className="link">Escolher</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </Card>
+      )}
+      <ScanAgain />
+    </Shell>
+  )
+}
+
+function ScanAgain() {
+  return <Link to="/escanear" className="btn outline block">Escanear outro</Link>
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="screen">
+      <AppHeader title="Escanear" />
+      {children}
     </main>
   )
 }

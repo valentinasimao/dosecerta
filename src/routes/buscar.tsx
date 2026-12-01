@@ -5,10 +5,14 @@ import { PriceForm } from '@/components/PriceForm'
 import { fmtMoney, norm, unitName, unitPrice } from '@/lib/calc'
 import { FARMACIA_POPULAR_URL, PHARMACIES } from '@/lib/pharmacies'
 import { profileOf, useAppState } from '@/lib/store'
+import { CatalogResults } from '@/components/CatalogResults'
 import type { Medication } from '@/lib/types'
 
 export const Route = createFileRoute('/buscar')({
-  validateSearch: (s: Record<string, unknown>): { q?: string } => (typeof s.q === 'string' && s.q ? { q: s.q } : {}),
+  validateSearch: (s: Record<string, unknown>): { q?: string; codigo?: string } => ({
+    ...(s.q != null && String(s.q) ? { q: String(s.q) } : {}),
+    ...(s.codigo != null && String(s.codigo) ? { codigo: String(s.codigo).replace(/\D/g, '') } : {}),
+  }),
   component: Buscar,
 })
 
@@ -24,7 +28,7 @@ interface LiveResult {
 }
 
 function Buscar() {
-  const { q = '' } = Route.useSearch()
+  const { q = '', codigo } = Route.useSearch()
   const navigate = useNavigate({ from: '/buscar' })
   const s = useAppState()
   const [text, setText] = useState(q)
@@ -41,18 +45,24 @@ function Buscar() {
 
   function search(value: string) {
     setText(value)
-    navigate({ search: value.trim() ? { q: value.trim() } : {}, replace: true })
+    navigate({ search: { ...(value.trim() ? { q: value.trim() } : {}), ...(codigo ? { codigo } : {}) }, replace: true })
   }
 
   return (
     <main className="screen">
       <AppHeader title="Buscar" />
+      {codigo && (
+        <p className="info">
+          Procure o remédio do código <b>{codigo}</b> pelo nome e escolha a apresentação da sua caixa. O código fica
+          guardado no remédio que você adicionar.
+        </p>
+      )}
       <form className="searchbar" onSubmit={(e) => { e.preventDefault(); search(text) }}>
         <input
           type="search"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Nome ou princípio ativo"
+          placeholder="Nome, princípio ativo, fabricante ou código"
           aria-label="Buscar medicamento"
           enterKeyHint="search"
         />
@@ -67,11 +77,15 @@ function Buscar() {
             ))}
           </div>
           <Card>
-            <h2>Como funciona por enquanto</h2>
+            <h2>O que dá para buscar</h2>
             <p className="muted small">
-              Abrimos a busca de cada farmácia já com o nome do remédio, e você registra aqui os preços que encontrar.
-              O DoseCerta calcula o preço por unidade para comparar caixas de tamanhos diferentes — por exemplo,
-              6 seringas por R$ 218,00 = R$ 36,33 cada. A comparação automática entre farmácias vem na próxima fase.
+              Todo o catálogo oficial de medicamentos com preço regulado (lista da CMED/ANVISA): nome comercial,
+              princípio ativo (com ou sem acento), fabricante, dose (“40 mg”), forma (“seringa”, “xarope”) ou o
+              número do código de barras. Não precisa cadastrar o remédio antes.
+            </p>
+            <p className="muted small mt">
+              Preços reais das farmácias ainda não são comparados automaticamente: por enquanto, abra a busca de cada
+              farmácia e registre o preço que encontrar — o DoseCerta calcula o valor por unidade.
             </p>
           </Card>
         </>
@@ -90,6 +104,8 @@ function Buscar() {
               </ul>
             </Card>
           )}
+
+          <CatalogResults query={query} codigo={codigo} />
 
           <Card>
             <h2>Comparar nas farmácias</h2>

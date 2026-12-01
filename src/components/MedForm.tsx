@@ -1,8 +1,22 @@
 import { useState } from 'react'
 import { SafetyNote } from './ui'
-import { UNIT_OPTIONS, unitName, WEEKDAYS } from '@/lib/calc'
+import { barcodesOf, fmtNumber, UNIT_OPTIONS, unitName, WEEKDAYS } from '@/lib/calc'
+import { titleCase } from '@/lib/catalog/catalog'
+import type { CatalogItem } from '@/lib/catalog/types'
 import { uid, useAppState } from '@/lib/store'
 import type { Medication, UnitKind } from '@/lib/types'
+
+/** What the catalogue can fill in. Never dose, times or stock — those come from the prescription and the person. */
+export function prefillFromCatalog(item: CatalogItem) {
+  const ap = item.apresentacao
+  return {
+    name: `${titleCase(item.produto)}${ap.dosagem ? ' ' + titleCase(ap.dosagem) : ''}`,
+    activeIngredient: item.substancias.map((x) => x.toLowerCase()).join(' + '),
+    strength: titleCase(ap.concentracao ?? ap.dosagem ?? ''),
+    unit: (ap.unidade ?? 'unidade') as UnitKind,
+    packageSize: ap.quantidade ?? undefined,
+  }
+}
 
 const PRESETS: Record<string, string[]> = {
   '1x': ['08:00'],
@@ -16,23 +30,33 @@ function num(v: string): number {
   return Number(v.replace(',', '.'))
 }
 
-export function MedForm({ initial, barcode, onSave }: { initial?: Medication; barcode?: string; onSave: (m: Medication) => void }) {
+export function MedForm({ initial, barcode, catalogItem, catalogVersion, onSave }: {
+  initial?: Medication
+  barcode?: string
+  catalogItem?: CatalogItem
+  catalogVersion?: string
+  onSave: (m: Medication) => void
+}) {
   const s = useAppState()
   const defaultProfile = initial?.profileId ?? (s.activeProfileId === 'all' ? s.profiles[0].id : s.activeProfileId)
+  const pre = catalogItem ? prefillFromCatalog(catalogItem) : null
 
   const [profileId, setProfileId] = useState(defaultProfile)
-  const [name, setName] = useState(initial?.name ?? '')
-  const [activeIngredient, setActiveIngredient] = useState(initial?.activeIngredient ?? '')
-  const [strength, setStrength] = useState(initial?.strength ?? '')
-  const [unit, setUnit] = useState<UnitKind>(initial?.unit ?? 'comprimido')
-  const [dose, setDose] = useState(String(initial?.dosePerTake ?? 1).replace('.', ','))
-  const [times, setTimes] = useState<string[]>(initial?.times ?? ['08:00'])
+  const [name, setName] = useState(initial?.name ?? pre?.name ?? '')
+  const [activeIngredient, setActiveIngredient] = useState(initial?.activeIngredient ?? pre?.activeIngredient ?? '')
+  const [strength, setStrength] = useState(initial?.strength ?? pre?.strength ?? '')
+  const [unit, setUnit] = useState<UnitKind>(initial?.unit ?? pre?.unit ?? 'comprimido')
+  // From the catalogue: no dose or schedule is suggested — the person types what the prescription says.
+  const [dose, setDose] = useState(initial ? String(initial.dosePerTake).replace('.', ',') : pre ? '' : '1')
+  const [times, setTimes] = useState<string[]>(initial?.times ?? (pre ? [] : ['08:00']))
   const [everyDay, setEveryDay] = useState(!initial || initial.daysOfWeek.length === 0)
   const [days, setDays] = useState<number[]>(initial?.daysOfWeek.length ? initial.daysOfWeek : [1, 2, 3, 4, 5])
   const [stock, setStock] = useState(initial ? String(initial.stock).replace('.', ',') : '')
-  const [packageSize, setPackageSize] = useState(initial?.packageSize ? String(initial.packageSize) : '')
+  const [packageSize, setPackageSize] = useState(initial?.packageSize ? String(initial.packageSize) : pre?.packageSize ? fmtNumber(pre.packageSize) : '')
   const [refillDays, setRefillDays] = useState(String(initial?.refillDays ?? 7))
-  const [code, setCode] = useState(initial?.barcode ?? barcode ?? '')
+  const [code, setCode] = useState(
+    initial ? barcodesOf(initial).join(', ') : [...new Set([barcode, ...(catalogItem?.eans ?? [])].filter(Boolean))].join(', '),
+  )
   const [notes, setNotes] = useState(initial?.notes ?? '')
   const [errors, setErrors] = useState<string[]>([])
 
@@ -44,11 +68,12 @@ export function MedForm({ initial, barcode, onSave }: { initial?: Medication; ba
     const refillN = num(refillDays)
     const uniqueTimes = [...new Set(times.filter(Boolean))].sort()
     if (!name.trim()) errs.push('Informe o nome do remédio.')
-    if (!(doseN > 0)) errs.push('Informe a quantidade por dose.')
-    if (uniqueTimes.length === 0) errs.push('Adicione pelo menos um horário.')
+    if (!(doseN > 0)) errs.push('Informe a quantidade por dose, como está na receita.')
+    if (uniqueTimes.length === 0) errs.push('Adicione pelo menos um horário, como está na receita.')
     if (!everyDay && days.length === 0) errs.push('Escolha pelo menos um dia da semana.')
     if (stock.trim() === '' || !(stockN >= 0)) errs.push('Informe quanto você tem em casa (pode ser 0).')
     if (!(refillN >= 0)) errs.push('Informe com quantos dias de antecedência avisar.')
+    const codes = [...new Set(code.split(/[\s,;]+/).map((c) => c.replace(/\D/g, '')).filter(Boolean))]
     setErrors(errs)
     if (errs.length) {
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -67,7 +92,11 @@ export function MedForm({ initial, barcode, onSave }: { initial?: Medication; ba
       stock: stockN,
       packageSize: num(packageSize) > 0 ? num(packageSize) : undefined,
       refillDays: Math.round(refillN),
-      barcode: code.trim() || undefined,
+      barcode: codes[0],
+      barcodes: codes.length ? codes : undefined,
+      catalogo: initial?.catalogo ?? (catalogItem
+        ? { id: catalogItem.id, produto: catalogItem.produto, apresentacao: catalogItem.apresentacao.raw, laboratorio: catalogItem.laboratorio, versao: catalogVersion }
+        : undefined),
       notes: notes.trim() || undefined,
       prices: initial?.prices ?? [],
       createdAt: initial?.createdAt ?? new Date().toISOString(),
@@ -131,10 +160,11 @@ export function MedForm({ initial, barcode, onSave }: { initial?: Medication; ba
             ))}
           </div>
           <div className="times">
+            {times.length === 0 && <span className="muted small">Nenhum horário ainda.</span>}
             {times.map((t, i) => (
               <div key={i} className="time-item">
                 <input type="time" value={t} onChange={(e) => setTimes(times.map((x, j) => (j === i ? e.target.value : x)))} aria-label={`Horário ${i + 1}`} />
-                {times.length > 1 && (
+                {(times.length > 1 || pre) && (
                   <button type="button" className="icon-btn small" onClick={() => setTimes(times.filter((_, j) => j !== i))} aria-label="Remover horário">×</button>
                 )}
               </div>
@@ -180,11 +210,12 @@ export function MedForm({ initial, barcode, onSave }: { initial?: Medication; ba
         </label>
       </fieldset>
 
-      <details className="more" open={!!(code || notes)}>
+      <details className="more" open={!!notes}>
         <summary>Mais detalhes</summary>
         <label className="field">
-          <span>Código de barras</span>
+          <span>Códigos de barras</span>
           <input inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Preenchido ao escanear" />
+          <small className="muted tiny">Separe vários códigos com vírgula — caixas do mesmo remédio podem ter códigos diferentes.</small>
         </label>
         <label className="field">
           <span>Observações</span>

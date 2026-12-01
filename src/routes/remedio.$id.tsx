@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { AppHeader, buyByText, Card, SafetyNote, StockPill } from '@/components/ui'
 import { PriceForm } from '@/components/PriceForm'
 import { addDays, dateKey, fmtMoney, fmtNumber, forecast, takesOn, unitName, unitPrice, units, WEEKDAYS } from '@/lib/calc'
-import { deleteMed, profileOf, removePrice, setStock, useAppState } from '@/lib/store'
+import { addBarcode, deleteMed, profileOf, removeBarcode, removePrice, setStock, useAppState } from '@/lib/store'
+import { barcodesOf } from '@/lib/calc'
 
 export const Route = createFileRoute('/remedio/$id')({
   validateSearch: (s: Record<string, unknown>): { compra?: boolean } => (s.compra ? { compra: true } : {}),
@@ -18,6 +19,7 @@ function MedDetail() {
   const med = s.meds.find((m) => m.id === id)
   const [mode, setMode] = useState<'none' | 'buy' | 'adjust'>(compra ? 'buy' : 'none')
   const [adjust, setAdjust] = useState('')
+  const [newCode, setNewCode] = useState('')
 
   if (!med) {
     return (
@@ -129,11 +131,38 @@ function MedDetail() {
         )}
       </Card>
 
+      <Card>
+        <h2>Embalagem</h2>
+        {med.catalogo ? (
+          <p className="small">
+            Catálogo oficial: <Link to="/catalogo/$id" params={{ id: med.catalogo.id }} className="link">{med.catalogo.produto} — {med.catalogo.apresentacao}</Link>
+          </p>
+        ) : (
+          <p className="muted small">Não vinculado ao catálogo oficial. <Link to="/buscar" search={{ q: med.activeIngredient || med.name }} className="link">Encontrar no catálogo</Link></p>
+        )}
+        <div className="small mt"><b>Códigos de barras</b></div>
+        {barcodesOf(med).length === 0 ? (
+          <p className="muted small">Nenhum. Escaneie a caixa para reconhecer este remédio depois.</p>
+        ) : (
+          <ul className="code-list">
+            {barcodesOf(med).map((c) => (
+              <li key={c}>
+                <span>{c}</span>
+                <button className="icon-btn small" aria-label={`Remover código ${c}`} onClick={() => { if (confirm(`Remover o código ${c}?`)) removeBarcode(med.id, c) }}>×</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form className="searchbar mt" onSubmit={(e) => { e.preventDefault(); if (newCode.replace(/\D/g, '')) { addBarcode(med.id, newCode); setNewCode('') } }}>
+          <input inputMode="numeric" value={newCode} onChange={(e) => setNewCode(e.target.value)} placeholder="Adicionar outro código" aria-label="Novo código de barras" />
+          <button className="btn" type="submit">Adicionar</button>
+        </form>
+      </Card>
+
       <div className="row2">
         <Link to="/editar/$id" params={{ id: med.id }} className="btn outline">Editar</Link>
         <button className="btn danger" onClick={() => { if (confirm(`Excluir ${med.name} e o histórico de doses?`)) { deleteMed(med.id); navigate({ to: '/', replace: true }) } }}>Excluir</button>
       </div>
-      {med.barcode && <p className="muted small center">Código de barras: {med.barcode}</p>}
       <SafetyNote />
     </main>
   )

@@ -18,6 +18,7 @@ import { Route as AlertasRouteImport } from './routes/alertas'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RemedioIdRouteImport } from './routes/remedio.$id'
 import { Route as EditarIdRouteImport } from './routes/editar.$id'
+import { Route as CatalogoIdRouteImport } from './routes/catalogo.$id'
 
 const SobreRoute = SobreRouteImport.update({
   id: '/sobre',
@@ -64,6 +65,11 @@ const EditarIdRoute = EditarIdRouteImport.update({
   path: '/editar/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CatalogoIdRoute = CatalogoIdRouteImport.update({
+  id: '/catalogo/$id',
+  path: '/catalogo/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/novo': typeof NovoRoute
   '/perfis': typeof PerfisRoute
   '/sobre': typeof SobreRoute
+  '/catalogo/$id': typeof CatalogoIdRoute
   '/editar/$id': typeof EditarIdRoute
   '/remedio/$id': typeof RemedioIdRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/novo': typeof NovoRoute
   '/perfis': typeof PerfisRoute
   '/sobre': typeof SobreRoute
+  '/catalogo/$id': typeof CatalogoIdRoute
   '/editar/$id': typeof EditarIdRoute
   '/remedio/$id': typeof RemedioIdRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/novo': typeof NovoRoute
   '/perfis': typeof PerfisRoute
   '/sobre': typeof SobreRoute
+  '/catalogo/$id': typeof CatalogoIdRoute
   '/editar/$id': typeof EditarIdRoute
   '/remedio/$id': typeof RemedioIdRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/novo'
     | '/perfis'
     | '/sobre'
+    | '/catalogo/$id'
     | '/editar/$id'
     | '/remedio/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/novo'
     | '/perfis'
     | '/sobre'
+    | '/catalogo/$id'
     | '/editar/$id'
     | '/remedio/$id'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/novo'
     | '/perfis'
     | '/sobre'
+    | '/catalogo/$id'
     | '/editar/$id'
     | '/remedio/$id'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   NovoRoute: typeof NovoRoute
   PerfisRoute: typeof PerfisRoute
   SobreRoute: typeof SobreRoute
+  CatalogoIdRoute: typeof CatalogoIdRoute
   EditarIdRoute: typeof EditarIdRoute
   RemedioIdRoute: typeof RemedioIdRoute
 }
@@ -212,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EditarIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/catalogo/$id': {
+      id: '/catalogo/$id'
+      path: '/catalogo/$id'
+      fullPath: '/catalogo/$id'
+      preLoaderRoute: typeof CatalogoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   NovoRoute: NovoRoute,
   PerfisRoute: PerfisRoute,
   SobreRoute: SobreRoute,
+  CatalogoIdRoute: CatalogoIdRoute,
   EditarIdRoute: EditarIdRoute,
   RemedioIdRoute: RemedioIdRoute,
 }

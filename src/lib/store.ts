@@ -28,17 +28,63 @@ function isState(x: unknown): x is State {
   return !!s && s.version === 1 && Array.isArray(s.profiles) && s.profiles.length > 0 && Array.isArray(s.meds) && Array.isArray(s.logs)
 }
 
+/** Problems the UI must show — never lose data silently. */
+export interface StorageIssue {
+  kind: 'corrupt' | 'unavailable' | 'save-failed'
+  /** Key where the unreadable data was preserved, for recovery. */
+  backupKey?: string
+}
+let issue: StorageIssue | null = null
+export function getStorageIssue(): StorageIssue | null {
+  return issue
+}
+export function dismissStorageIssue() {
+  issue = null
+  listeners.forEach((l) => l())
+}
+
 function load(): State {
+  let raw: string | null = null
   try {
-    const raw = localStorage.getItem(KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (isState(parsed)) return parsed
-    }
+    raw = localStorage.getItem(KEY)
   } catch {
-    /* storage unavailable or corrupt — start fresh */
+    issue = { kind: 'unavailable' }
+    return fresh()
   }
+  if (!raw) return fresh()
+  try {
+    const parsed = JSON.parse(raw)
+    if (isState(parsed)) return normalize(parsed)
+  } catch {
+    /* handled below */
+  }
+  // Unreadable data: keep an untouched copy so it can be recovered, then start fresh.
+  const backupKey = `${KEY}:recuperacao:${Date.now()}`
+  try {
+    localStorage.setItem(backupKey, raw)
+  } catch {
+    /* if even this fails, the original key is left untouched below */
+  }
+  issue = { kind: 'corrupt', backupKey }
   return fresh()
+}
+
+/** Fill in fields added after V0.1 so older data and backups keep working. */
+function normalize(s: State): State {
+  return {
+    ...s,
+    settings: { ...s.settings, notify: !!s.settings?.notify },
+    meds: s.meds.map((m) => ({ ...m, daysOfWeek: m.daysOfWeek ?? [], prices: m.prices ?? [], times: m.times ?? [] })),
+  }
+}
+
+/** Raw text of preserved unreadable data, for the recovery download. */
+export function readRecoveryCopy(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
 }
 
 let state: State = load()
@@ -46,10 +92,14 @@ const listeners = new Set<() => void>()
 
 function commit(next: State) {
   state = next
-  try {
-    localStorage.setItem(KEY, JSON.stringify(state))
-  } catch {
-    /* private mode / quota — keep working in memory */
+  // Don't overwrite data we couldn't read until the person has seen the warning.
+  if (issue?.kind !== 'corrupt' || issue.backupKey) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state))
+      if (issue?.kind === 'save-failed') issue = null
+    } catch {
+      issue = { kind: 'save-failed' }
+    }
   }
   listeners.forEach((l) => l())
 }
@@ -72,14 +122,19 @@ export function getState(): State {
   return state
 }
 
+function subscribe(l: () => void) {
+  listeners.add(l)
+  return () => {
+    listeners.delete(l)
+  }
+}
+
 export function useAppState(): State {
-  return useSyncExternalStore(
-    (l) => {
-      listeners.add(l)
-      return () => listeners.delete(l)
-    },
-    () => state,
-  )
+  return useSyncExternalStore(subscribe, () => state)
+}
+
+export function useStorageIssue(): StorageIssue | null {
+  return useSyncExternalStore(subscribe, () => issue)
 }
 
 /** Meds visible under the selected profile ("all" shows everyone's). */
@@ -207,6 +262,39 @@ export function undoDose(medId: string, date: string, time: string) {
 
 /* ─── Settings & backup ────────────────────────── */
 
+export function setIcms(rate: string) {
+  update((s) => ({ ...s, settings: { ...s.settings, icms: rate } }))
+}
+
+/** Adds a barcode to a medication (no-op if already there). */
+export function addBarcode(medId: string, code: string) {
+  const clean = code.replace(/\D/g, '')
+  if (!clean) return
+  update((s) => ({
+    ...s,
+    meds: patchMed(medId, (m) => {
+      const list = [...new Set([...(m.barcodes ?? []), ...(m.barcode ? [m.barcode] : []), clean])]
+      return { ...m, barcodes: list, barcode: m.barcode ?? clean }
+    }, s),
+  }))
+}
+
+export function removeBarcode(medId: string, code: string) {
+  update((s) => ({
+    ...s,
+    meds: patchMed(medId, (m) => {
+      const list = [...new Set([...(m.barcodes ?? []), ...(m.barcode ? [m.barcode] : [])])].filter((c) => c !== code)
+      return { ...m, barcodes: list, barcode: list[0] }
+    }, s),
+  }))
+}
+
+/** The medication (any profile) that has this barcode, if any. */
+export function medByBarcode(code: string): Medication | undefined {
+  const clean = code.replace(/\D/g, '')
+  return state.meds.find((m) => m.barcode === clean || m.barcodes?.includes(clean))
+}
+
 export function setNotify(on: boolean) {
   update((s) => ({ ...s, settings: { ...s.settings, notify: on } }))
 }
@@ -215,16 +303,44 @@ export function exportData(): string {
   return JSON.stringify(state, null, 2)
 }
 
-/** Replaces all data with a backup. Returns false if the file isn't a DoseCerta backup. */
+/**
+ * Replaces all data with a backup. The current data is kept under a recovery key first,
+ * so a wrong file can be undone. Returns false (and changes nothing) if the file isn't a valid backup.
+ */
 export function importData(json: string): boolean {
+  let parsed: unknown
   try {
-    const parsed = JSON.parse(json)
-    if (!isState(parsed)) return false
-    commit(parsed)
-    return true
+    parsed = JSON.parse(json)
   } catch {
     return false
   }
+  if (!isState(parsed) || !isValidBackup(parsed)) return false
+  try {
+    localStorage.setItem(`${KEY}:antes-importar:${Date.now()}`, JSON.stringify(state))
+  } catch {
+    /* best effort */
+  }
+  if (issue?.kind === 'corrupt') issue = null
+  commit(normalize(parsed))
+  return true
+}
+
+/** Deeper check than isState: every medication and log has the fields the app relies on. */
+export function isValidBackup(s: State): boolean {
+  const ids = new Set(s.profiles.map((p) => p?.id))
+  return (
+    s.profiles.every((p) => typeof p?.id === 'string' && typeof p.name === 'string') &&
+    s.meds.every(
+      (m) =>
+        typeof m?.id === 'string' &&
+        typeof m.name === 'string' &&
+        ids.has(m.profileId) &&
+        typeof m.dosePerTake === 'number' &&
+        typeof m.stock === 'number' &&
+        Array.isArray(m.times),
+    ) &&
+    s.logs.every((l) => typeof l?.medId === 'string' && typeof l.date === 'string' && typeof l.time === 'string')
+  )
 }
 
 /** For tests. */

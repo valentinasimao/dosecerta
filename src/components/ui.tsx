@@ -1,7 +1,8 @@
 import { Link, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { fmtDay, type StockForecast } from '@/lib/calc'
-import { profileOf, setActiveProfile, useAppState } from '@/lib/store'
+import { dismissStorageIssue, profileOf, readRecoveryCopy, setActiveProfile, useAppState, useStorageIssue } from '@/lib/store'
+import { download } from '@/lib/ics'
 
 export function AppHeader({ title, back }: { title?: string; back?: boolean }) {
   const s = useAppState()
@@ -64,5 +65,32 @@ export function SafetyNote() {
       O DoseCerta registra o tratamento exatamente como prescrito. Ele não altera doses nem sugere
       substituições — para isso, fale com seu médico ou farmacêutico.
     </p>
+  )
+}
+
+/** Shown on every screen when local data couldn't be read or saved. */
+export function StorageBanner() {
+  const issue = useStorageIssue()
+  if (!issue) return null
+  const text =
+    issue.kind === 'corrupt'
+      ? 'Não conseguimos ler os dados salvos neste aparelho. Guardamos uma cópia intacta — baixe-a e envie para o suporte, ou importe um backup em Perfis.'
+      : issue.kind === 'unavailable'
+        ? 'Este navegador não permite salvar dados (modo privado?). O que você registrar agora pode se perder ao fechar o app.'
+        : 'Não foi possível salvar a última alteração (armazenamento cheio ou bloqueado). Exporte um backup em Perfis.'
+  return (
+    <div className="storage-banner" role="alert">
+      <p>⚠️ {text}</p>
+      <div className="presets">
+        {issue.backupKey && (
+          <button className="chip" onClick={() => {
+            const raw = readRecoveryCopy(issue.backupKey!)
+            if (raw) download('dosecerta-dados-recuperados.json', raw, 'application/json')
+          }}>Baixar cópia</button>
+        )}
+        <Link to="/perfis" className="chip">Backup</Link>
+        <button className="chip" onClick={dismissStorageIssue}>Entendi</button>
+      </div>
+    </div>
   )
 }
