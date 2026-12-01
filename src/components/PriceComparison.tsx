@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Card } from './ui'
-import { addDays, dateKey, fmtNumber, unitName, unitsNeeded } from '@/lib/calc'
+import { addDays, dateKey, fmtNumber, parseQty, unitName, unitsNeeded } from '@/lib/calc'
+import { checkUnits, presentationCount } from '@/lib/units'
 import { titleCase, useAsync } from '@/lib/catalog/catalog'
 import type { CatalogItem } from '@/lib/catalog/types'
 import { fetchAllOffers } from '@/lib/prices/engine'
@@ -31,23 +32,28 @@ const SORTS: { key: SortKey; label: string }[] = [
 export function PriceComparison({ item, med }: { item: CatalogItem; med?: Medication }) {
   const s = useAppState()
   const policy = policyFor(item)
-  const unit = (item.apresentacao.unidade ?? 'unidade') as UnitKind
-  const pkg = item.apresentacao.quantidade ?? undefined
+  const count = presentationCount(item)
+  const unit = count.unit
+  const pkg = count.perPackage ?? undefined
+  // Purchase quantities only when the medication's unit and this package's unit match and the size is known.
+  const units = med ? checkUnits(med, item, unitName) : count.perPackage !== null ? null : { ok: false as const, reason: count.why ?? '' }
   const [cepText, setCepText] = useState(s.settings.cep ?? '')
   const [days, setDays] = useState(30)
   const [manualNeed, setManualNeed] = useState('')
-  const [sort, setSort] = useState<SortKey>('treatment')
+  const [sortChoice, setSort] = useState<SortKey>('treatment')
   const [showForm, setShowForm] = useState(false)
 
   // Quantity the treatment needs — read from the person's own schedule; never changed by the app.
   const fromTreatment = useMemo(() => {
-    if (!med) return null
+    if (!med || !units?.ok) return null
     const now = new Date()
     const until = med.endDate ? new Date(med.endDate + 'T00:00:00') : addDays(now, days - 1)
     const need = unitsNeeded(med, s.logs, until, now)
     return { need, missing: Math.max(0, Math.ceil(need - med.stock)), until }
-  }, [med, s.logs, days])
-  const needed = manualNeed ? Number(manualNeed.replace(',', '.')) : fromTreatment?.missing ?? 0
+  }, [med, s.logs, days, units?.ok])
+  const canPlan = !units || units.ok
+  const sort: SortKey = !canPlan && (sortChoice === 'treatment' || sortChoice === 'unit') ? 'package' : sortChoice
+  const needed = !canPlan ? 0 : manualNeed ? parseQty(manualNeed) ?? 0 : fromTreatment?.missing ?? 0
 
   const query = {
     catalogId: item.id,
@@ -67,7 +73,7 @@ export function PriceComparison({ item, med }: { item: CatalogItem; med?: Medica
   const isExact = (o: Offer) => o.providerId === 'reported' || matchOffer(item, o.product).level === 'exact'
   const current = (data?.current ?? []).filter(isExact)
   const ignored = (data?.current ?? []).length - current.length
-  const retail = current.filter((o) => o.kind === 'live' || o.kind === 'feed').map((o) => ({ ...o, product: { ...o.product, packageQuantity: o.product.packageQuantity ?? pkg } }))
+  const retail = current.filter((o) => o.kind === 'live' || o.kind === 'feed').map((o) => ({ ...o, product: { ...o.product, packageQuantity: pkg } })) // official package size only; a feed's own count may use another unit
   const mine = [...current, ...(data?.expired ?? [])].filter((o) => o.kind === 'reported').sort((a, b) => b.verifiedAt.localeCompare(a.verifiedAt))
   const expiredRetail = (data?.expired ?? []).filter((o) => o.kind !== 'reported' && isExact(o))
 
@@ -85,6 +91,13 @@ export function PriceComparison({ item, med }: { item: CatalogItem; med?: Medica
       </p>
 
       {/* Treatment quantity */}
+      {!canPlan ? (
+        <div className="need-box">
+          <div className="small"><b>Quantidade para o tratamento não calculada.</b></div>
+          <div className="muted small">{units && !units.ok ? units.reason : ''}</div>
+          <div className="muted tiny">Os preços abaixo são por embalagem. Confira na receita e na embalagem quanto você precisa.</div>
+        </div>
+      ) : (
       <div className="need-box">
         {fromTreatment ? (
           <>
@@ -108,7 +121,9 @@ export function PriceComparison({ item, med }: { item: CatalogItem; med?: Medica
           <span>Quantidade a comprar ({unitName(unit)})</span>
           <input inputMode="decimal" value={manualNeed} onChange={(e) => setManualNeed(e.target.value)} placeholder={fromTreatment ? String(fromTreatment.missing) : 'Ex: 12'} />
         </label>
+        {pkg && <div className="muted tiny">Cada embalagem: {fmtNumber(pkg)} {unitName(unit, pkg)} (descrição oficial).</div>}
       </div>
+      )}
 
       {/* Retail offers */}
       {!policy.retailListing ? (
@@ -125,7 +140,7 @@ export function PriceComparison({ item, med }: { item: CatalogItem; med?: Medica
               <label className="field">
                 <span>Ordenar por</span>
                 <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
-                  {SORTS.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
+                  {SORTS.filter((x) => canPlan || (x.key !== 'treatment' && x.key !== 'unit')).map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
                 </select>
               </label>
             )}

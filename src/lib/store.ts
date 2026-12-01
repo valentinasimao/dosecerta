@@ -1,15 +1,17 @@
 import { useSyncExternalStore } from 'react'
 import { dateKey } from './calc'
 import type { DoseLog, Medication, PriceRecord, PriceReport, Profile, State, StockEvent } from './types'
-import { readSnapshot, requestPersistence, writeSnapshot } from './persist'
+import { deleteDatabase, readSnapshot, requestPersistence, saveCopy, writeSnapshot } from './persist'
 
 /*
- * All data lives on this device (localStorage). Nothing is sent anywhere.
+ * All data lives on this device (IndexedDB, mirrored to localStorage). Nothing is sent anywhere.
  * When accounts arrive (Supabase), this module is the one place to change.
  */
 
-const KEY = 'dosecerta:v1'
+export const KEY = 'dosecerta:v1'
 const SAVED_AT_KEY = 'dosecerta:v1:salvo-em'
+/** Revision counter (V0.4): +1 on every save; lets tabs and the two copies tell which is newer. */
+const REV_KEY = 'dosecerta:v1:rev'
 export const PROFILE_COLORS = ['#00C896', '#F5C842', '#5B8DEF', '#FF5C5C', '#B57EDC', '#FF9F43']
 
 export function uid(): string {
@@ -32,7 +34,8 @@ function isState(x: unknown): x is State {
 
 /** Problems the UI must show — never lose data silently. */
 export interface StorageIssue {
-  kind: 'corrupt' | 'unavailable' | 'save-failed'
+  /** conflict: two different copies were found; the newer is in use and the other was kept (V0.4). */
+  kind: 'corrupt' | 'unavailable' | 'save-failed' | 'conflict'
   /** Key where the unreadable data was preserved, for recovery. */
   backupKey?: string
 }
@@ -89,10 +92,27 @@ export function readRecoveryCopy(key: string): string | null {
   }
 }
 
+function readRev(): number {
+  try {
+    const n = Number(localStorage.getItem(REV_KEY))
+    return Number.isInteger(n) && n > 0 ? n : 0
+  } catch {
+    return 0
+  }
+}
+
 let state: State = load()
+let rev = readRev()
 const listeners = new Set<() => void>()
 
 let idbReady = false
+/** False until initPersistence has reconciled the two copies. Changes made before are queued. */
+let ready = false
+let pending: Array<(s: State) => State> = []
+
+export function isReady(): boolean {
+  return ready
+}
 
 function commit(next: State) {
   state = next
@@ -100,15 +120,17 @@ function commit(next: State) {
   if (issue?.kind !== 'corrupt' || issue.backupKey) {
     const json = JSON.stringify(state)
     const savedAt = new Date().toISOString()
+    rev = Math.max(rev, readRev()) + 1
     let lsOk = true
     try {
       localStorage.setItem(KEY, json)
       localStorage.setItem(SAVED_AT_KEY, savedAt)
+      localStorage.setItem(REV_KEY, String(rev))
     } catch {
       lsOk = false
     }
     if (idbReady) {
-      writeSnapshot({ savedAt, json }).then((ok) => {
+      writeSnapshot({ savedAt, json, rev }).then((ok) => {
         if (!ok && !lsOk) setIssue({ kind: 'save-failed' })
         else if (issue?.kind === 'save-failed') setIssue(null)
       })
@@ -126,79 +148,169 @@ function setIssue(i: StorageIssue | null) {
   listeners.forEach((l) => l())
 }
 
+/** True if a state holds anything worth keeping (not just the automatic empty profile). */
+function hasContent(x: State): boolean {
+  return x.meds.length > 0 || x.logs.length > 0 || (x.reports?.length ?? 0) > 0 || x.profiles.length > 1
+}
+
+function parseState(json: string): State | null {
+  try {
+    const p = JSON.parse(json)
+    return isState(p) ? p : null
+  } catch {
+    return null
+  }
+}
+
 /**
- * Called once at start-up: moves data into IndexedDB (or recovers from it) and asks for
- * persistent storage. Safe to call when IndexedDB isn't available — the app keeps using localStorage.
+ * Called once at start-up, before the app accepts changes: reconciles IndexedDB and localStorage,
+ * keeping the other copy whenever they differ, and asks for persistent storage.
+ * Safe without IndexedDB — the app keeps using localStorage.
  */
 export async function initPersistence(): Promise<'migrated' | 'recovered' | 'in-sync' | 'unavailable'> {
+  try {
+    return await reconcile()
+  } finally {
+    ready = true
+    const queued = pending
+    pending = []
+    for (const fn of queued) update(fn)
+    listeners.forEach((l) => l())
+  }
+}
+
+async function reconcile(): Promise<'migrated' | 'recovered' | 'in-sync' | 'unavailable'> {
   requestPersistence()
   let snap
   try {
-    snap = await readSnapshot()
+    // Some browsers (private modes, broken profiles) never answer: don't keep the app waiting.
+    snap = await Promise.race([
+      readSnapshot(),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000)),
+    ])
   } catch {
     return 'unavailable'
   }
   idbReady = true
+  let lsRaw: string | null = null
   let lsSavedAt: string | null = null
   try {
+    lsRaw = localStorage.getItem(KEY)
     lsSavedAt = localStorage.getItem(SAVED_AT_KEY)
   } catch {
     /* unavailable */
   }
-  if (snap) {
-    let parsed: unknown = null
-    try {
-      parsed = JSON.parse(snap.json)
-    } catch {
-      /* ignore */
-    }
-    let lsRaw: string | null = null
-    try {
-      lsRaw = localStorage.getItem(KEY)
-    } catch {
-      /* unavailable */
-    }
-    if (lsRaw === snap.json) return 'in-sync'
-    const lsBroken = !lsRaw || issue?.kind === 'corrupt' || issue?.kind === 'unavailable'
-    // localStorage wins only when it holds readable data at least as new as the IndexedDB copy.
-    // Data written without a timestamp (by an older version of the app) counts as newer.
-    const idbNewer = !!lsSavedAt && snap.savedAt > lsSavedAt
-    if (isState(parsed) && (lsBroken || idbNewer)) {
-      if (lsRaw && !lsBroken) {
-        // Never silently drop the other copy: keep it under a recovery key.
+  const lsUsable = !!lsRaw && issue?.kind !== 'corrupt' && issue?.kind !== 'unavailable'
+
+  const writeFromLocal = async () => {
+    const json = JSON.stringify(state)
+    await writeSnapshot({ savedAt: lsSavedAt ?? new Date().toISOString(), json, rev })
+  }
+
+  if (!snap) {
+    if (!lsUsable) return 'in-sync' // nothing anywhere worth writing (or unreadable: wait for the person)
+    await writeFromLocal()
+    return 'migrated'
+  }
+
+  const idbState = parseState(snap.json)
+  if (!idbState) {
+    // Unreadable IndexedDB copy: keep it before anything replaces it.
+    const kept = await saveCopy('indexeddb-ilegivel', snap.json)
+    if (!lsUsable || !kept) return 'in-sync'
+    await writeFromLocal()
+    issue = { kind: 'conflict' }
+    return 'migrated'
+  }
+
+  if (lsRaw === snap.json) {
+    if ((snap.rev ?? 0) > rev) rev = snap.rev!
+    return 'in-sync'
+  }
+
+  if (!lsUsable) {
+    adoptSnapshot(snap, idbState)
+    if (issue?.kind === 'corrupt' || issue?.kind === 'unavailable') issue = null // the damaged copy stays under its recovery key
+    return 'recovered'
+  }
+
+  // Both readable but different. The newer wins: revision numbers when both have them, otherwise
+  // the save time; data written by a version without timestamps counts as newer. The other is kept.
+  const lsRev = readRev()
+  const idbNewer = snap.rev !== undefined && lsRev > 0 ? snap.rev > lsRev : !!lsSavedAt && snap.savedAt > lsSavedAt
+  if (idbNewer) {
+    const lsState = parseState(lsRaw!)
+    if (lsState && hasContent(lsState)) {
+      const kept = await saveCopy('localstorage-conflito', lsRaw!)
+      if (!kept) {
         try {
-          localStorage.setItem(`${KEY}:antes-recuperar:${Date.now()}`, lsRaw)
+          localStorage.setItem(`${KEY}:antes-recuperar:${Date.now()}`, lsRaw!)
         } catch {
-          /* best effort */
+          return 'in-sync' // can't keep the other copy anywhere: change nothing
         }
       }
-      state = normalize(parsed)
-      if (issue?.kind === 'corrupt') issue = null // the damaged copy stays under its recovery key
-      try {
-        localStorage.setItem(KEY, snap.json)
-        localStorage.setItem(SAVED_AT_KEY, snap.savedAt)
-      } catch {
-        /* mirror only */
-      }
-      listeners.forEach((l) => l())
-      return 'recovered'
+      issue = { kind: 'conflict' }
     }
+    adoptSnapshot(snap, idbState)
+    return 'recovered'
   }
-  if (issue?.kind === 'corrupt') return 'in-sync' // don't overwrite the IndexedDB copy with an empty state
-  const savedAt = lsSavedAt ?? new Date().toISOString()
-  await writeSnapshot({ savedAt, json: JSON.stringify(state) })
+  if (hasContent(idbState)) {
+    if (!(await saveCopy('indexeddb-conflito', snap.json))) return 'in-sync' // never overwrite without a copy
+    issue = { kind: 'conflict' }
+  }
+  await writeFromLocal()
   return 'migrated'
 }
 
+function adoptSnapshot(snap: { json: string; savedAt: string; rev?: number }, parsed: State) {
+  state = normalize(parsed)
+  rev = Math.max(snap.rev ?? 0, rev)
+  try {
+    localStorage.setItem(KEY, snap.json)
+    localStorage.setItem(SAVED_AT_KEY, snap.savedAt)
+    localStorage.setItem(REV_KEY, String(rev))
+  } catch {
+    /* mirror only */
+  }
+  listeners.forEach((l) => l())
+}
+
 function update(fn: (s: State) => State) {
+  if (!ready) {
+    pending.push(fn)
+    return
+  }
+  // Another tab saved since we last read: start from its data, so its change isn't overwritten.
+  const lsRev = readRev()
+  if (lsRev > rev && issue?.kind !== 'corrupt') {
+    const other = readOtherTab()
+    if (other) {
+      state = other
+      rev = lsRev
+    }
+  }
   commit(fn(state))
+}
+
+/** The data another tab saved, or null if it can't be read (then this tab's data is kept). */
+function readOtherTab(): State | null {
+  try {
+    const raw = localStorage.getItem(KEY)
+    const parsed = raw ? parseState(raw) : null
+    return parsed ? normalize(parsed) : null
+  } catch {
+    return null
+  }
 }
 
 // Keep several open tabs in sync.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
-    if (e.key === KEY) {
-      state = load()
+    if (e.key === KEY || e.key === REV_KEY) {
+      const other = readOtherTab()
+      if (!other) return
+      state = other
+      rev = Math.max(rev, readRev())
       listeners.forEach((l) => l())
     }
   })
@@ -225,7 +337,8 @@ export function useStorageIssue(): StorageIssue | null {
 
 /** Meds visible under the selected profile ("all" shows everyone's). */
 export function visibleMeds(s: State): Medication[] {
-  return s.activeProfileId === 'all' ? s.meds : s.meds.filter((m) => m.profileId === s.activeProfileId)
+  const meds = activeMeds(s)
+  return s.activeProfileId === 'all' ? meds : meds.filter((m) => m.profileId === s.activeProfileId)
 }
 
 export function profileOf(s: State, id: string): Profile | undefined {
@@ -266,13 +379,52 @@ export function removeProfile(id: string) {
 
 /* ─── Medications ──────────────────────────────── */
 
+/** Largest values the app accepts — anything above is almost certainly a typing mistake. */
+export const LIMITS = { dose: 1000, stock: 100_000, units: 100_000, price: 1_000_000 }
+
+/** Rounds away floating-point noise from fractional doses (0,1 + 0,2 mL). */
+export function qty(n: number): number {
+  return Math.round(n * 1000) / 1000
+}
+
+/** A finite number within [min, max]. */
+export function validNumber(n: unknown, min: number, max: number): n is number {
+  return typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max
+}
+
+/** Medications not archived (what today's schedule, alerts and calendar use). */
+export function activeMeds(s: State): Medication[] {
+  return s.meds.filter((m) => !m.archivedAt)
+}
+
+/** Fields that identify the medicine. If any changes, a catalogue link may no longer be the same presentation. */
+export function identityChanged(a: Medication, b: Medication): boolean {
+  const norm = (x?: string) => (x ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
+  return norm(a.activeIngredient) !== norm(b.activeIngredient) || norm(a.strength) !== norm(b.strength) || a.unit !== b.unit
+}
+
 export function saveMed(med: Medication) {
   update((s) => {
-    const exists = s.meds.some((m) => m.id === med.id)
-    return { ...s, meds: exists ? s.meds.map((m) => (m.id === med.id ? med : m)) : [...s.meds, med] }
+    const prev = s.meds.find((m) => m.id === med.id)
+    const next: Medication = { ...med, stock: qty(med.stock) }
+    // Keep the catalogue link only while ingredient, strength and unit still match what was linked.
+    if (prev?.catalogo && next.catalogo?.id === prev.catalogo.id && identityChanged(prev, next)) next.catalogo = undefined
+    let events = s.stockEvents
+    if (!prev) {
+      if (next.stock !== 0) events = ledger(s, next.id, next.stock, 'inicial', 0)
+    } else if (prev.stock !== next.stock) {
+      events = ledger(s, next.id, qty(next.stock - prev.stock), 'edicao', prev.stock)
+    }
+    return { ...s, meds: prev ? s.meds.map((m) => (m.id === med.id ? next : m)) : [...s.meds, next], stockEvents: events }
   })
 }
 
+/** Ends a treatment without deleting anything: history, purchases and spending stay. */
+export function archiveMed(id: string, archived = true) {
+  update((s) => ({ ...s, meds: patchMed(id, (m) => ({ ...m, archivedAt: archived ? new Date().toISOString() : undefined }), s) }))
+}
+
+/** Deletes a medication and its history. The UI offers archiving first. */
 export function deleteMed(id: string) {
   update((s) => ({
     ...s,
@@ -286,34 +438,56 @@ function patchMed(id: string, fn: (m: Medication) => Medication, s: State): Medi
   return s.meds.map((m) => (m.id === id ? fn(m) : m))
 }
 
-function stockEvent(s: State, medId: string, delta: number, reason: StockEvent['reason'], stockAfter: number): StockEvent[] {
-  const ev: StockEvent = { id: uid(), medId, at: new Date().toISOString(), delta, reason, stockAfter }
-  return [ev, ...(s.stockEvents ?? [])].slice(0, 2000)
+const MAX_EVENTS = 20_000
+
+/** Appends one ledger entry (newest first). */
+function ledger(
+  s: State,
+  medId: string,
+  delta: number,
+  reason: StockEvent['reason'],
+  stockBefore: number,
+  extra: Partial<Pick<StockEvent, 'doseLogId' | 'priceId'>> = {},
+): StockEvent[] {
+  const ev: StockEvent = { id: uid(), medId, at: new Date().toISOString(), delta: qty(delta), reason, stockBefore, stockAfter: qty(stockBefore + delta), ...extra }
+  return [ev, ...(s.stockEvents ?? [])].slice(0, MAX_EVENTS)
 }
 
+/** Sets the counted stock. Invalid numbers are ignored. */
 export function setStock(id: string, stock: number) {
+  if (!validNumber(stock, 0, LIMITS.stock)) return
   update((s) => {
     const med = s.meds.find((m) => m.id === id)
     if (!med) return s
-    const next = Math.max(0, stock)
-    return {
-      ...s,
-      meds: patchMed(id, (m) => ({ ...m, stock: next }), s),
-      stockEvents: stockEvent(s, id, next - med.stock, 'ajuste', next),
-    }
+    const next = qty(stock)
+    if (next === med.stock) return s
+    return { ...s, meds: patchMed(id, (m) => ({ ...m, stock: next }), s), stockEvents: ledger(s, id, next - med.stock, 'ajuste', med.stock) }
+  })
+}
+
+/** Removes lost/damaged or expired units. Never takes stock below zero. */
+export function discardStock(id: string, units: number, reason: 'perda' | 'vencido') {
+  if (!validNumber(units, 0, LIMITS.units) || units === 0) return
+  update((s) => {
+    const med = s.meds.find((m) => m.id === id)
+    if (!med) return s
+    const removed = Math.min(med.stock, qty(units))
+    if (removed <= 0) return s
+    return { ...s, meds: patchMed(id, (m) => ({ ...m, stock: qty(m.stock - removed) }), s), stockEvents: ledger(s, id, -removed, reason, med.stock) }
   })
 }
 
 /** Records a price. If it was bought, the units are added to stock. */
 export function addPrice(medId: string, rec: Omit<PriceRecord, 'id' | 'date'>) {
+  if (!validNumber(rec.units, 0, LIMITS.units) || rec.units <= 0 || !validNumber(rec.price, 0, LIMITS.price)) return
   const full: PriceRecord = { ...rec, id: uid(), date: new Date().toISOString() }
   update((s) => {
     const med = s.meds.find((m) => m.id === medId)
     if (!med) return s
     return {
       ...s,
-      meds: patchMed(medId, (m) => ({ ...m, prices: [full, ...m.prices], stock: rec.bought ? m.stock + rec.units : m.stock }), s),
-      stockEvents: rec.bought ? stockEvent(s, medId, rec.units, 'compra', med.stock + rec.units) : s.stockEvents,
+      meds: patchMed(medId, (m) => ({ ...m, prices: [full, ...m.prices], stock: rec.bought ? qty(m.stock + rec.units) : m.stock }), s),
+      stockEvents: rec.bought ? ledger(s, medId, rec.units, 'compra', med.stock, { priceId: full.id }) : s.stockEvents,
     }
   })
 }
@@ -323,45 +497,64 @@ export function removePrice(medId: string, priceId: string) {
     const med = s.meds.find((m) => m.id === medId)
     const rec = med?.prices.find((p) => p.id === priceId)
     if (!med || !rec) return s
-    const after = rec.bought ? Math.max(0, med.stock - rec.units) : med.stock
+    const after = rec.bought ? qty(Math.max(0, med.stock - rec.units)) : med.stock
     return {
       ...s,
       meds: patchMed(medId, (m) => ({ ...m, prices: m.prices.filter((p) => p.id !== priceId), stock: after }), s),
-      stockEvents: rec.bought ? stockEvent(s, medId, after - med.stock, 'remocao-compra', after) : s.stockEvents,
+      stockEvents: rec.bought ? ledger(s, medId, after - med.stock, 'remocao-compra', med.stock, { priceId }) : s.stockEvents,
     }
   })
 }
 
 /* ─── Doses ────────────────────────────────────── */
 
-const KEEP_LOG_DAYS = 90
+/** Dose history kept for two years (enough for adherence and spending history). */
+const KEEP_LOG_DAYS = 730
 
-/** Mark a scheduled dose taken (removes it from stock) or skipped (stock unchanged). */
+/**
+ * Mark a scheduled dose taken (removes it from stock) or skipped (stock unchanged).
+ * The log stores the prescribed quantity and what was actually removed, so undo is exact
+ * even if the prescription changes later or stock was short.
+ */
 export function logDose(medId: string, date: string, time: string, status: DoseLog['status']) {
   update((s) => {
     if (s.logs.some((l) => l.medId === medId && l.date === date && l.time === time)) return s
+    const med = s.meds.find((m) => m.id === medId)
+    if (!med) return s
     const cutoff = dateKey(new Date(Date.now() - KEEP_LOG_DAYS * 86_400_000))
-    const log: DoseLog = { id: uid(), medId, date, time, status, at: new Date().toISOString() }
+    const deducted = status === 'taken' ? qty(Math.min(med.stock, med.dosePerTake)) : 0
+    const log: DoseLog = { id: uid(), medId, date, time, status, at: new Date().toISOString(), dose: med.dosePerTake, deducted }
     return {
       ...s,
       logs: [...s.logs.filter((l) => l.date >= cutoff), log],
-      meds:
-        status === 'taken'
-          ? patchMed(medId, (m) => ({ ...m, stock: Math.max(0, m.stock - m.dosePerTake) }), s)
-          : s.meds,
+      meds: deducted > 0 ? patchMed(medId, (m) => ({ ...m, stock: qty(m.stock - deducted) }), s) : s.meds,
+      stockEvents: status === 'taken' ? ledger(s, medId, -deducted, 'dose', med.stock, { doseLogId: log.id }) : s.stockEvents,
     }
   })
 }
 
-/** Undo a taken/skipped mark; a taken dose goes back into stock. */
+/**
+ * How much undoing this log puts back. V0.4+ logs: exactly what was removed.
+ * Older logs didn't record it: the dose at the time is unknown, so the current dose is used (as before).
+ */
+export function undoAmount(log: DoseLog, med: Medication): number {
+  if (log.status !== 'taken') return 0
+  if (typeof log.deducted === 'number') return log.deducted
+  return med.dosePerTake
+}
+
+/** Undo a taken/skipped mark; a taken dose puts back exactly what it removed. */
 export function undoDose(medId: string, date: string, time: string) {
   update((s) => {
     const log = s.logs.find((l) => l.medId === medId && l.date === date && l.time === time)
-    if (!log) return s
+    const med = s.meds.find((m) => m.id === medId)
+    if (!log || !med) return s
+    const back = undoAmount(log, med)
     return {
       ...s,
       logs: s.logs.filter((l) => l !== log),
-      meds: log.status === 'taken' ? patchMed(medId, (m) => ({ ...m, stock: m.stock + m.dosePerTake }), s) : s.meds,
+      meds: back > 0 ? patchMed(medId, (m) => ({ ...m, stock: qty(m.stock + back) }), s) : s.meds,
+      stockEvents: log.status === 'taken' ? ledger(s, medId, back, 'dose-desfeita', med.stock, { doseLogId: log.id }) : s.stockEvents,
     }
   })
 }
@@ -422,6 +615,14 @@ export function setIcsPrivate(on: boolean) {
   update((s) => ({ ...s, settings: { ...s.settings, icsPrivate: on } }))
 }
 
+export function setNotifyPrivate(on: boolean) {
+  update((s) => ({ ...s, settings: { ...s.settings, notifyPrivate: on } }))
+}
+
+export function setOnboarded() {
+  update((s) => ({ ...s, settings: { ...s.settings, onboarded: true } }))
+}
+
 export function setNotify(on: boolean) {
   update((s) => ({ ...s, settings: { ...s.settings, notify: on } }))
 }
@@ -430,50 +631,182 @@ export function exportData(): string {
   return JSON.stringify(state, null, 2)
 }
 
-/**
- * Replaces all data with a backup. The current data is kept under a recovery key first,
- * so a wrong file can be undone. Returns false (and changes nothing) if the file isn't a valid backup.
- */
-export function importData(json: string): boolean {
+/** Remembers when the last backup was made (for the reminder). */
+export function markBackup() {
+  update((s) => ({ ...s, settings: { ...s.settings, lastBackupAt: new Date().toISOString(), backupSnoozeUntil: undefined } }))
+}
+
+export function snoozeBackupReminder(days = 7) {
+  update((s) => ({ ...s, settings: { ...s.settings, backupSnoozeUntil: new Date(Date.now() + days * 86_400_000).toISOString() } }))
+}
+
+/** Remind when there is something to lose and no backup in 30 days (unless snoozed). */
+export function backupDue(s: State, now = new Date()): boolean {
+  if (s.meds.length === 0) return false
+  if (s.settings.backupSnoozeUntil && s.settings.backupSnoozeUntil > now.toISOString()) return false
+  const last = s.settings.lastBackupAt
+  return !last || now.getTime() - new Date(last).getTime() > 30 * 86_400_000
+}
+
+export interface BackupSummary {
+  profiles: number
+  meds: number
+  doses: number
+  purchases: number
+}
+
+/** Parses and fully validates backup content. Returns the data or null — never changes anything. */
+export function parseBackup(json: string): { state: State; summary: BackupSummary } | null {
   let parsed: unknown
   try {
     parsed = JSON.parse(json)
   } catch {
-    return false
+    return null
   }
-  if (!isState(parsed) || !isValidBackup(parsed)) return false
-  try {
-    localStorage.setItem(`${KEY}:antes-importar:${Date.now()}`, JSON.stringify(state))
-  } catch {
-    /* best effort */
+  if (!isState(parsed) || !isValidBackup(parsed)) return null
+  const st = normalize(parsed)
+  return {
+    state: st,
+    summary: {
+      profiles: st.profiles.length,
+      meds: st.meds.length,
+      doses: st.logs.filter((l) => l.status === 'taken').length,
+      purchases: st.meds.reduce((n, m) => n + m.prices.filter((p) => p.bought).length, 0),
+    },
   }
-  if (issue?.kind === 'corrupt') issue = null
-  commit(normalize(parsed))
+}
+
+/**
+ * Replaces all data with a backup. The current data is kept as a recovery copy first
+ * (IndexedDB, or localStorage if that fails); if it can't be kept anywhere, nothing is replaced.
+ * Returns false (and changes nothing) if the content isn't a valid backup.
+ */
+export async function importData(json: string): Promise<boolean> {
+  const parsed = parseBackup(json)
+  if (!parsed) return false
+  const current = JSON.stringify(state)
+  if (hasContent(state)) {
+    let kept = idbReady && (await saveCopy('antes-restaurar', current))
+    if (!kept) {
+      try {
+        localStorage.setItem(`${KEY}:antes-importar:${Date.now()}`, current)
+        kept = true
+      } catch {
+        /* no room */
+      }
+    }
+    if (!kept) return false
+  }
+  if (issue?.kind === 'corrupt' || issue?.kind === 'conflict') issue = null
+  ready = true
+  commit(parsed.state)
   return true
 }
 
-/** Deeper check than isState: every medication and log has the fields the app relies on. */
+/** Recovery copies kept in localStorage (older versions and fallbacks). */
+export function localRecoveryCopies(): { key: string; reason: string; savedAt: string; json: string }[] {
+  const out: { key: string; reason: string; savedAt: string; json: string }[] = []
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      const m = k?.match(/^dosecerta:v1:(recuperacao|antes-importar|antes-recuperar):(\d+)$/)
+      if (!k || !m) continue
+      out.push({ key: k, reason: m[1], savedAt: new Date(Number(m[2])).toISOString(), json: localStorage.getItem(k) ?? '' })
+    }
+  } catch {
+    /* unavailable */
+  }
+  return out.sort((a, b) => b.savedAt.localeCompare(a.savedAt))
+}
+
+export function removeLocalCopy(key: string) {
+  try {
+    if (key.startsWith(`${KEY}:`) && key !== KEY && key !== SAVED_AT_KEY && key !== REV_KEY) localStorage.removeItem(key)
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Deletes ALL DoseCerta data on this device: personal data, recovery copies, settings and the
+ * downloaded catalogue cache. Cannot be undone. The caller offers a backup first.
+ */
+export async function deleteAllData(): Promise<boolean> {
+  let ok = true
+  try {
+    const keys: string[] = []
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      if (k && k.startsWith('dosecerta')) keys.push(k)
+    }
+    keys.forEach((k) => localStorage.removeItem(k))
+  } catch {
+    ok = false
+  }
+  if (!(await deleteDatabase())) ok = false
+  try {
+    await new Promise<void>((resolve) => {
+      const req = indexedDB.deleteDatabase('dosecerta') // public catalogue cache
+      req.onsuccess = req.onerror = req.onblocked = () => resolve()
+    })
+  } catch {
+    /* not available */
+  }
+  state = fresh()
+  rev = 0
+  issue = null
+  listeners.forEach((l) => l())
+  return ok
+}
+
+/** Deeper check than isState: every record has the fields the app relies on, with finite, sane numbers. */
 export function isValidBackup(s: State): boolean {
   const ids = new Set(s.profiles.map((p) => p?.id))
+  const medIds = new Set(s.meds.map((m) => m?.id))
+  const isDay = (d: unknown) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)
+  const isTime = (t: unknown) => typeof t === 'string' && /^\d{2}:\d{2}$/.test(t)
+  const optNum = (n: unknown, min: number, max: number) => n === undefined || validNumber(n, min, max)
   return (
     s.profiles.every((p) => typeof p?.id === 'string' && typeof p.name === 'string') &&
+    (s.activeProfileId === 'all' || ids.has(s.activeProfileId)) &&
+    medIds.size === s.meds.length &&
     s.meds.every(
       (m) =>
         typeof m?.id === 'string' &&
         typeof m.name === 'string' &&
         ids.has(m.profileId) &&
-        typeof m.dosePerTake === 'number' &&
-        typeof m.stock === 'number' &&
-        Array.isArray(m.times),
+        validNumber(m.dosePerTake, 0.0001, LIMITS.dose) &&
+        validNumber(m.stock, 0, LIMITS.stock) &&
+        Array.isArray(m.times) &&
+        m.times.every(isTime) &&
+        (m.daysOfWeek === undefined || (Array.isArray(m.daysOfWeek) && m.daysOfWeek.every((d) => Number.isInteger(d) && d >= 0 && d <= 6))) &&
+        (m.startDate === undefined || isDay(m.startDate)) &&
+        (m.endDate === undefined || isDay(m.endDate)) &&
+        optNum(m.refillDays, 0, 365) &&
+        optNum(m.packageSize, 0, LIMITS.units) &&
+        (m.prices === undefined ||
+          (Array.isArray(m.prices) && m.prices.every((p) => typeof p?.id === 'string' && validNumber(p.price, 0, LIMITS.price) && validNumber(p.units, 0, LIMITS.units)))),
     ) &&
-    s.logs.every((l) => typeof l?.medId === 'string' && typeof l.date === 'string' && typeof l.time === 'string') &&
+    s.logs.every(
+      (l) =>
+        typeof l?.medId === 'string' &&
+        isDay(l.date) &&
+        isTime(l.time) &&
+        (l.status === 'taken' || l.status === 'skipped') &&
+        optNum(l.deducted, 0, LIMITS.dose) &&
+        optNum(l.dose, 0, LIMITS.dose),
+    ) &&
+    (s.stockEvents === undefined ||
+      (Array.isArray(s.stockEvents) &&
+        s.stockEvents.every((e) => typeof e?.medId === 'string' && Number.isFinite(e.delta) && Number.isFinite(e.stockAfter) && typeof e.reason === 'string'))) &&
     (s.reports === undefined ||
       (Array.isArray(s.reports) &&
-        s.reports.every((r) => typeof r?.catalogId === 'string' && Number.isInteger(r.priceCents) && r.priceCents >= 0 && r.units > 0)))
+        s.reports.every((r) => typeof r?.catalogId === 'string' && Number.isInteger(r.priceCents) && r.priceCents >= 0 && validNumber(r.units, 0.0001, LIMITS.units))))
   )
 }
 
 /** For tests. */
 export function _reset(s?: State) {
+  ready = true
   commit(s ?? fresh())
 }

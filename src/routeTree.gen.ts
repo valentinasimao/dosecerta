@@ -10,10 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SobreRouteImport } from './routes/sobre'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as PerfisRouteImport } from './routes/perfis'
 import { Route as NovoRouteImport } from './routes/novo'
 import { Route as GastosRouteImport } from './routes/gastos'
 import { Route as EscanearRouteImport } from './routes/escanear'
+import { Route as DadosRouteImport } from './routes/dados'
 import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as AlertasRouteImport } from './routes/alertas'
 import { Route as IndexRouteImport } from './routes/index'
@@ -24,6 +26,11 @@ import { Route as CatalogoIdRouteImport } from './routes/catalogo.$id'
 const SobreRoute = SobreRouteImport.update({
   id: '/sobre',
   path: '/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PerfisRoute = PerfisRouteImport.update({
@@ -44,6 +51,11 @@ const GastosRoute = GastosRouteImport.update({
 const EscanearRoute = EscanearRouteImport.update({
   id: '/escanear',
   path: '/escanear',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DadosRoute = DadosRouteImport.update({
+  id: '/dados',
+  path: '/dados',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BuscarRoute = BuscarRouteImport.update({
@@ -81,10 +93,12 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/alertas': typeof AlertasRoute
   '/buscar': typeof BuscarRoute
+  '/dados': typeof DadosRoute
   '/escanear': typeof EscanearRoute
   '/gastos': typeof GastosRoute
   '/novo': typeof NovoRoute
   '/perfis': typeof PerfisRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/sobre': typeof SobreRoute
   '/catalogo/$id': typeof CatalogoIdRoute
   '/editar/$id': typeof EditarIdRoute
@@ -94,10 +108,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/alertas': typeof AlertasRoute
   '/buscar': typeof BuscarRoute
+  '/dados': typeof DadosRoute
   '/escanear': typeof EscanearRoute
   '/gastos': typeof GastosRoute
   '/novo': typeof NovoRoute
   '/perfis': typeof PerfisRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/sobre': typeof SobreRoute
   '/catalogo/$id': typeof CatalogoIdRoute
   '/editar/$id': typeof EditarIdRoute
@@ -108,10 +124,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/alertas': typeof AlertasRoute
   '/buscar': typeof BuscarRoute
+  '/dados': typeof DadosRoute
   '/escanear': typeof EscanearRoute
   '/gastos': typeof GastosRoute
   '/novo': typeof NovoRoute
   '/perfis': typeof PerfisRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/sobre': typeof SobreRoute
   '/catalogo/$id': typeof CatalogoIdRoute
   '/editar/$id': typeof EditarIdRoute
@@ -123,10 +141,12 @@ export interface FileRouteTypes {
     | '/'
     | '/alertas'
     | '/buscar'
+    | '/dados'
     | '/escanear'
     | '/gastos'
     | '/novo'
     | '/perfis'
+    | '/privacidade'
     | '/sobre'
     | '/catalogo/$id'
     | '/editar/$id'
@@ -136,10 +156,12 @@ export interface FileRouteTypes {
     | '/'
     | '/alertas'
     | '/buscar'
+    | '/dados'
     | '/escanear'
     | '/gastos'
     | '/novo'
     | '/perfis'
+    | '/privacidade'
     | '/sobre'
     | '/catalogo/$id'
     | '/editar/$id'
@@ -149,10 +171,12 @@ export interface FileRouteTypes {
     | '/'
     | '/alertas'
     | '/buscar'
+    | '/dados'
     | '/escanear'
     | '/gastos'
     | '/novo'
     | '/perfis'
+    | '/privacidade'
     | '/sobre'
     | '/catalogo/$id'
     | '/editar/$id'
@@ -163,10 +187,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AlertasRoute: typeof AlertasRoute
   BuscarRoute: typeof BuscarRoute
+  DadosRoute: typeof DadosRoute
   EscanearRoute: typeof EscanearRoute
   GastosRoute: typeof GastosRoute
   NovoRoute: typeof NovoRoute
   PerfisRoute: typeof PerfisRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   SobreRoute: typeof SobreRoute
   CatalogoIdRoute: typeof CatalogoIdRoute
   EditarIdRoute: typeof EditarIdRoute
@@ -180,6 +206,13 @@ declare module '@tanstack/react-router' {
       path: '/sobre'
       fullPath: '/sobre'
       preLoaderRoute: typeof SobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perfis': {
@@ -208,6 +241,13 @@ declare module '@tanstack/react-router' {
       path: '/escanear'
       fullPath: '/escanear'
       preLoaderRoute: typeof EscanearRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dados': {
+      id: '/dados'
+      path: '/dados'
+      fullPath: '/dados'
+      preLoaderRoute: typeof DadosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/buscar': {
@@ -259,10 +299,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AlertasRoute: AlertasRoute,
   BuscarRoute: BuscarRoute,
+  DadosRoute: DadosRoute,
   EscanearRoute: EscanearRoute,
   GastosRoute: GastosRoute,
   NovoRoute: NovoRoute,
   PerfisRoute: PerfisRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   SobreRoute: SobreRoute,
   CatalogoIdRoute: CatalogoIdRoute,
   EditarIdRoute: EditarIdRoute,

@@ -10,6 +10,7 @@ async function storeWith(initial: Record<string, string> = {}) {
   })
   vi.resetModules()
   const store = await import('./store')
+  await store.initPersistence()
   return { store, mem }
 }
 
@@ -41,17 +42,17 @@ describe('local data safety', () => {
 
   it('rejects invalid backups and changes nothing', async () => {
     const { store } = await storeWith({ 'dosecerta:v1': JSON.stringify(v01) })
-    expect(store.importData('not json')).toBe(false)
-    expect(store.importData(JSON.stringify({ version: 1, profiles: [], meds: [], logs: [] }))).toBe(false)
+    expect(await store.importData('not json')).toBe(false)
+    expect(await store.importData(JSON.stringify({ version: 1, profiles: [], meds: [], logs: [] }))).toBe(false)
     const badMed = { ...v01, meds: [{ ...v01.meds[0], profileId: 'nobody' }] }
-    expect(store.importData(JSON.stringify(badMed))).toBe(false)
+    expect(await store.importData(JSON.stringify(badMed))).toBe(false)
     expect(store.getState().meds[0].id).toBe('m1')
   })
 
   it('imports a V0.1 backup and keeps the replaced data recoverable', async () => {
     const { store, mem } = await storeWith()
     store.saveMed({ ...(v01.meds[0] as object), id: 'other', profileId: store.getState().profiles[0].id, name: 'Antes' } as Parameters<typeof store.saveMed>[0])
-    expect(store.importData(JSON.stringify(v01))).toBe(true)
+    expect(await store.importData(JSON.stringify(v01))).toBe(true)
     expect(store.getState().meds.map((m) => m.name)).toEqual(['Atenolol'])
     const saved = [...mem.keys()].find((k) => k.startsWith('dosecerta:v1:antes-importar:'))
     expect(saved && mem.get(saved)).toContain('Antes')

@@ -94,7 +94,91 @@ describe('IndexedDB persistence', () => {
     const second = await boot({ 'dosecerta:v1': stale, 'dosecerta:v1:salvo-em': '2000-01-01T00:00:00.000Z' }, first.factory)
     expect(await second.store.initPersistence()).toBe('recovered')
     expect(second.store.getState().meds[0].stock).toBe(2)
-    const kept = [...second.mem.keys()].find((k) => k.startsWith('dosecerta:v1:antes-recuperar:'))
-    expect(kept && second.mem.get(kept)).toBe(stale)
+    expect(second.store.getStorageIssue()?.kind).toBe('conflict')
+    const copies = await second.persist.listCopies()
+    expect(copies.map((c) => [c.reason, c.json])).toEqual([['localstorage-conflito', stale]])
+  })
+
+  it('changes made before reconciliation finishes are queued, not lost or applied to the wrong copy', async () => {
+    const first = await boot({ 'dosecerta:v1': v02 })
+    await first.store.initPersistence()
+    first.store.setStock('m1', 7)
+    await new Promise((r) => setTimeout(r, 20))
+    // Second start: localStorage cleared; the app must not act on the empty state before recovering.
+    const second = await boot({}, first.factory)
+    expect(second.store.isReady()).toBe(false)
+    second.store.addProfile('Mãe') // queued
+    expect(second.store.getState().profiles).toHaveLength(1)
+    await second.store.initPersistence()
+    const st = second.store.getState()
+    expect(st.meds[0].stock).toBe(7) // recovered data…
+    expect(st.profiles.map((p) => p.name)).toEqual(['Eu', 'Mãe']) // …with the queued change applied on top
+  })
+
+  it('an unreadable IndexedDB snapshot is kept as a recovery copy before being replaced', async () => {
+    const factory = new IDBFactory()
+    const pre = await boot({}, factory)
+    await pre.persist.writeSnapshot({ savedAt: '2026-01-01T00:00:00.000Z', json: '{broken', rev: 3 })
+    const b = await boot({ 'dosecerta:v1': v02 }, factory)
+    expect(await b.store.initPersistence()).toBe('migrated')
+    expect((await b.persist.listCopies()).map((c) => [c.reason, c.json])).toEqual([['indexeddb-ilegivel', '{broken']])
+    expect(JSON.parse((await b.persist.readSnapshot())!.json).meds[0].name).toBe('Losartana')
+  })
+
+  it('localStorage newer by revision: it wins and the older IndexedDB copy is kept', async () => {
+    const factory = new IDBFactory()
+    const pre = await boot({}, factory)
+    const older = JSON.stringify({ ...JSON.parse(v02), meds: [{ ...JSON.parse(v02).meds[0], stock: 99 }] })
+    await pre.persist.writeSnapshot({ savedAt: '2099-01-01T00:00:00.000Z', json: older, rev: 4 }) // later clock, lower revision
+    const b = await boot({ 'dosecerta:v1': v02, 'dosecerta:v1:rev': '9', 'dosecerta:v1:salvo-em': '2026-01-01T00:00:00.000Z' }, factory)
+    expect(await b.store.initPersistence()).toBe('migrated')
+    expect(b.store.getState().meds[0].stock).toBe(20)
+    expect((await b.persist.listCopies()).map((c) => [c.reason, JSON.parse(c.json).meds[0].stock])).toEqual([['indexeddb-conflito', 99]])
+    expect(b.store.getStorageIssue()?.kind).toBe('conflict')
+  })
+
+  it('if the other copy cannot be preserved, nothing is overwritten', async () => {
+    const factory = new IDBFactory()
+    const pre = await boot({}, factory)
+    const other = JSON.stringify({ ...JSON.parse(v02), meds: [{ ...JSON.parse(v02).meds[0], stock: 99 }] })
+    await pre.persist.writeSnapshot({ savedAt: '2026-01-01T00:00:00.000Z', json: other, rev: 1 })
+    const b = await boot({ 'dosecerta:v1': v02, 'dosecerta:v1:rev': '5' }, factory)
+    // Simulate storage full: reading the snapshot works, every later IndexedDB open fails.
+    const origOpen = factory.open.bind(factory)
+    let calls = 0
+    factory.open = ((...a: Parameters<IDBFactory['open']>) => {
+      calls++
+      if (calls > 1) throw new Error('quota')
+      return origOpen(...a)
+    }) as IDBFactory['open']
+    expect(await b.store.initPersistence()).toBe('in-sync')
+    factory.open = origOpen
+    expect(JSON.parse((await b.persist.readSnapshot())!.json).meds[0].stock).toBe(99) // untouched
+  })
+
+  it('failed saves to both stores are reported, not silent', async () => {
+    const { store, mem } = await boot({ 'dosecerta:v1': v02 })
+    vi.stubGlobal('indexedDB', undefined)
+    await store.initPersistence()
+    vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: () => { throw new Error('QuotaExceeded') }, removeItem: () => {} })
+    store.setStock('m1', 1)
+    expect(store.getStorageIssue()?.kind).toBe('save-failed')
+    expect(store.getState().meds[0].stock).toBe(1) // still usable in memory; banner asks to export a backup
+  })
+
+  it('two tabs: a change in this tab is applied on top of what the other tab saved', async () => {
+    const { store, mem } = await boot({ 'dosecerta:v1': v02 })
+    vi.stubGlobal('indexedDB', undefined)
+    await store.initPersistence()
+    store.setStock('m1', 15) // rev 1
+    // Other tab adds a medication and saves rev 2 (no storage event delivered yet)
+    const other = JSON.parse(mem.get('dosecerta:v1')!)
+    other.meds.push({ ...other.meds[0], id: 'm2', name: 'Outro' })
+    mem.set('dosecerta:v1', JSON.stringify(other))
+    mem.set('dosecerta:v1:rev', String(Number(mem.get('dosecerta:v1:rev')) + 1))
+    store.setStock('m1', 12)
+    const s = store.getState()
+    expect(s.meds.map((m) => m.id)).toEqual(['m1', 'm2'])
+    expect(s.meds[0].stock).toBe(12)
   })
 })

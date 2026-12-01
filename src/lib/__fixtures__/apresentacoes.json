@@ -1,0 +1,189 @@
+{
+ "gotas_ml": {
+  "id": "544225050004917",
+  "produto": "NEULEPTIL",
+  "substancias": [
+   "PERICIAZINA"
+  ],
+  "apresentacao": {
+   "raw": "10 MG/ML SOL OR PED CT FR VD CGT X 20 ML",
+   "dosagem": "10 MG/ML",
+   "concentracao": "10 MG/ML",
+   "forma": "solução oral",
+   "forma_abrev": "SOL OR",
+   "via": "oral",
+   "unidade": "ml",
+   "quantidade": 20.0,
+   "confiavel": true
+  }
+ },
+ "sol_got": {
+  "id": "525100402132417",
+  "produto": "ATROVEX",
+  "substancias": [
+   "DIPIRONA MONOIDRATADA",
+   "BUTILBROMETO DE ESCOPOLAMINA"
+  ],
+  "apresentacao": {
+   "raw": "(6,67 + 333,4) MG/ML SOL GOT OR CT FR GOT PLAS PET OPC X 20 ML",
+   "dosagem": "(6,67 + 333,4) MG/ML",
+   "concentracao": "(6,67 + 333,4) MG/ML",
+   "forma": "solução oral (gotas)",
+   "forma_abrev": "SOL GOT OR",
+   "via": "oral",
+   "unidade": "ml",
+   "quantidade": 20.0,
+   "confiavel": true
+  }
+ },
+ "aer_120": {
+  "id": "508521040012903",
+  "produto": "FOSTAIR",
+  "substancias": [
+   "FUMARATO DE FORMOTEROL DIIDRATADO",
+   "DIPROPIONATO DE BECLOMETASONA"
+  ],
+  "apresentacao": {
+   "raw": "(200 + 6) MCG SOL AER INAL OR CT TB AL 8 ML X 120 ACIONAMENTOS + DISP INAL C CONTADOR",
+   "dosagem": "(200 + 6) MCG SOL",
+   "forma": "aerossol",
+   "forma_abrev": "AER",
+   "via": "inalatória",
+   "unidade": "unidade",
+   "quantidade": 120.0,
+   "confiavel": true
+  }
+ },
+ "aer_vol": {
+  "id": "504505701175314",
+  "produto": "DUOVENT",
+  "substancias": [
+   "BROMETO DE IPRATRÓPIO",
+   "BROMIDRATO DE FENOTEROL"
+  ],
+  "apresentacao": {
+   "raw": "0,02 MG/ 50MCL + 0,05 MG/ 50MCL SOL AER CT TB AÇO INOX X 10 ML + BOCAL",
+   "dosagem": "0,02 MG/ 50MCL + 0,05 MG/ 50MCL SOL",
+   "concentracao": "0,02 MG/50MCL + 0,05 MG/50MCL SOL",
+   "forma": "aerossol",
+   "forma_abrev": "AER",
+   "via": "inalatória",
+   "unidade": "unidade",
+   "quantidade": 1.0,
+   "volume_unidade": "10 ML",
+   "confiavel": true
+  }
+ },
+ "ades": {
+  "id": "534226030040506",
+  "produto": "RIVASTIGMINA",
+  "substancias": [
+   "RIVASTIGMINA"
+  ],
+  "apresentacao": {
+   "raw": "4,6 MG/DIA ADES TRANSD CT 10 ENV PET/AL/POLIOF OPC X 6",
+   "dosagem": "4,6 MG/DIA",
+   "concentracao": "4,6 MG/DIA",
+   "forma": "adesivo transdérmico",
+   "forma_abrev": "ADES TRANSD",
+   "via": "transdérmica",
+   "unidade": "sache",
+   "quantidade": 10.0,
+   "confiavel": true
+  }
+ },
+ "heparinox": {
+  "id": "506720020081807",
+  "produto": "HEPARINOX",
+  "substancias": [
+   "ENOXAPARINA SÓDICA"
+  ],
+  "apresentacao": {
+   "raw": "20 MG SOL INJ CT 10 SER PREENC VD TRANS GRAD X 0,2 ML + SIST SEGURANÇA",
+   "dosagem": "20 MG",
+   "concentracao": "20 MG/0,2 ML",
+   "forma": "solução injetável",
+   "forma_abrev": "SOL INJ",
+   "via": "injetável",
+   "unidade": "seringa",
+   "quantidade": 10.0,
+   "volume_unidade": "0,2 ML",
+   "confiavel": true
+  }
+ },
+ "xarope": {
+  "id": "506312040027003",
+  "produto": "BENATUX",
+  "substancias": [
+   "CITRATO DE SÓDIO",
+   "CLORETO DE AMÔNIO",
+   "CLORIDRATO DE DIFENIDRAMINA"
+  ],
+  "apresentacao": {
+   "raw": "(2,5 + 25,0 + 11,25) MG/ML XPE CT FR VD AMB X 120 ML + COP",
+   "dosagem": "(2,5 + 25,0 + 11,25) MG/ML",
+   "concentracao": "(2,5 + 25,0 + 11,25) MG/ML",
+   "forma": "xarope",
+   "forma_abrev": "XPE",
+   "via": "oral",
+   "unidade": "ml",
+   "quantidade": 120.0,
+   "confiavel": true
+  }
+ },
+ "comp30": {
+  "id": "501620080029707",
+  "produto": "ALOIS",
+  "substancias": [
+   "CLORIDRATO DE MEMANTINA"
+  ],
+  "apresentacao": {
+   "raw": "20 MG COM REV CT BL AL PLAS PVC TRANS X 30",
+   "dosagem": "20 MG",
+   "forma": "comprimido revestido",
+   "forma_abrev": "COM REV",
+   "via": "oral",
+   "unidade": "comprimido",
+   "quantidade": 30.0,
+   "confiavel": true
+  }
+ },
+ "can_car": {
+  "id": "507626060028307",
+  "produto": "MOUNJARO MULTIDOSE",
+  "substancias": [
+   "TIRZEPATIDA"
+  ],
+  "apresentacao": {
+   "raw": "12,5 MG/ML SOL INJ SC CT CAR VD TRANS X 2,4 ML + CAN APLIC",
+   "dosagem": "12,5 MG/ML",
+   "concentracao": "12,5 MG/ML",
+   "forma": "solução injetável",
+   "forma_abrev": "SOL INJ",
+   "via": "subcutânea",
+   "unidade": "unidade",
+   "quantidade": 1.0,
+   "volume_unidade": "2,4 ML",
+   "confiavel": true
+  }
+ },
+ "ser_can": {
+  "id": "501123030040203",
+  "produto": "ENTYVIO",
+  "substancias": [
+   "VEDOLIZUMABE"
+  ],
+  "apresentacao": {
+   "raw": "108 MG SOL INJ CT 1 SER PREENC VD TRANS X 0,68 ML + 1 CAN APLIC",
+   "dosagem": "108 MG",
+   "concentracao": "108 MG/0,68 ML",
+   "forma": "solução injetável",
+   "forma_abrev": "SOL INJ",
+   "via": "injetável",
+   "unidade": "seringa",
+   "quantidade": 1.0,
+   "volume_unidade": "0,68 ML",
+   "confiavel": true
+  }
+ }
+}

@@ -1,34 +1,29 @@
 import { useState } from 'react'
 import { SafetyNote } from './ui'
-import { barcodesOf, dateKey, fmtNumber, UNIT_OPTIONS, unitName, WEEKDAYS } from '@/lib/calc'
+import { barcodesOf, dateKey, fmtNumber, parseQty, UNIT_OPTIONS, unitName, WEEKDAYS } from '@/lib/calc'
 import { titleCase } from '@/lib/catalog/catalog'
 import type { CatalogItem } from '@/lib/catalog/types'
-import { uid, useAppState } from '@/lib/store'
+import { presentationCount } from '@/lib/units'
+import { identityChanged, LIMITS, uid, useAppState } from '@/lib/store'
 import type { Medication, UnitKind } from '@/lib/types'
 
 /** What the catalogue can fill in. Never dose, times or stock — those come from the prescription and the person. */
 export function prefillFromCatalog(item: CatalogItem) {
   const ap = item.apresentacao
+  const count = presentationCount(item)
   return {
     name: `${titleCase(item.produto)}${ap.dosagem ? ' ' + titleCase(ap.dosagem) : ''}`,
     activeIngredient: item.substancias.map((x) => x.toLowerCase()).join(' + '),
     strength: titleCase(ap.concentracao ?? ap.dosagem ?? ''),
-    unit: catalogUnit(item),
-    packageSize: ap.quantidade ?? undefined,
+    unit: count.unit,
+    // Only when the package size is in the same unit the person counts (e.g. not mL for drops).
+    packageSize: count.perPackage ?? undefined,
   }
 }
 
 /** Inventory unit for a presentation: what the person actually counts when taking it. */
 export function catalogUnit(item: CatalogItem): UnitKind {
-  const ap = item.apresentacao
-  const raw = (ap.raw ?? '').toUpperCase()
-  const forma = (ap.forma ?? '').toLowerCase()
-  if (/\bCAN(ETA)?\b/.test(raw)) return 'caneta'
-  if (forma.includes('aerossol') || forma.includes('inalação') || /\bDOSES?\b/.test(raw)) return 'dose'
-  if (forma.includes('adesivo')) return 'adesivo'
-  if (forma.includes('gotas')) return 'gota'
-  if (['comprimido', 'capsula', 'seringa', 'ampola', 'frasco', 'ml', 'sache', 'unidade'].includes(ap.unidade ?? '')) return ap.unidade as UnitKind
-  return 'unidade'
+  return presentationCount(item).unit
 }
 
 const PRESETS: Record<string, string[]> = {
@@ -38,9 +33,9 @@ const PRESETS: Record<string, string[]> = {
   '4x': ['06:00', '12:00', '18:00', '00:00'],
 }
 
-/** Accepts "1,5" or "1.5". */
+/** Accepts "1,5" or "1.5"; anything else is NaN (fails every check below). */
 function num(v: string): number {
-  return Number(v.replace(',', '.'))
+  return parseQty(v) ?? NaN
 }
 
 export function MedForm({ initial, barcode, catalogItem, catalogVersion, onSave }: {
@@ -75,6 +70,10 @@ export function MedForm({ initial, barcode, catalogItem, catalogVersion, onSave 
   )
   const [notes, setNotes] = useState(initial?.notes ?? '')
   const [errors, setErrors] = useState<string[]>([])
+  // Editing ingredient, strength or unit means it may no longer be the linked catalogue presentation.
+  const losesCatalogLink =
+    !!initial?.catalogo &&
+    identityChanged(initial, { ...initial, activeIngredient: activeIngredient.trim() || undefined, strength: strength.trim() || undefined, unit })
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -84,11 +83,12 @@ export function MedForm({ initial, barcode, catalogItem, catalogVersion, onSave 
     const refillN = num(refillDays)
     const uniqueTimes = [...new Set(times.filter(Boolean))].sort()
     if (!name.trim()) errs.push('Informe o nome do remédio.')
-    if (!(doseN > 0)) errs.push('Informe a quantidade por dose, como está na receita.')
+    if (!(doseN > 0 && doseN <= LIMITS.dose)) errs.push('Informe a quantidade por dose, como está na receita (número maior que 0, ex.: 1 ou 0,5).')
     if (uniqueTimes.length === 0) errs.push('Adicione pelo menos um horário, como está na receita.')
     if (!everyDay && days.length === 0) errs.push('Escolha pelo menos um dia da semana.')
-    if (stock.trim() === '' || !(stockN >= 0)) errs.push('Informe quanto você tem em casa (pode ser 0).')
-    if (!(refillN >= 0)) errs.push('Informe com quantos dias de antecedência avisar.')
+    if (!(stockN >= 0 && stockN <= LIMITS.stock)) errs.push('Informe quanto você tem em casa (pode ser 0, até 100.000).')
+    if (!(refillN >= 0 && refillN <= 365)) errs.push('Informe com quantos dias de antecedência avisar (0 a 365).')
+    if (packageSize.trim() !== '' && !(num(packageSize) > 0 && num(packageSize) <= LIMITS.units)) errs.push('A quantidade por embalagem deve ser um número maior que 0.')
     if (temporary && !endDate) errs.push('Informe a data de término do tratamento, como está na receita.')
     if (temporary && endDate && startDate && endDate < startDate) errs.push('A data de término não pode ser antes do início.')
     const codes = [...new Set(code.split(/[\s,;]+/).map((c) => c.replace(/\D/g, '')).filter(Boolean))]
@@ -114,7 +114,7 @@ export function MedForm({ initial, barcode, catalogItem, catalogVersion, onSave 
       refillDays: Math.round(refillN),
       barcode: codes[0],
       barcodes: codes.length ? codes : undefined,
-      catalogo: initial?.catalogo ?? (catalogItem
+      catalogo: initial ? (losesCatalogLink ? undefined : initial.catalogo) : (catalogItem
         ? { id: catalogItem.id, produto: catalogItem.produto, apresentacao: catalogItem.apresentacao.raw, laboratorio: catalogItem.laboratorio, versao: catalogVersion }
         : undefined),
       notes: notes.trim() || undefined,
@@ -263,6 +263,11 @@ export function MedForm({ initial, barcode, catalogItem, catalogVersion, onSave 
       </details>
 
       <SafetyNote />
+      {losesCatalogLink && (
+        <div className="notice" style={{ margin: '0 0 12px' }} role="status">
+          Você mudou o princípio ativo, a concentração ou a unidade. O vínculo com a apresentação do catálogo oficial ({initial?.catalogo?.produto}) será removido ao salvar, para não comparar preços de outro produto. Você pode vincular de novo depois.
+        </div>
+      )}
       <button type="submit" className="btn block">{initial ? 'Salvar alterações' : 'Adicionar remédio'}</button>
     </form>
   )

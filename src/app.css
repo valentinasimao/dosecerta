@@ -316,3 +316,14 @@
 .bar span { display: block; height: 100%; background: var(--pill); }
 .cap { text-transform: capitalize; }
 .filter-chips { margin: 4px 0 8px; }
+.notice { background: #FFF4D6; color: var(--navy); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin: 0 16px 12px; }
+.notice.info { background: #E8F1FF; }
+.archived summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--navy, #0D1B2A); color: #fff; }
+.boot-mark { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 700; }
+.boot-text { opacity: .75; font-size: 14px; }
+.pad { padding: 0 16px 8px; }
+.copy-row { display: block !important; }
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 6px 4px; border-bottom: 1px solid #eee; }
+.prose ul { padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }

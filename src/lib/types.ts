@@ -60,6 +60,8 @@ export interface Medication {
   notes?: string
   prices: PriceRecord[]
   createdAt: string
+  /** V0.4: treatment archived — hidden from today, alerts and calendar; history kept. */
+  archivedAt?: string
 }
 
 export interface CatalogRef {
@@ -79,17 +81,39 @@ export interface DoseLog {
   time: string // HH:MM (the scheduled time)
   status: 'taken' | 'skipped'
   at: string // ISO, when it was recorded
+  /** V0.4: prescribed quantity per take when the dose was recorded. */
+  dose?: number
+  /** V0.4: units actually removed from stock (can be less than `dose` if stock ran short). Undo puts back exactly this. */
+  deducted?: number
 }
 
-/** Stock changes other than doses (doses are in the dose log). */
+/** Why stock changed. Every change to `Medication.stock` writes one ledger entry (V0.4). */
+export type StockReason =
+  | 'compra' // purchase registered
+  | 'remocao-compra' // a registered purchase was removed
+  | 'ajuste' // person corrected the count
+  | 'edicao' // stock changed in the edit form
+  | 'inicial' // stock when the medication was added
+  | 'dose' // dose taken
+  | 'dose-desfeita' // a taken dose was undone
+  | 'perda' // lost / damaged
+  | 'vencido' // expired and discarded
+
+/** One entry in the stock ledger. */
 export interface StockEvent {
   id: string
   medId: string
   at: string // ISO
   delta: number
-  reason: 'compra' | 'ajuste' | 'remocao-compra'
+  reason: StockReason
   /** Stock after the change. */
   stockAfter: number
+  /** Stock before the change (V0.4). */
+  stockBefore?: number
+  /** For 'dose' / 'dose-desfeita': the dose log entry. */
+  doseLogId?: string
+  /** For 'compra' / 'remocao-compra': the purchase record. */
+  priceId?: string
 }
 
 /**
@@ -133,5 +157,12 @@ export interface State {
     cep?: string
     /** Calendar export: generic titles without medicine names or notes. */
     icsPrivate?: boolean
+    /** V0.4: when the last backup file was made, for the reminder. */
+    lastBackupAt?: string
+    backupSnoozeUntil?: string
+    /** V0.4: notifications show "Hora do remédio" without the name (default true). */
+    notifyPrivate?: boolean
+    /** V0.4: onboarding finished or skipped. */
+    onboarded?: boolean
   }
 }

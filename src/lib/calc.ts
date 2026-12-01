@@ -88,9 +88,8 @@ export function forecast(med: Medication, logs: DoseLog[], now = new Date()): St
   if (lastDay && unitsNeeded(med, logs, lastDay, now) <= med.stock) {
     return { runOutAt: null, daysLeft: Infinity, buyBy: null, status: 'ok', coversUntilEnd: true }
   }
-  if (med.stock < med.dosePerTake) {
-    return { runOutAt: now, daysLeft: 0, buyBy: startOfDay(now), status: 'out' }
-  }
+  // Not enough for one dose: "out" only if a dose is due today; a treatment that starts later
+  // runs out at its first scheduled dose (handled by the loop below).
   const today = dateKey(now)
   const handled = new Set(
     logs.filter((l) => l.medId === med.id && l.date === today).map((l) => l.time),
@@ -109,12 +108,13 @@ export function forecast(med: Medication, logs: DoseLog[], now = new Date()): St
         runOutAt = at(day, t)
         break outer
       }
-      stock -= med.dosePerTake
+      stock = Math.round((stock - med.dosePerTake) * 1000) / 1000
     }
   }
 
   if (!runOutAt) return { runOutAt: null, daysLeft: Infinity, buyBy: null, status: 'ok' }
   const daysLeft = Math.max(0, daysBetween(now, runOutAt))
+  if (med.stock < med.dosePerTake && daysLeft === 0) return { runOutAt, daysLeft: 0, buyBy: startOfDay(now), status: 'out' }
   const buyByRaw = addDays(runOutAt, -med.refillDays)
   const buyBy = buyByRaw < startOfDay(now) ? startOfDay(now) : startOfDay(buyByRaw)
   return { runOutAt, daysLeft, buyBy, status: daysLeft <= med.refillDays ? 'low' : 'ok' }
@@ -203,4 +203,15 @@ export function unitPrice(p: { price: number; units: number }): number {
 /** Every barcode stored on a medication (old single field + list), without duplicates. */
 export function barcodesOf(m: { barcode?: string; barcodes?: string[] }): string[] {
   return [...new Set([...(m.barcodes ?? []), ...(m.barcode ? [m.barcode] : [])])]
+}
+
+/**
+ * Parses a quantity typed by a person: "1", "1,5" or "1.5". Returns null for anything else
+ * (empty, negative signs, letters, thousands separators, Infinity/NaN).
+ */
+export function parseQty(v: string): number | null {
+  const t = v.trim()
+  if (!/^\d{1,7}([.,]\d{1,4})?$/.test(t)) return null
+  const n = Number(t.replace(',', '.'))
+  return Number.isFinite(n) ? n : null
 }

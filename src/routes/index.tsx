@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { AppHeader, buyByText, Card, ProfileChips, StockPill } from '@/components/ui'
 import { forecast, scheduleFor, units, type Slot } from '@/lib/calc'
-import { logDose, profileOf, undoDose, useAppState, visibleMeds } from '@/lib/store'
+import { backupDue, logDose, profileOf, snoozeBackupReminder, undoDose, useAppState, visibleMeds } from '@/lib/store'
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -111,6 +111,18 @@ function Home() {
         </>
       )}
 
+      {backupDue(s, now) && (
+        <div className="notice info" role="status">
+          {s.settings.lastBackupAt ? 'Faz mais de 30 dias desde o último backup.' : 'Você ainda não tem backup.'} Se o celular for trocado ou o navegador apagar os dados, só um backup recupera seus registros.
+          <div className="presets mt">
+            <Link to="/dados" className="chip on">Fazer backup</Link>
+            <button className="chip" onClick={() => snoozeBackupReminder(7)}>Lembrar depois</button>
+          </div>
+        </div>
+      )}
+
+      <ArchivedList />
+
       <Link to="/novo" className="fab" aria-label="Adicionar remédio">+</Link>
     </main>
   )
@@ -159,5 +171,29 @@ function EmptyState() {
       </div>
       <Link to="/sobre" className="link small">Conheça o DoseCerta →</Link>
     </Card>
+  )
+}
+
+/** Ended treatments: out of today's list, history kept. */
+function ArchivedList() {
+  const s = useAppState()
+  const archived = s.meds.filter((m) => m.archivedAt && (s.activeProfileId === 'all' || m.profileId === s.activeProfileId))
+  if (archived.length === 0) return null
+  return (
+    <details className="card archived">
+      <summary>Tratamentos encerrados ({archived.length})</summary>
+      <ul className="med-rows">
+        {archived.map((m) => (
+          <li key={m.id}>
+            <Link to="/remedio/$id" params={{ id: m.id }} className="med-row">
+              <div className="med-row-main">
+                <div className="med-row-name">{m.name}</div>
+                <div className="muted small">Encerrado em {new Date(m.archivedAt!).toLocaleDateString('pt-BR')} · histórico guardado</div>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }

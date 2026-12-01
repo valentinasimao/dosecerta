@@ -4,7 +4,7 @@ import { AppHeader, buyByText, Card, ProfileChips, StockPill } from '@/component
 import { addDays, fmtDay, forecast, scheduleFor, units } from '@/lib/calc'
 import { buildIcs, download } from '@/lib/ics'
 import { notificationsSupported, notify, requestPermission } from '@/lib/reminders'
-import { logDose, profileOf, setIcsPrivate, setNotify, useAppState, visibleMeds } from '@/lib/store'
+import { activeMeds, logDose, profileOf, setIcsPrivate, setNotify, useAppState, visibleMeds } from '@/lib/store'
 
 export const Route = createFileRoute('/alertas')({
   component: Alertas,
@@ -129,8 +129,8 @@ function NotificationSettings() {
       </p>
       <button
         className="btn outline block mt"
-        onClick={() => download('dosecerta-lembretes.ics', buildIcs(s.meds, s.logs, s.profiles, new Date(), { private: !!s.settings.icsPrivate }), 'text/calendar')}
-        disabled={s.meds.length === 0}
+        onClick={() => download('dosecerta-lembretes.ics', buildIcs(activeMeds(s), s.logs, s.profiles, new Date(), { private: !!s.settings.icsPrivate }), 'text/calendar')}
+        disabled={activeMeds(s).length === 0}
       >
         📅 Adicionar lembretes ao calendário
       </button>

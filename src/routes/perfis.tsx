@@ -1,9 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { AppHeader, Card } from '@/components/ui'
-import { download } from '@/lib/ics'
-import { addProfile, exportData, importData, removeProfile, renameProfile, setActiveProfile, useAppState } from '@/lib/store'
-import { dateKey } from '@/lib/calc'
+import { addProfile, removeProfile, renameProfile, setActiveProfile, useAppState } from '@/lib/store'
 
 export const Route = createFileRoute('/perfis')({
   component: Perfis,
@@ -14,8 +12,6 @@ function Perfis() {
   const [newName, setNewName] = useState('')
   const [editing, setEditing] = useState<string | null>(null)
   const [editName, setEditName] = useState('')
-  const [msg, setMsg] = useState('')
-  const file = useRef<HTMLInputElement>(null)
 
   return (
     <main className="screen">
@@ -66,24 +62,13 @@ function Perfis() {
       <Card>
         <h2>Seus dados</h2>
         <p className="muted small">
-          Tudo fica guardado só neste aparelho — nada é enviado para servidores. Faça um backup de vez em quando ou para
-          passar para outro celular.
+          Tudo fica guardado só neste aparelho — nada é enviado para servidores. Faça backups com senha, restaure, veja cópias de
+          recuperação ou apague tudo.
         </p>
-        <div className="row2 mt">
-          <button className="btn outline" onClick={() => download(`dosecerta-backup-${dateKey(new Date())}.json`, exportData(), 'application/json')}>Exportar backup</button>
-          <button className="btn outline" onClick={() => file.current?.click()}>Importar backup</button>
-        </div>
-        <input ref={file} type="file" accept="application/json,.json" hidden onChange={async (e) => {
-          const f = e.target.files?.[0]
-          e.target.value = ''
-          if (!f) return
-          if (!confirm('Substituir os dados deste aparelho pelo backup?')) return
-          setMsg((await importData(await f.text())) ? 'Backup restaurado ✅' : 'Este arquivo não é um backup do DoseCerta.')
-        }} />
-        {msg && <p className="small mt">{msg}</p>}
+        <Link to="/dados" className="btn outline block mt">Backup, recuperação e privacidade</Link>
       </Card>
 
-      <p className="center small"><Link to="/sobre" className="link">Sobre o DoseCerta</Link></p>
+      <p className="center small"><Link to="/sobre" className="link">Sobre o DoseCerta</Link> · <Link to="/privacidade" className="link">Privacidade</Link></p>
     </main>
   )
 }

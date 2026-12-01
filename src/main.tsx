@@ -16,13 +16,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <RouterProvider router={router} />
-  </React.StrictMode>,
+const root = ReactDOM.createRoot(document.getElementById('root')!)
+
+// Nothing can be changed until the two local copies (IndexedDB + localStorage) are reconciled,
+// so a change can never be applied to an out-of-date copy. This normally takes a few milliseconds.
+root.render(
+  <div className="boot" role="status" aria-live="polite">
+    <div className="boot-mark">DoseCerta</div>
+    <div className="boot-text">Carregando seus dados…</div>
+  </div>,
 )
 
-initPersistence()
+initPersistence().finally(() => {
+  root.render(
+    <React.StrictMode>
+      <RouterProvider router={router} />
+    </React.StrictMode>,
+  )
+})
 
 // Offline support + installability. Only in production builds.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

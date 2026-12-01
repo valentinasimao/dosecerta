@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { dateKey, forecast, scheduleFor, units } from './calc'
-import { getState, profileOf } from './store'
+import { activeMeds, getState, profileOf } from './store'
 
 /*
  * In-app reminders: while DoseCerta is open (or installed and kept in memory),
@@ -62,23 +62,27 @@ function check() {
   const today = dateKey(now)
   const done = sent()
   const many = s.profiles.length > 1
+  // Notifications can appear on a locked screen: no medicine names unless the person opts in.
+  const hide = s.settings.notifyPrivate !== false
 
-  for (const slot of scheduleFor(s.meds, s.logs, now, now)) {
+  for (const slot of scheduleFor(activeMeds(s), s.logs, now, now)) {
     const key = `dose:${slot.med.id}:${slot.time}:${today}`
     const due = now.getTime() >= slot.when.getTime() && now.getTime() - slot.when.getTime() < 15 * 60_000
     if (due && slot.status === 'now' && !done.has(key)) {
       const who = many ? `${profileOf(s, slot.med.profileId)?.name}: ` : ''
-      notify(`💊 Hora do ${slot.med.name}`, `${who}tomar ${units(slot.med.dosePerTake, slot.med.unit)} (${slot.time}).`, key)
+      if (hide) notify('💊 Hora do remédio', `Dose das ${slot.time}. Abra o DoseCerta para ver qual.`, key)
+      else notify(`💊 Hora do ${slot.med.name}`, `${who}tomar ${units(slot.med.dosePerTake, slot.med.unit)} (${slot.time}).`, key)
       done.add(key)
     }
   }
   if (now.getHours() >= 9) {
-    for (const med of s.meds) {
+    for (const med of activeMeds(s)) {
       const f = forecast(med, s.logs, now)
       const key = `stock:${med.id}:${today}`
       if (f.status !== 'ok' && !done.has(key)) {
+        const label = hide ? 'Um remédio' : med.name
         notify(
-          f.status === 'out' ? `🔴 ${med.name} acabou` : `🛒 ${med.name} está acabando`,
+          f.status === 'out' ? `🔴 ${label} acabou` : `🛒 ${label} está acabando`,
           f.status === 'out' ? 'Registre a compra quando repor o estoque.' : `Dura mais ${f.daysLeft} dia(s). Hora de comprar.`,
           key,
         )

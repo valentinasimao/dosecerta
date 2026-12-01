@@ -84,6 +84,22 @@ describe('temporary treatments', () => {
     expect(f.status).toBe('ok')
     expect(forecast({ ...temp, stock: 4 }, [], now).status).toBe('low')
   })
+  it('future start: nothing in stock is not "out" today — it runs out at the first scheduled dose', () => {
+    const f = forecast(med({ startDate: '2026-12-20', stock: 0, refillDays: 3 }), [], now)
+    expect(f.status).toBe('ok')
+    expect(f.runOutAt).toEqual(new Date(2026, 11, 20, 8, 0))
+    expect(f.buyBy).toEqual(new Date(2026, 11, 17))
+  })
+  it('future start: units needed count only from the start date', () => {
+    expect(unitsNeeded(med({ startDate: '2026-12-10', times: ['08:00', '20:00'] }), [], new Date(2026, 11, 14), now)).toBe(10)
+  })
+  it('fractional doses: 3 mL at 0,1 mL three times a day lasts exactly 10 days', () => {
+    const f = forecast(med({ unit: 'ml', dosePerTake: 0.1, stock: 3, times: ['06:00', '14:00', '22:00'], refillDays: 0 }), [], new Date(2026, 11, 1, 0, 0))
+    expect(f.runOutAt).toEqual(new Date(2026, 11, 11, 6, 0))
+  })
+  it('out today when a dose is due and stock cannot cover it', () => {
+    expect(forecast(med({ stock: 0.5, times: ['20:00'] }), [], now).status).toBe('out')
+  })
   it('no doses before the start or after the end', () => {
     const s = scheduleFor([med({ startDate: '2026-12-02' })], [], now, now)
     expect(s).toHaveLength(0)

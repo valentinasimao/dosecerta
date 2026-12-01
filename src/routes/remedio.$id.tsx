@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { AppHeader, buyByText, Card, SafetyNote, StockPill } from '@/components/ui'
 import { PriceForm } from '@/components/PriceForm'
 import { addDays, dateKey, fmtMoney, fmtNumber, forecast, takesOn, unitName, unitPrice, units, WEEKDAYS } from '@/lib/calc'
-import { addBarcode, deleteMed, profileOf, removeBarcode, removePrice, setStock, useAppState } from '@/lib/store'
+import { addBarcode, archiveMed, deleteMed, discardStock, LIMITS, profileOf, removeBarcode, removePrice, setStock, useAppState } from '@/lib/store'
+import { parseQty } from '@/lib/calc'
+import type { StockReason } from '@/lib/types'
 import { barcodesOf } from '@/lib/calc'
 
 export const Route = createFileRoute('/remedio/$id')({
@@ -18,8 +20,10 @@ function MedDetail() {
   const s = useAppState()
   const navigate = useNavigate()
   const med = s.meds.find((m) => m.id === id)
-  const [mode, setMode] = useState<'none' | 'buy' | 'adjust'>(compra ? 'buy' : 'none')
+  const [mode, setMode] = useState<'none' | 'buy' | 'adjust' | 'discard'>(compra ? 'buy' : 'none')
   const [adjust, setAdjust] = useState('')
+  const [adjustErr, setAdjustErr] = useState('')
+  const [discardReason, setDiscardReason] = useState<'perda' | 'vencido'>('vencido')
   const [newCode, setNewCode] = useState('')
 
   if (!med) {
@@ -63,6 +67,13 @@ function MedDetail() {
         <StockPill f={f} />
       </div>
 
+      {med.archivedAt && (
+        <div className="notice">
+          Tratamento arquivado em {new Date(med.archivedAt).toLocaleDateString('pt-BR')}. Não aparece em Hoje, Alertas nem no calendário; o histórico continua aqui.{' '}
+          <button className="link-btn" onClick={() => archiveMed(med.id, false)}>Reativar</button>
+        </div>
+      )}
+
       <Card className="stock-card">
         <div className="stock-big">
           {fmtNumber(med.stock)} <span>{unitName(med.unit, med.stock)}</span>
@@ -77,21 +88,55 @@ function MedDetail() {
           <Link to="/catalogo/$id" params={{ id: med.catalogo.id }} search={{ med: med.id }} className="btn outline block mt">Comparar preços desta apresentação</Link>
         )}
         {mode === 'none' && (
-          <div className="row2 mt">
-            <button className="btn" onClick={() => setMode('buy')}>+ Registrar compra</button>
-            <button className="btn outline" onClick={() => { setAdjust(String(med.stock).replace('.', ',')); setMode('adjust') }}>Ajustar estoque</button>
-          </div>
+          <>
+            <div className="row2 mt">
+              <button className="btn" onClick={() => setMode('buy')}>+ Registrar compra</button>
+              <button className="btn outline" onClick={() => { setAdjust(String(med.stock).replace('.', ',')); setAdjustErr(''); setMode('adjust') }}>Ajustar estoque</button>
+            </div>
+            {med.stock > 0 && (
+              <button className="link-btn small mt" onClick={() => { setAdjust(''); setAdjustErr(''); setMode('discard') }}>Descartar unidades vencidas ou perdidas</button>
+            )}
+          </>
         )}
         {mode === 'buy' && <PriceForm med={med} onDone={() => setMode('none')} />}
         {mode === 'adjust' && (
-          <form className="form sheet" onSubmit={(e) => { e.preventDefault(); const n = Number(adjust.replace(',', '.')); if (n >= 0) { setStock(med.id, n); setMode('none') } }}>
+          <form className="form sheet" onSubmit={(e) => {
+            e.preventDefault()
+            const n = parseQty(adjust)
+            if (n === null || n < 0 || n > LIMITS.stock) { setAdjustErr('Informe um número entre 0 e 100.000.'); return }
+            setStock(med.id, n); setMode('none')
+          }}>
             <label className="field">
               <span>Quantas {unitName(med.unit)} você tem agora?</span>
               <input inputMode="decimal" value={adjust} onChange={(e) => setAdjust(e.target.value)} autoFocus />
             </label>
+            {adjustErr && <div className="form-errors" role="alert">{adjustErr}</div>}
             <div className="row2">
               <button type="button" className="btn outline" onClick={() => setMode('none')}>Cancelar</button>
               <button type="submit" className="btn">Salvar</button>
+            </div>
+          </form>
+        )}
+        {mode === 'discard' && (
+          <form className="form sheet" onSubmit={(e) => {
+            e.preventDefault()
+            const n = parseQty(adjust)
+            if (n === null || n <= 0 || n > med.stock) { setAdjustErr(`Informe um número entre 0 e ${fmtNumber(med.stock)}.`); return }
+            discardStock(med.id, n, discardReason); setMode('none')
+          }}>
+            <div className="chips">
+              <button type="button" className={`chip${discardReason === 'vencido' ? ' on' : ''}`} onClick={() => setDiscardReason('vencido')}>Vencido</button>
+              <button type="button" className={`chip${discardReason === 'perda' ? ' on' : ''}`} onClick={() => setDiscardReason('perda')}>Perdido ou danificado</button>
+            </div>
+            <label className="field">
+              <span>Quantas {unitName(med.unit)} saem do estoque?</span>
+              <input inputMode="decimal" value={adjust} onChange={(e) => setAdjust(e.target.value)} autoFocus />
+            </label>
+            {adjustErr && <div className="form-errors" role="alert">{adjustErr}</div>}
+            <p className="muted small">Descarte medicamentos em pontos de coleta de farmácias, não no lixo comum.</p>
+            <div className="row2">
+              <button type="button" className="btn outline" onClick={() => setMode('none')}>Cancelar</button>
+              <button type="submit" className="btn">Descartar</button>
             </div>
           </form>
         )}
@@ -169,23 +214,48 @@ function MedDetail() {
 
       <div className="row2">
         <Link to="/editar/$id" params={{ id: med.id }} className="btn outline">Editar</Link>
-        <button className="btn danger" onClick={() => { if (confirm(`Excluir ${med.name} e o histórico de doses?`)) { deleteMed(med.id); navigate({ to: '/', replace: true }) } }}>Excluir</button>
+        {med.archivedAt ? (
+          <button className="btn danger" onClick={() => { if (confirm(`Excluir ${med.name} definitivamente? O histórico de doses, estoque e compras deste remédio também será apagado.`)) { deleteMed(med.id); navigate({ to: '/', replace: true }) } }}>Excluir</button>
+        ) : (
+          <button className="btn outline" onClick={() => { if (confirm(`Arquivar ${med.name}? Ele sai de Hoje, Alertas e do calendário. Histórico, compras e gastos continuam guardados.`)) archiveMed(med.id) }}>Encerrar tratamento</button>
+        )}
       </div>
       <SafetyNote />
     </main>
   )
 }
 
-/** Purchases, adjustments and doses for this medication, newest first. */
+const REASON_LABEL: Record<StockReason, string> = {
+  compra: 'Compra',
+  'remocao-compra': 'Compra removida',
+  ajuste: 'Ajuste de estoque',
+  edicao: 'Estoque alterado na edição',
+  inicial: 'Estoque inicial',
+  dose: 'Dose',
+  'dose-desfeita': 'Dose desfeita',
+  perda: 'Perda ou dano',
+  vencido: 'Vencido descartado',
+}
+
+/** The stock ledger for this medication, newest first. Doses recorded before V0.4 appear as estimates. */
 function StockHistory({ medId, unit }: { medId: string; unit: Medication['unit'] }) {
   const s = useAppState()
   const [all, setAll] = useState(false)
+  const med = s.meds.find((x) => x.id === medId)
+  const ledgerDoseIds = new Set((s.stockEvents ?? []).filter((e) => e.doseLogId).map((e) => e.doseLogId))
+  const logById = new Map(s.logs.map((l) => [l.id, l]))
   const events = [
-    ...(s.stockEvents ?? []).filter((e) => e.medId === medId).map((e) => ({ at: e.at, delta: e.delta, label: e.reason === 'compra' ? 'Compra' : e.reason === 'ajuste' ? 'Ajuste de estoque' : 'Compra removida' })),
-    ...s.logs.filter((l) => l.medId === medId && l.status === 'taken').map((l) => {
-      const m = s.meds.find((x) => x.id === medId)
-      return { at: l.at, delta: -(m?.dosePerTake ?? 0), label: `Dose das ${l.time}` }
+    ...(s.stockEvents ?? []).filter((e) => e.medId === medId).map((e) => {
+      const log = e.doseLogId ? logById.get(e.doseLogId) : undefined
+      let label = REASON_LABEL[e.reason] ?? e.reason
+      if (e.reason === 'dose' && log) label = `Dose das ${log.time} (${new Date(log.date + 'T00:00:00').toLocaleDateString('pt-BR')})`
+      if (e.reason === 'dose' && log && log.dose !== undefined && log.deducted !== undefined && log.deducted < log.dose) label += ' — estoque insuficiente'
+      return { at: e.at, delta: e.delta, label, estimated: false }
     }),
+    // Doses recorded before V0.4 have no ledger entry; the amount is the current dose (an estimate).
+    ...s.logs
+      .filter((l) => l.medId === medId && l.status === 'taken' && l.deducted === undefined && !ledgerDoseIds.has(l.id))
+      .map((l) => ({ at: l.at, delta: -(med?.dosePerTake ?? 0), label: `Dose das ${l.time}`, estimated: true })),
   ].sort((a, b) => b.at.localeCompare(a.at))
   if (events.length === 0) return null
   const shown = all ? events : events.slice(0, 5)
@@ -196,7 +266,7 @@ function StockHistory({ medId, unit }: { medId: string; unit: Medication['unit']
         {shown.map((e, i) => (
           <li key={i}>
             <span>{e.label}<span className="muted tiny"> · {new Date(e.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span></span>
-            <b className={e.delta >= 0 ? 'plus' : 'minus'}>{e.delta >= 0 ? '+' : ''}{fmtNumber(e.delta)} {unitName(unit, Math.abs(e.delta))}</b>
+            <b className={e.delta >= 0 ? 'plus' : 'minus'}>{e.estimated ? '≈ ' : ''}{e.delta >= 0 ? '+' : ''}{fmtNumber(e.delta)} {unitName(unit, Math.abs(e.delta))}</b>
           </li>
         ))}
       </ul>

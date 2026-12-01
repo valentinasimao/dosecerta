@@ -74,10 +74,12 @@ export function StorageBanner() {
   if (!issue) return null
   const text =
     issue.kind === 'corrupt'
-      ? 'Não conseguimos ler os dados salvos neste aparelho. Guardamos uma cópia intacta — baixe-a e envie para o suporte, ou importe um backup em Perfis.'
+      ? 'Não conseguimos ler os dados salvos neste aparelho. Guardamos uma cópia intacta — veja em Seus dados → Cópias de recuperação, ou restaure um backup.'
       : issue.kind === 'unavailable'
         ? 'Este navegador não permite salvar dados (modo privado?). O que você registrar agora pode se perder ao fechar o app.'
-        : 'Não foi possível salvar a última alteração (armazenamento cheio ou bloqueado). Exporte um backup em Perfis.'
+        : issue.kind === 'conflict'
+          ? 'Encontramos duas versões diferentes dos seus dados. Usamos a mais recente; a outra ficou guardada em Seus dados → Cópias de recuperação.'
+          : 'Não foi possível salvar a última alteração (armazenamento cheio ou bloqueado). Faça um backup em Seus dados.'
   return (
     <div className="storage-banner" role="alert">
       <p>⚠️ {text}</p>
@@ -88,7 +90,7 @@ export function StorageBanner() {
             if (raw) download('dosecerta-dados-recuperados.json', raw, 'application/json')
           }}>Baixar cópia</button>
         )}
-        <Link to="/perfis" className="chip">Backup</Link>
+        <Link to="/dados" className="chip">Seus dados</Link>
         <button className="chip" onClick={dismissStorageIssue}>Entendi</button>
       </div>
     </div>
