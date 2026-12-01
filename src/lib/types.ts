@@ -164,5 +164,7 @@ export interface State {
     notifyPrivate?: boolean
     /** V0.4: onboarding finished or skipped. */
     onboarded?: boolean
+    /** V0.4 (native app): ask for biometrics/device PIN to open. */
+    appLock?: boolean
   }
 }

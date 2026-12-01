@@ -3,6 +3,9 @@ import { useAppState, visibleMeds } from '@/lib/store'
 import { forecast, scheduleFor } from '@/lib/calc'
 import { useReminderLoop } from '@/lib/reminders'
 import { StorageBanner } from '@/components/ui'
+import { useEffect, useState } from 'react'
+import { isNative } from '@/lib/native/notifications'
+import { unlock, watchBackground } from '@/lib/native/lock'
 
 // Page <head> (title, description, fonts, manifest) lives in index.html — this is a client-side app.
 export const Route = createRootRoute({
@@ -20,6 +23,22 @@ export const Route = createRootRoute({
 function Root() {
   const path = useRouterState({ select: (s) => s.location.pathname })
   useReminderLoop()
+  const lockOn = useAppState().settings.appLock === true && isNative()
+  const [locked, setLocked] = useState(lockOn)
+  useEffect(() => (lockOn ? watchBackground(() => setLocked(true)) : undefined), [lockOn])
+  useEffect(() => {
+    if (lockOn && locked) unlock().then((ok) => ok && setLocked(false))
+  }, [lockOn, locked])
+
+  if (lockOn && locked) {
+    return (
+      <div className="boot" role="dialog" aria-label="DoseCerta bloqueado">
+        <div className="boot-mark">DoseCerta</div>
+        <div className="boot-text">Bloqueado</div>
+        <button className="btn mt" onClick={() => unlock().then((ok) => ok && setLocked(false))}>Desbloquear</button>
+      </div>
+    )
+  }
 
   // The marketing page keeps its own full-width layout.
   if (path === '/sobre') return <Outlet />

@@ -95,6 +95,8 @@ function check() {
 
 export function useReminderLoop() {
   useEffect(() => {
+    // In the Android/iPhone app the phone itself holds the reminders (src/lib/native/notifications.ts).
+    if ((globalThis as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) return
     check()
     const id = setInterval(check, 30_000)
     const onVisible = () => document.visibilityState === 'visible' && check()

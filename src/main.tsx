@@ -5,6 +5,7 @@ import { routeTree } from './routeTree.gen'
 import './styles.css'
 import './app.css'
 import { initPersistence } from './lib/store'
+import { startNativeReminders } from './lib/native/notifications'
 
 // Hash URLs (…/#/buscar) work on any static host — GitHub Pages, Cloudflare Pages,
 // Netlify — and inside the installed app, with no server rewrite rules.
@@ -28,6 +29,8 @@ root.render(
 )
 
 initPersistence().finally(() => {
+  // Native app only (no-op in the browser): keep the phone's scheduled reminders in sync.
+  void startNativeReminders((medId) => router.navigate({ to: '/remedio/$id', params: { id: medId } }))
   root.render(
     <React.StrictMode>
       <RouterProvider router={router} />

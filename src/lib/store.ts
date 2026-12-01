@@ -320,7 +320,7 @@ export function getState(): State {
   return state
 }
 
-function subscribe(l: () => void) {
+export function subscribe(l: () => void) {
   listeners.add(l)
   return () => {
     listeners.delete(l)
@@ -617,6 +617,10 @@ export function setIcsPrivate(on: boolean) {
 
 export function setNotifyPrivate(on: boolean) {
   update((s) => ({ ...s, settings: { ...s.settings, notifyPrivate: on } }))
+}
+
+export function setAppLock(on: boolean) {
+  update((s) => ({ ...s, settings: { ...s.settings, appLock: on } }))
 }
 
 export function setOnboarded() {

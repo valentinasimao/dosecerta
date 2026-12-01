@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { AppHeader, buyByText, Card, ProfileChips, StockPill } from '@/components/ui'
 import { addDays, fmtDay, forecast, scheduleFor, units } from '@/lib/calc'
 import { buildIcs, download } from '@/lib/ics'
 import { notificationsSupported, notify, requestPermission } from '@/lib/reminders'
-import { activeMeds, logDose, profileOf, setIcsPrivate, setNotify, useAppState, visibleMeds } from '@/lib/store'
+import { getNativeStatus, isNative, onNativeStatus, openExactAlarmSettings, requestNativePermission } from '@/lib/native/notifications'
+import { lockAvailable, unlock } from '@/lib/native/lock'
+import { activeMeds, logDose, profileOf, setAppLock, setIcsPrivate, setNotify, setNotifyPrivate, useAppState, visibleMeds } from '@/lib/store'
 
 export const Route = createFileRoute('/alertas')({
   component: Alertas,
@@ -29,7 +31,7 @@ function Alertas() {
     <main className="screen">
       <AppHeader title="Alertas" />
       <ProfileChips />
-      <NotificationSettings />
+      {isNative() ? <NativeReminderSettings /> : <NotificationSettings />}
 
       {meds.length === 0 && (
         <Card className="empty"><p className="muted">Adicione um remédio para receber alertas.</p><Link to="/novo" className="btn">Adicionar remédio</Link></Card>
@@ -92,6 +94,59 @@ function Alertas() {
         </Card>
       )}
     </main>
+  )
+}
+
+/** Android/iPhone app: the phone holds the reminders, even with the app closed. */
+function NativeReminderSettings() {
+  const s = useAppState()
+  const st = useSyncExternalStore(onNativeStatus, getNativeStatus)
+  const [lock, setLock] = useState<{ available: boolean; reason?: string } | null>(null)
+  useEffect(() => { lockAvailable().then(setLock) }, [])
+  return (
+    <Card className="soft">
+      <h2>Lembretes no aparelho</h2>
+      {st.permission === 'granted' ? (
+        <p className="small">
+          ✅ {st.scheduled} lembrete(s) programado(s) no aparelho. Eles tocam mesmo com o app fechado e são atualizados quando você muda um tratamento.
+        </p>
+      ) : st.permission === 'denied' ? (
+        <p className="small">As notificações do DoseCerta estão desativadas nas configurações do aparelho. Ative em Configurações → Apps → DoseCerta → Notificações.</p>
+      ) : (
+        <>
+          <p className="small">Permita notificações para receber os lembretes na hora de cada dose.</p>
+          <button className="btn block mt" onClick={() => requestNativePermission()}>Permitir notificações</button>
+        </>
+      )}
+      {st.exactAlarms === 'denied' && (
+        <div className="notice" style={{ margin: '8px 0' }}>
+          O Android pode atrasar os lembretes alguns minutos. Para tocarem no horário exato, permita “Alarmes e lembretes”.
+          <button className="link-btn" onClick={() => openExactAlarmSettings()}>Abrir configuração</button>
+        </div>
+      )}
+      {st.dropped > 0 && (
+        <div className="notice" style={{ margin: '8px 0' }}>
+          O aparelho aceita um número limitado de lembretes programados; {st.dropped} dose(s) mais distantes serão programadas quando você abrir o app de novo. Abra o DoseCerta pelo menos uma vez por semana.
+        </div>
+      )}
+      {st.error && <p className="form-errors small">Não foi possível programar os lembretes: {st.error}</p>}
+      <p className="muted tiny">
+        Lembretes de uso contínuo se repetem todos os dias, mesmo que você marque a dose antes do horário. Mudanças de fuso horário são aplicadas quando você abre o app.
+      </p>
+      <label className="check mt">
+        <input type="checkbox" checked={s.settings.notifyPrivate !== false} onChange={(e) => setNotifyPrivate(e.target.checked)} />
+        <span className="small">Não mostrar o nome do remédio na notificação</span>
+      </label>
+      <label className="check">
+        <input type="checkbox" disabled={!lock?.available} checked={!!s.settings.appLock} onChange={async (e) => {
+          const on = e.target.checked
+          // Confirm the person can unlock before turning the lock on.
+          if (on && !(await unlock())) return
+          setAppLock(on)
+        }} />
+        <span className="small">Pedir digital, rosto ou senha do aparelho para abrir o DoseCerta{lock && !lock.available ? ` (${lock.reason})` : ''}</span>
+      </label>
+    </Card>
   )
 }
 
