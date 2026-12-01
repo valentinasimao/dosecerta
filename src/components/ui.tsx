@@ -2,7 +2,7 @@ import { Link, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { fmtDay, type StockForecast } from '@/lib/calc'
 import { dismissStorageIssue, profileOf, readRecoveryCopy, setActiveProfile, useAppState, useStorageIssue } from '@/lib/store'
-import { download } from '@/lib/ics'
+import { saveFile } from '@/lib/files'
 
 export function AppHeader({ title, back }: { title?: string; back?: boolean }) {
   const s = useAppState()
@@ -89,7 +89,7 @@ export function StorageBanner() {
         {issue.backupKey && (
           <button className="chip" onClick={() => {
             const raw = readRecoveryCopy(issue.backupKey!)
-            if (raw) download('dosecerta-dados-recuperados.json', raw, 'application/json')
+            if (raw) void saveFile('dosecerta-dados-recuperados.json', raw, 'application/json')
           }}>Baixar cópia</button>
         )}
         <Link to="/dados" className="chip">Seus dados</Link>

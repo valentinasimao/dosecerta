@@ -2,7 +2,8 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { AppHeader, buyByText, Card, ProfileChips, StockPill } from '@/components/ui'
 import { addDays, fmtDay, forecast, scheduleFor, units } from '@/lib/calc'
-import { buildIcs, download } from '@/lib/ics'
+import { buildIcs } from '@/lib/ics'
+import { saveFile } from '@/lib/files'
 import { notificationsSupported, notify, requestPermission } from '@/lib/reminders'
 import { getNativeStatus, isNative, onNativeStatus, openExactAlarmSettings, requestNativePermission } from '@/lib/native/notifications'
 import { lockAvailable, unlock } from '@/lib/native/lock'
@@ -133,7 +134,12 @@ function NativeReminderSettings() {
           {st.deferred > 0 && ` (${st.deferred} horário(s) aguardando a próxima atualização.)`}
         </div>
       )}
-      {st.error && <p className="form-errors small">Não foi possível programar os lembretes: {st.error}</p>}
+      {st.staleRisk && (
+        <div className="notice" style={{ margin: '8px 0' }} role="alert">
+          Não foi possível atualizar os lembretes do aparelho. Um lembrete de dose já registrada pode aparecer — confira seu registro antes de tomar. O app tenta de novo sempre que é aberto.
+        </div>
+      )}
+      {st.error && !st.staleRisk && <p className="form-errors small">Não foi possível programar os lembretes: {st.error}</p>}
       <p className="muted tiny">
         Os lembretes não têm entrega garantida: modo Foco, “Não perturbe”, economia de bateria ou o próprio sistema podem atrasá-los ou silenciá-los. Mudanças de fuso horário são aplicadas quando você abre o app. Antes de tomar um remédio, confira o registro no DoseCerta.
       </p>
@@ -188,7 +194,7 @@ function NotificationSettings() {
       </p>
       <button
         className="btn outline block mt"
-        onClick={() => download('dosecerta-lembretes.ics', buildIcs(activeMeds(s), s.logs, s.profiles, new Date(), { private: s.settings.icsPrivate !== false }), 'text/calendar')}
+        onClick={() => void saveFile('dosecerta-lembretes.ics', buildIcs(activeMeds(s), s.logs, s.profiles, new Date(), { private: s.settings.icsPrivate !== false }), 'text/calendar')}
         disabled={activeMeds(s).length === 0}
       >
         📅 Adicionar lembretes ao calendário

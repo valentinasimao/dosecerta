@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AppHeader, Card } from '@/components/ui'
 import { dateKey } from '@/lib/calc'
 import { BackupError, decryptBackup, encryptBackup, isEncryptedBackup, MIN_PASSWORD } from '@/lib/backup'
-import { download } from '@/lib/ics'
+import { saveFile } from '@/lib/files'
 import { isNative } from '@/lib/native/notifications'
 import { downloadOffline, offlineStatus, useCatalogMeta } from '@/lib/catalog/catalog'
 import { recoverWithNewKey, turnOnVault, useVaultState, vaultOfferedHere } from '@/lib/native/vaultApp'
@@ -82,11 +82,17 @@ function BackupCard({ lastBackupAt }: { lastBackupAt?: string }) {
       // Check the file opens before handing it over.
       const back = await decryptBackup(file, pw)
       if (!parseBackup(back)) throw new Error('verificação')
-      download(`dosecerta-backup-${dateKey(new Date())}.dosecerta.json`, file, 'application/json')
-      markBackup()
-      setMsg('Backup criado e verificado ✅ Guarde o arquivo fora do celular (e-mail, nuvem, computador) e anote a senha.')
-      setPw('')
-      setPw2('')
+      const r = await saveFile(`dosecerta-backup-${dateKey(new Date())}.dosecerta.json`, file, 'application/json')
+      if (r === 'cancelado') {
+        setMsg('O arquivo não foi salvo (a janela foi fechada). Nada foi registrado como backup — tente de novo e escolha onde guardar.')
+      } else if (r === 'erro') {
+        setErr('Não foi possível salvar o arquivo. Nada foi registrado como backup.')
+      } else {
+        markBackup()
+        setMsg('Backup criado e verificado ✅ Guarde o arquivo fora do celular (e-mail, nuvem, computador) e anote a senha.')
+        setPw('')
+        setPw2('')
+      }
     } catch (x) {
       setErr(x instanceof BackupError && x.code === 'sem-cripto' ? 'Este navegador não oferece criptografia nesta página (precisa de HTTPS).' : 'Não foi possível criar o backup.')
     } finally {
@@ -116,7 +122,10 @@ function BackupCard({ lastBackupAt }: { lastBackupAt?: string }) {
       <details className="mt">
         <summary className="small">Exportar sem senha</summary>
         <p className="muted small">O arquivo fica legível por qualquer pessoa que o abrir e contém informações de saúde. Prefira o backup com senha.</p>
-        <button className="btn outline" onClick={() => { download(`dosecerta-backup-${dateKey(new Date())}.json`, exportData(), 'application/json'); markBackup() }}>Exportar arquivo legível</button>
+        <button className="btn outline" onClick={async () => {
+          const r = await saveFile(`dosecerta-backup-${dateKey(new Date())}.json`, exportData(), 'application/json')
+          if (r === 'baixado' || r === 'compartilhado') markBackup()
+        }}>Exportar arquivo legível</button>
       </details>
     </Card>
   )
@@ -237,7 +246,7 @@ function RecoveryCard() {
                   <div className="small"><b>{REASON[r.reason] ?? r.reason}</b></div>
                   <div className="muted tiny">{fmtDate(r.savedAt)} · {parsed ? summaryText(parsed.summary) : 'conteúdo não pode ser restaurado automaticamente'}</div>
                   <div className="presets mt">
-                    <button className="chip" onClick={() => download(`dosecerta-copia-${r.savedAt.slice(0, 10)}.json`, r.json, 'application/json')}>Baixar</button>
+                    <button className="chip" onClick={() => void saveFile(`dosecerta-copia-${r.savedAt.slice(0, 10)}.json`, r.json, 'application/json')}>Baixar</button>
                     {parsed && (
                       <button className="chip" onClick={async () => {
                         if (!confirm('Restaurar esta cópia? Os dados atuais também ficam guardados aqui.')) return

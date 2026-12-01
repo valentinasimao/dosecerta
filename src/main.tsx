@@ -14,6 +14,7 @@ import './app.css'
 import { initPersistence } from './lib/store'
 import { startNativeReminders } from './lib/native/notifications'
 import { prepareVault } from './lib/native/vaultApp'
+import { cleanupExports } from './lib/files'
 
 // Hash URLs (…/#/buscar) work on any static host — GitHub Pages, Cloudflare Pages,
 // Netlify — and inside the installed app, with no server rewrite rules.
@@ -43,6 +44,7 @@ prepareVault()
   .then(() => initPersistence())
   .finally(() => {
     // Native app only (no-op in the browser): keep the phone's scheduled reminders in sync.
+    void cleanupExports()
     void startNativeReminders((medId) => router.navigate({ to: '/remedio/$id', params: { id: medId } }))
     root.render(
       <React.StrictMode>

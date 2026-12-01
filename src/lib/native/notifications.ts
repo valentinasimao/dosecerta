@@ -29,6 +29,8 @@ export interface NativeReminderStatus {
   deferred: number
   lastSync?: string
   error?: string
+  /** Old notifications could not be removed: one may ring for a dose already confirmed. */
+  staleRisk?: boolean
 }
 
 let status: NativeReminderStatus = { permission: 'unsupported', exactAlarms: 'not-applicable', scheduled: 0, deferred: 0 }
@@ -99,8 +101,18 @@ export function syncNativeReminders(): Promise<void> {
     try {
       const permission = await readPermission()
       const exactAlarms = await readExact()
-      const pending = await LocalNotifications.getPending()
-      if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) })
+      // Remove everything pending, then CHECK it is gone (retry once). If old notifications survive,
+      // one could ring for a dose that was already confirmed — the person is told, never silently.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const pending = await LocalNotifications.getPending()
+        if (!pending.notifications.length) break
+        await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) }).catch(() => {})
+      }
+      const left = (await LocalNotifications.getPending()).notifications.length
+      if (left > 0) {
+        setStatus({ permission, exactAlarms, staleRisk: true, error: `${left} lembrete(s) antigo(s) não puderam ser removidos`, lastSync: new Date().toISOString() })
+        return // don't add more on top; the next sync (open/resume/change) tries again
+      }
       if (permission !== 'granted') {
         setStatus({ permission, exactAlarms, scheduled: 0, deferred: 0, coveredUntil: undefined, lastSync: new Date().toISOString(), error: undefined })
         return
@@ -115,9 +127,11 @@ export function syncNativeReminders(): Promise<void> {
         coveredUntil: plan.coveredUntil?.toISOString(),
         lastSync: new Date().toISOString(),
         error: undefined,
+        staleRisk: false,
       })
     } catch (e) {
-      setStatus({ error: e instanceof Error ? e.message : String(e) })
+      // Unknown state of the pending list: warn as a possible stale reminder.
+      setStatus({ error: e instanceof Error ? e.message : String(e), staleRisk: true })
     } finally {
       syncing = null
       if (again) {
@@ -168,4 +182,27 @@ export async function startNativeReminders(onOpenDose?: (medId: string) => void)
     if (medIds?.length === 1) onOpenDose?.(medIds[0])
   })
   await syncNativeReminders()
+}
+
+export interface ReminderNotice {
+  level: 'erro' | 'aviso' | 'info'
+  text: string
+}
+
+/**
+ * What the home screen must say about native reminders (pure; tested). Never implies reminders
+ * continue indefinitely: shows the end of the scheduled window when it is near.
+ */
+export function reminderNotice(st: NativeReminderStatus, hasMeds: boolean, now = new Date()): ReminderNotice | null {
+  if (!hasMeds || st.permission === 'unsupported') return null
+  if (st.permission === 'denied') return { level: 'erro', text: 'As notificações do DoseCerta estão desativadas neste aparelho — nenhum lembrete vai aparecer.' }
+  if (st.permission === 'prompt') return { level: 'aviso', text: 'Os lembretes ainda não foram permitidos neste aparelho.' }
+  if (st.staleRisk) return { level: 'erro', text: 'Não foi possível atualizar os lembretes do aparelho. Um lembrete de dose já registrada pode aparecer — confira seu registro antes de tomar.' }
+  if (st.error) return { level: 'aviso', text: `Os lembretes não puderam ser programados (${st.error}).` }
+  if (!st.coveredUntil) return null
+  const until = new Date(st.coveredUntil)
+  const days = (until.getTime() - now.getTime()) / 86_400_000
+  const when = until.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+  if (days < 3) return { level: 'aviso', text: `Lembretes programados só até ${when}. Abra o DoseCerta para programar os próximos.` }
+  return { level: 'info', text: `Lembretes programados até ${when}.` }
 }
