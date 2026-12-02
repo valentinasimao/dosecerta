@@ -125,16 +125,44 @@ def _truthy(v) -> bool:
     return str(v or "").strip().lower() in ("1", "yes", "true", "sim", "y")
 
 
+def awin_record(r: dict) -> dict:
+    """One Awin feed row → the provider-independent record that build_offers() validates."""
+    return {
+        "ean": digits(pick(r, AWIN_COLUMNS["ean"])),
+        "name": str(pick(r, AWIN_COLUMNS["name"]) or ""),
+        "price": cents(pick(r, AWIN_COLUMNS["price"])),
+        "full_price": cents(pick(r, AWIN_COLUMNS["full_price"])),
+        "merchant_id": str(pick(r, AWIN_COLUMNS["merchant_id"]) or ""),
+        "url": pick(r, AWIN_COLUMNS["url"]),
+        "affiliate_url": pick(r, AWIN_COLUMNS["affiliate_url"]),
+        "delivery": cents(pick(r, AWIN_COLUMNS["delivery"])),
+        "stock": str(pick(r, AWIN_COLUMNS["stock"]) or "").strip().lower(),
+        "updated": _iso(pick(r, AWIN_COLUMNS["updated"])),
+        "on_sale": _truthy(pick(r, AWIN_COLUMNS["for_sale"])) or (cents(pick(r, AWIN_COLUMNS["saving"])) or 0) > 0,
+        "product_id": str(pick(r, AWIN_COLUMNS["product_id"]) or ""),
+    }
+
+
 def awin_offers(rows: list[dict], eans: dict[str, list[str]], now: str, *, items: dict[str, dict], merchants: dict[str, dict], rules: dict | None = None, today=None) -> tuple[dict[str, list[dict]], dict]:
+    return build_offers("awin", "Feed de produtos Awin", [awin_record(r) for r in rows], eans, now, items=items, merchants=merchants, rules=rules, today=today, affiliate_domains=["awin1.com"])
+
+
+def build_offers(provider: str, source: str, records: list[dict], eans: dict[str, list[str]], now: str, *, items: dict[str, dict], merchants: dict[str, dict], rules: dict | None = None, today=None, affiliate_domains: list[str] | None = None) -> tuple[dict[str, list[dict]], dict]:
+    """
+    The single gate every authorised source goes through (feeds AND APIs). Input: records already
+    normalised by the source's adapter (centavos, ISO dates, digits-only EAN). The rules are the same
+    for every provider, so adding a pharmacy/network never weakens them.
+    """
     rules = rules or load_rules()
     by_id: dict[str, list[dict]] = {}
     rep = {
-        "linhas": len(rows), "sem_ean": 0, "gtin_invalido": 0, "ean_fora_do_catalogo": 0, "ean_ambiguo": 0,
+        "linhas": len(records), "sem_ean": 0, "gtin_invalido": 0, "ean_fora_do_catalogo": 0, "ean_ambiguo": 0,
         "comerciante_nao_autorizado": 0, "sem_preco": 0, "bloqueado_categoria": {}, "promocao_sem_preco_cheio": 0,
-        "promocao_ou_condicao_nao_permitida": 0, "link_removido": 0, "sem_data_da_fonte": 0, "ofertas": 0,
+        "promocao_ou_condicao_nao_permitida": 0, "link_removido": 0, "sem_data_da_fonte": 0, "duplicada": 0, "ofertas": 0,
     }
-    for r in rows:
-        ean = digits(pick(r, AWIN_COLUMNS["ean"]))
+    seen: set[str] = set()
+    for r in records:
+        ean = r.get("ean") or ""
         if not ean:
             rep["sem_ean"] += 1
             continue
@@ -149,12 +177,12 @@ def awin_offers(rows: list[dict], eans: dict[str, list[str]], now: str, *, items
             rep["ean_ambiguo"] += 1
             continue
         pid = ids[0]
-        merchant_id = str(pick(r, AWIN_COLUMNS["merchant_id"]) or "")
+        merchant_id = r.get("merchant_id") or ""
         merchant = merchants.get(merchant_id)
         if not merchant:
             rep["comerciante_nao_autorizado"] += 1
             continue
-        price = cents(pick(r, AWIN_COLUMNS["price"]))
+        price = r.get("price")
         if not price:
             rep["sem_preco"] += 1
             continue
@@ -164,48 +192,51 @@ def awin_offers(rows: list[dict], eans: dict[str, list[str]], now: str, *, items
         if not pol["retailListing"]:
             rep["bloqueado_categoria"][cat] = rep["bloqueado_categoria"].get(cat, 0) + 1
             continue
-        full = cents(pick(r, AWIN_COLUMNS["full_price"]))
+        full = r.get("full_price")
         has_full = bool(full and full > price)
-        flagged_sale = _truthy(pick(r, AWIN_COLUMNS["for_sale"])) or (cents(pick(r, AWIN_COLUMNS["saving"])) or 0) > 0
+        flagged_sale = bool(r.get("on_sale"))
         if flagged_sale and not has_full:  # RDC 96/2008 art. 11 §4: no verified full price → not shown
             rep["promocao_sem_preco_cheio"] += 1
             continue
         if (flagged_sale or has_full) and not pol["discounts"]:
             rep["promocao_ou_condicao_nao_permitida"] += 1
             continue
-        stock = str(pick(r, AWIN_COLUMNS["stock"]) or "").strip().lower()
+        oid = hashlib.sha1(f"{provider}|{provider}:{merchant_id}|{ean}|{pid}".encode()).hexdigest()[:16]
+        if oid in seen:  # same product listed twice by the same store: keep the first
+            rep["duplicada"] += 1
+            continue
+        seen.add(oid)
+        stock = r.get("stock") or ""
         offer = {
             "kind": "feed",
-            "providerId": "awin",
-            "pharmacyId": f"awin:{merchant_id}",
+            "providerId": provider,
+            "pharmacyId": f"{provider}:{merchant_id}",
             "pharmacyName": merchant["nome"],
-            "product": {"ean": ean, "name": str(pick(r, AWIN_COLUMNS["name"]) or ""), "sourceProductId": str(pick(r, AWIN_COLUMNS["product_id"]) or "")},
+            "product": {"ean": ean, "name": r.get("name") or "", "sourceProductId": r.get("product_id") or ""},
             "packagePrice": price,
-            "availability": "in_stock" if stock in ("1", "yes", "true", "in stock", "in_stock") else "out_of_stock" if stock in ("0", "no", "false", "out of stock", "out_of_stock") else "unknown",
+            "availability": "in_stock" if stock in ("1", "yes", "true", "in stock", "in_stock", "available") else "out_of_stock" if stock in ("0", "no", "false", "out of stock", "out_of_stock", "unavailable") else "unknown",
             "coverage": "Loja online (sem preço por CEP)",
             "importedAt": now,
-            "source": "Feed de produtos Awin",
+            "source": source,
         }
-        verified = _iso(pick(r, AWIN_COLUMNS["updated"]))
-        if verified:
-            offer["verifiedAt"] = verified
+        if r.get("updated"):
+            offer["verifiedAt"] = r["updated"]
         else:
             rep["sem_data_da_fonte"] += 1
         if has_full:
             offer["fullPrice"] = full
             offer["promotional"] = True
-        d = cents(pick(r, AWIN_COLUMNS["delivery"]))
-        if d is not None:
-            offer["deliveryFee"] = d
-        url = pick(r, AWIN_COLUMNS["url"])
+        if r.get("delivery") is not None:
+            offer["deliveryFee"] = r["delivery"]
+        url = r.get("url")
         if pol["pharmacyLinks"] and safe_url(url, merchant.get("dominios", [])):
             offer["url"] = str(url).strip()
         elif url:
             rep["link_removido"] += 1
-        aff = pick(r, AWIN_COLUMNS["affiliate_url"])
-        if aff and pol["affiliateLinks"] and safe_url(aff, ["awin1.com"]):
+        aff = r.get("affiliate_url")
+        if aff and pol["affiliateLinks"] and safe_url(aff, affiliate_domains or []):
             offer["affiliateUrl"] = str(aff).strip()  # never while links_de_afiliado_habilitados is false
-        offer["id"] = hashlib.sha1(f"awin|{offer['pharmacyId']}|{ean}|{pid}".encode()).hexdigest()[:16]
+        offer["id"] = oid
         by_id.setdefault(pid, []).append(offer)
         rep["ofertas"] += 1
     return by_id, rep

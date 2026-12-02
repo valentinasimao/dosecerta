@@ -385,6 +385,9 @@ Android can read the file within it (`TESTE_APARELHO.md` S6 and S7).
   - `npm audit` = **0** (was 1 high); `npm audit --omit=dev` = 0.
   - `npm run build`, `npx cap sync android` and `npx cap sync ios` were run successfully afterwards.
 - Remove the override when `@capacitor/cli` moves to `tar@8`.
+- **Update 02/12/2026:** 14 new advisories were published for `tar <=8.0.1`, which includes 7.5.21, so the "0" above
+  no longer held. The override is now `tar: 8.0.5`. Every Capacitor template extracts byte-for-byte identically to
+  system `tar`, the build and `cap sync android/ios` pass, and `npm audit` = 0 again.
 
 ---
 

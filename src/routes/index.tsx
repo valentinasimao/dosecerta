@@ -2,6 +2,7 @@ import { LEGACY_UNDO_NOTICE, showNotice } from '@/lib/aviso'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { getNativeStatus, isNative, onNativeStatus, reminderNotice } from '@/lib/native/notifications'
+import { OffersLink } from '@/components/OffersLink'
 import { AppHeader, NoticeBar, buyByText, Card, ProfileChips, StockPill } from '@/components/ui'
 import { addDays, dateKey, doseHistory, forecast, scheduleFor, units, type Slot } from '@/lib/calc'
 import { backupDue, logDose, profileOf, setOnboarded, snoozeBackupReminder, undoDose, useAppState, visibleMeds } from '@/lib/store'
@@ -109,6 +110,7 @@ function Home() {
                       </div>
                       <StockPill f={f} />
                     </Link>
+                    {f.status !== 'ok' && <OffersLink med={m} />}
                   </li>
                 ))}
             </ul>

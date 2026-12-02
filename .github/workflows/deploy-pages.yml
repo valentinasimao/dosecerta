@@ -44,6 +44,35 @@ jobs:
           else
             echo "AWIN_FEED_URL não configurado — pulando."
           fi
+      # Lomadee: API with 10 requests/minute for the whole account → a rate-limited daily batch over
+      # pipeline/ofertas/consultas.txt, with answers cached between runs. Skipped until configured.
+      - name: Cache de respostas da Lomadee
+        if: ${{ vars.LOMADEE_API_URL != '' }}
+        uses: actions/cache@v4
+        with:
+          path: .cache/lomadee
+          key: lomadee-${{ github.run_id }}
+          restore-keys: lomadee-
+      - name: Ofertas Lomadee (opcional)
+        timeout-minutes: 30
+        env:
+          LOMADEE_TOKEN: ${{ secrets.LOMADEE_TOKEN }}
+          LOMADEE_API_URL: ${{ vars.LOMADEE_API_URL }}
+          LOMADEE_AUTH: ${{ vars.LOMADEE_AUTH }}
+          LOMADEE_ITEMS_PATH: ${{ vars.LOMADEE_ITEMS_PATH }}
+        run: |
+          if [ -n "$LOMADEE_TOKEN" ]; then
+            python -m pipeline.ofertas.lomadee --out public/ofertas --orcamento 120 || echo "::warning::Lomadee falhou; site publicado sem ofertas Lomadee"
+          else
+            echo "LOMADEE_TOKEN não configurado — pulando."
+          fi
+      # Price history from the offers above (real sources only), continued from the published site.
+      - name: Histórico de preços
+        run: |
+          python -m pipeline.ofertas.historico --ofertas public/ofertas \
+            --anterior "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/ofertas/historico"
+          # Exit 2 = the published history couldn't be read: the build stops on purpose so the live
+          # site keeps its history (re-run the workflow later).
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

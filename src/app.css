@@ -133,7 +133,7 @@
 
 .pill { padding: 5px 11px; border-radius: 100px; font-size: 12px; font-weight: 500; white-space: nowrap; flex: none; }
 .pill.ok { background: #E6FAF4; color: var(--pill-dark); }
-.pill.low { background: #FEF6DA; color: #9A7400; }
+.pill.low { background: #FEF6DA; color: #7A5C00; }
 .pill.out { background: #FFE8E8; color: #C93636; }
 
 .fab {
@@ -297,7 +297,7 @@
 .offer-price { text-align: right; flex: none; }
 .offer-pkg { font-weight: 700; font-size: 17px; }
 .plan { background: #E6FAF4; border-radius: 8px; padding: 4px 8px; margin-top: 4px; width: fit-content; }
-.cond { color: #9A7400; }
+.cond { color: #7A5C00; }
 .empty-prices { background: var(--cream); border-radius: 12px; padding: 12px 14px; }
 .sources ul { margin: 8px 0 0 18px; display: flex; flex-direction: column; gap: 4px; }
 .h3 { font-family: 'Fraunces Variable', 'Fraunces', serif; font-size: 16px; margin: 0; }
@@ -338,3 +338,7 @@
 .kv li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; border-bottom: 1px solid #eef; padding-bottom: 6px; }
 .kv li span { color: var(--text-muted); }
 .kv li b { text-align: right; }
+.chip-sm { font-size: 12px; padding: 3px 10px; text-decoration: none; width: fit-content; }
+.right-col { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.med-rows li > .compare-chip { margin-left: 4px; }
+.savings { background: var(--cream, #f6f3ea); border-radius: 10px; padding: 8px 12px; font-size: 14px; }

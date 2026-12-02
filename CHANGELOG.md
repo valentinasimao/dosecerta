@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased: real prices first (reprioritisation of 02/12/2026)
+
+- **"Buscar ofertas"** on low-stock medicines on the home screen, in Alertas, on the medicine page and in Gastos. It
+  opens the comparison for the exact presentation, or searches the catalogue by barcode or name.
+- **Monthly spend estimate (next 30 days)** in Gastos and on each medicine's page. It uses the prescribed schedule ×
+  the last price the person recorded as paid. Medicines without a recorded purchase are shown as such and are never
+  priced by guesswork.
+- **Potential saving** between the highest and lowest current package price (two or more pharmacies).
+- **Price history** of real published offers, kept for 400 days, with a 90-day summary in the comparison. Price-drop
+  detection is prepared but off.
+- **Server-side integration:**
+  - one regulatory gate for every source;
+  - a Lomadee API client with a rate limiter (9/min), cache, retries, a request budget, and errors that never show
+    secrets;
+  - daily workflow steps that are skipped until credentials are added to GitHub.
+- **Docs:** `PRECOS_REAIS.md` (status, feeds vs API, GitHub Secrets step by step, launch checklist) and
+  `MODELOS_PARCERIA.md` (Consulta Remédios, Cliquefarma, Panvel, Ultrafarma, state Fazendas).
+- **Build:** `tar` override raised to 8.0.5 after 14 new advisories (02/12) covered 7.5.21; templates verified
+  identical; `npm audit` = 0.
+
 ## 0.5.1-rc1 (independent audit reconciled; feature freeze kept)
 
 Fixes only — see `docs/RECONCILIACAO_AUDITORIA.md`.

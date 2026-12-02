@@ -46,14 +46,9 @@ it is a cost and needs your approval. Start as pessoa física and see which prog
 > data da atualização, ao lado do preço máximo oficial (CMED). Não exibimos publicidade de medicamentos sob
 > prescrição e não vendemos dados pessoais."
 
-**After approval, send me:**
-
-- **Lomadee:** the **API token**. Find it under your name, then "Credenciais de API".
-- **Awin:** your **publisher ID** and a **feed download link**.
-
-**Never paste these into the app, the website or the public GitHub repository.** They go into GitHub's private
-repository secrets (instructions in `AFILIADOS_GUIA.md`). The monthly pipeline then downloads offers on GitHub's
-servers, and the app only receives the resulting price list.
+**After approval: never paste a token or feed link into a chat, e-mail, the app or the repository.** Add it
+yourself to GitHub's encrypted secrets (§8). The daily job uses it on GitHub's servers, and the app only ever
+receives the resulting price list.
 
 ## 2. Status of every source requested
 
@@ -74,7 +69,7 @@ servers, and the app only receives the resulting price list.
 | Google Shopping "data providers" | Google has **no public shopping search API**. Third-party "Shopping APIs" are paid scraping services | Paid | — | — | **Not a route** (scraping, cost) |
 | ANVISA / CMED | Yes, open data | Free | **Ceiling price only**, not a selling price | Monthly | Already in the app |
 
-The partnership request text is already written in `PESQUISA_FARMACIAS.md` §"Partnership request". It has to be sent
+Partnership request templates, one per recipient (including the state Fazendas), are in `MODELOS_PARCERIA.md`. They have to be sent
 from **your** dedicated support e-mail.
 
 ## 3. New lead: government price data from electronic invoices (NFC-e)
@@ -96,43 +91,41 @@ These are exactly the "real price at the pharmacy, near the user's CEP" data the
 - **Recommendation:** send a short request to SEFAZ-PR and SEFAZ-BA in parallel with the affiliate sign-ups. This is
   your decision, because it is an official contact made in DoseCerta's name.
 
-## 4. What is already built vs. what is missing
+## 4. What is built (updated 02/12/2026, second round)
 
-| Phase 2/3 item | Status in the code |
+| Item | Status |
 |---|---|
-| Search by name or barcode | Done (catalogue + scanner) |
-| Match identical products by EAN, strength, form, pack size | Done (`prices/matching.ts`, `units.ts`; ambiguous EANs quarantined) |
-| Compare across pharmacies, sort by total cost, savings | Done (`engine.ts`, `optimizer.ts`, `PriceComparison.tsx`) |
-| Delivery fee, availability, "updated at", CEP coverage field | Done in the data model. CEP-dependent prices: no source provides them yet |
-| Link to the pharmacy product page; affiliate link only where regulation allows | Done (`regulatorio.json` policy) |
-| Selling price clearly separated from the CMED ceiling | Done |
-| Low stock → search offers | Partly: the medicine page links to its catalogue entry with prices; a direct "buscar ofertas" button on the low-stock warning is missing |
-| Awin feed import | Done (`pipeline/ofertas/feeds.py`), waiting for a feed |
-| Lomadee import | **Not written.** The API's field list is only visible after sign-up; writing it blind would be guesswork |
-| Price history, price-drop alerts, monthly spend estimate | **Not built** |
+| Search by name or barcode | Done |
+| Match identical products by EAN, strength, form, pack size | Done (ambiguous barcodes quarantined) |
+| Compare across pharmacies, sort by total cost | Done |
+| **Potential saving** (highest vs lowest current package price) | **New:** shown when two or more pharmacies have a current price |
+| Delivery fee, availability, "updated at", CEP field | Done. No source provides CEP prices yet |
+| Selling price separated from the CMED ceiling | Done |
+| **"Buscar ofertas"** from the home list (low or out of stock), Alertas, the medicine page and Gastos | **New** |
+| **Monthly spend estimate** (next 30 days) | **New:** prescribed schedule × last price *you* recorded as paid. Medicines without a recorded purchase show "sem preço registrado" and are left out of the total |
+| **Price history** | **New:** built daily from published real offers, kept 400 days, shown as "Histórico de preços (90 dias)". Nothing is filled in for days without data |
+| **Price-drop detection** | **Prepared** (`priceDrops`), not switched on |
+| **Server-side integration** | **New:** a single regulatory gate for every source (`build_offers`). Lomadee client with a 9-requests-per-minute limit, disk cache, retry and backoff, a per-run request budget, and errors that never show the URL or token. Runs in the daily GitHub job only when configured |
+| Unified engine | Each source is one entry in `PROVIDERS` (app) and one adapter feeding `build_offers` (pipeline). Adding a pharmacy never touches the comparison or the rules |
+| Lomadee field mapping | **Unverified** until the first real response: run `--descrever` (prints field names only) |
 
-## 5. What I will build next, and when
+## 5. Why feeds instead of one API call per search
 
-**Now, without accounts (no invented prices):**
+| | Downloadable feed (Awin), processed daily | API call on every user search (Lomadee live) |
+|---|---|---|
+| Rate limits | One download per day for every user | Lomadee allows 10 requests/minute **for the whole account**: with about 10 people searching at once, everyone else waits or fails |
+| Credentials | Stay on GitHub's servers | Would need our own always-on server to hide the token (never in the app). That's a paid hosting decision |
+| Cost | R$ 0 (GitHub Actions + Pages) | A server: not approved |
+| Speed for the user | Instant (static files near the user) | Depends on the network and the source |
+| Freshness | Daily; each offer shows when the source last updated it | Live |
+| Privacy | The source never sees what the user searched | Every search reveals a medicine to a third party |
+| Coverage | Whole catalogue the advertiser publishes | Only what is searched |
 
-1. A "Buscar ofertas" button on low-stock warnings that opens the price comparison for that medicine.
-2. **Monthly spend estimate:**
-   - Built from the person's own recorded purchase prices and the dose already entered.
-   - When no price is recorded, it says so and never guesses a price.
-   - It shows "até R$ X" using the CMED ceiling where useful, always labelled as a ceiling.
-3. **Local price history:** each real offer the app receives is stored with its date, so history starts on the first
-   day a source is connected.
-
-**As soon as you send a Lomadee token or an Awin feed:**
-
-4. The Lomadee importer, written against the real API responses, and the Awin feed connected.
-   - Both run in the monthly or daily pipeline on GitHub, never in the app.
-   - First milestone: real prices for the top 200 medicines in the catalogue from at least one pharmacy, displayed
-     with their source and timestamp.
-5. Price-drop alerts:
-   - Run on the device, comparing new prices against the stored history.
-   - Off by default.
-   - Neutral wording that never encourages buying more than prescribed.
+**Decision:** use feeds wherever a network offers them (Awin). Where only an API exists (Lomadee), use it like a
+feed: a daily, rate-limited batch over a fixed list of common continuous-use medicines (`consultas.txt`), with
+answers cached between runs. That gives 120 requests a day, about 14 minutes; a longer list is covered over several
+days. A live per-search API would only make sense with a server and a source that allows the traffic, which needs
+your approval.
 
 ## 6. Regulatory reminders (unchanged, see REGULACAO.md)
 
@@ -145,6 +138,48 @@ These are exactly the "real price at the pharmacy, near the user's CEP" data the
 - Some programmes pay 0% on certain medicines (e.g. Drogal on GLP-1 drugs). Commission must never influence ordering:
   results are always sorted by total cost.
 - A lawyer's review is still required before monetisation is switched on.
+
+## 7. How to add credentials to GitHub (no one else needs to see them)
+
+Do this yourself, on github.com, logged in as the repository owner:
+
+1. Open https://github.com/valentinasimao/dosecerta, then go to **Settings → Secrets and variables → Actions**.
+2. **Secrets** tab → **New repository secret**. Secrets are encrypted: after saving, nobody can read them back, not
+   even you or me.
+   - Awin: Name `AWIN_FEED_URL`. Value: the feed download link from Awin (Toolbox → Create-a-Feed → the link with
+     your key).
+   - Lomadee: Name `LOMADEE_TOKEN`. Value: the token from Lomadee → your name → "Credenciais de API".
+3. Lomadee only, **Variables** tab → **New repository variable**. These are not secret; they describe how to call
+   the API, and are copied from Lomadee's API documentation page:
+   - `LOMADEE_API_URL`: the search address, with `{q}` where the search text goes (must start with https://).
+   - `LOMADEE_AUTH`: how the token is sent. Use `header:<name of the header>` or `query:<name of the parameter>`,
+     exactly as the documentation shows.
+   - `LOMADEE_ITEMS_PATH` (optional): only if I ask for it after the first test.
+4. **Actions** tab → "Deploy to GitHub Pages" → **Run workflow**.
+5. In the run's log, the Lomadee step prints only the result counts (offers accepted or refused, and why). Tell me
+   when it has run, and I'll read the log. **Don't send me the token.**
+6. No pharmacy's prices appear until that store is added to `pipeline/ofertas/comerciantes.json` after its programme
+   approves DoseCerta. I'll make that change when you tell me which ones approved.
+
+If you ever think a token leaked: generate a new one in the network's dashboard, then replace the GitHub secret
+(same name).
+
+## 8. Real-price launch checklist
+
+| # | Step | Who | Status |
+|---|---|---|---|
+| 1 | Register with Lomadee | You | To do |
+| 2 | Register with Awin | You | To do |
+| 3 | Ask both networks the permission questions (EAN, comparison, apps, history, alerts, pessoa física, medicines) | You | To do |
+| 4 | Each pharmacy programme approves DoseCerta | Networks | Waiting |
+| 5 | Add the credentials to GitHub (§7); first run; read the report | You, then me | — |
+| 6 | Map the Lomadee fields from `--descrever`; add approved stores to `comerciantes.json` | Me | — |
+| 7 | First real price displayed, then two pharmacies compared | Me | — |
+| 8 | Test "Buscar ofertas" → purchase → "Registrar compra" on a phone | You | — |
+| 9 | Lawyer reviews comparison, prescription-medicine display and affiliate links | Lawyer | Before step 10 |
+| 10 | Switch on approved affiliate links | You decide | Off |
+
+Affiliate links stay **off** (`links_de_afiliado_habilitados: false`) until you approve step 10.
 
 ## Sources
 

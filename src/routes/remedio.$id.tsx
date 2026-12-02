@@ -1,4 +1,7 @@
 import type { Medication } from '@/lib/types'
+import { OffersLink } from '@/components/OffersLink'
+import { monthlyEstimate, ESTIMATE_DAYS } from '@/lib/gastos'
+import { fmtCents } from '@/lib/prices/money'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { AppHeader, buyByText, Card, SafetyNote, StockPill } from '@/components/ui'
@@ -84,9 +87,8 @@ function MedDetail() {
             Primeira dose sem estoque: {f.runOutAt.toLocaleDateString('pt-BR')} às {f.runOutAt.toTimeString().slice(0, 5)}
           </div>
         )}
-        {mode === 'none' && med.catalogo && (
-          <Link to="/catalogo/$id" params={{ id: med.catalogo.id }} search={{ med: med.id }} className="btn outline block mt">Comparar preços desta apresentação</Link>
-        )}
+        {mode === 'none' && <OffersLink med={med} block />}
+        {mode === 'none' && <MonthlyCost med={med} />}
         {mode === 'none' && (
           <>
             <div className="row2 mt">
@@ -272,5 +274,19 @@ function StockHistory({ medId, unit }: { medId: string; unit: Medication['unit']
       </ul>
       {events.length > 5 && <button className="link-btn small" onClick={() => setAll(!all)}>{all ? 'Ver menos' : `Ver tudo (${events.length})`}</button>}
     </Card>
+  )
+}
+
+/** Estimated cost of the next 30 days of this medicine, from the last purchase the person recorded. */
+function MonthlyCost({ med }: { med: Medication }) {
+  const s = useAppState()
+  const line = monthlyEstimate([med], s.logs).lines[0]
+  if (!line) return null
+  return (
+    <p className="small muted mt">
+      {line.cents != null
+        ? <>Custo estimado em {ESTIMATE_DAYS} dias: <b>{fmtCents(line.cents)}</b> ({fmtNumber(line.units)} {unitName(med.unit, line.units)} × último preço pago). <Link to="/gastos" className="link">Gastos</Link></>
+        : <>Registre uma compra para ver o custo estimado por mês.</>}
+    </p>
   )
 }

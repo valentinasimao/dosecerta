@@ -1,0 +1,43 @@
+# Termos de busca para fontes de preço por API (ex.: Lomadee). Só termos — nenhum preço.
+# Remédios de uso contínuo comuns no Brasil. Uma busca por linha; o resultado só é aceito
+# quando o código de barras corresponde EXATAMENTE a uma apresentação do catálogo oficial.
+losartana 50 mg
+losartana 100 mg
+hidroclorotiazida 25 mg
+anlodipino 5 mg
+anlodipino 10 mg
+enalapril 10 mg
+enalapril 20 mg
+captopril 25 mg
+atenolol 25 mg
+atenolol 50 mg
+propranolol 40 mg
+carvedilol 25 mg
+espironolactona 25 mg
+furosemida 40 mg
+metformina 500 mg
+metformina 850 mg
+glibenclamida 5 mg
+gliclazida 30 mg
+sinvastatina 20 mg
+sinvastatina 40 mg
+atorvastatina 20 mg
+rosuvastatina 10 mg
+levotiroxina 50 mcg
+levotiroxina 100 mcg
+omeprazol 20 mg
+pantoprazol 40 mg
+ácido acetilsalicílico 100 mg
+clopidogrel 75 mg
+varfarina 5 mg
+alopurinol 100 mg
+sertralina 50 mg
+escitalopram 10 mg
+fluoxetina 20 mg
+clonazepam 2 mg
+alendronato 70 mg
+dipirona 500 mg
+paracetamol 750 mg
+enoxaparina 40 mg
+insulina nph
+salbutamol spray

@@ -2,6 +2,9 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { AppHeader, Card } from '@/components/ui'
 import { toCents, fmtCents } from '@/lib/prices/money'
 import { profileOf, useAppState } from '@/lib/store'
+import { ESTIMATE_DAYS, monthlyEstimate } from '@/lib/gastos'
+import { fmtNumber, unitName } from '@/lib/calc'
+import { OffersLink } from '@/components/OffersLink'
 
 export const Route = createFileRoute('/gastos')({
   component: Gastos,
@@ -34,10 +37,44 @@ function Gastos() {
   const total = (m: string) => items.filter((i) => i.month === m).reduce((a, i) => a + i.cents, 0)
   const max = Math.max(1, ...months.map(total))
   const label = (m: string) => new Date(m + '-01T00:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+  const est = monthlyEstimate(s.meds, s.logs)
+  const fmtDate = (d: string) => new Date(d.length > 10 ? d : d + 'T12:00:00').toLocaleDateString('pt-BR')
 
   return (
     <main className="screen">
       <AppHeader title="Gastos" back />
+      {est.lines.length > 0 && (
+        <Card>
+          <div className="card-head">
+            <h2>Próximos {ESTIMATE_DAYS} dias (estimativa)</h2>
+            {est.totalCents > 0 && <b>{est.withoutPrice ? 'pelo menos ' : ''}{fmtCents(est.totalCents)}</b>}
+          </div>
+          <ul className="hist">
+            {est.lines.map((l) => (
+              <li key={l.med.id}>
+                <span>
+                  {l.med.name}
+                  <span className="muted tiny">
+                    {' · '}{fmtNumber(l.units)} {unitName(l.med.unit, l.units)}
+                    {l.basis ? ` × ${fmtCents(Math.round(l.basis.unitCents))} (último preço pago, ${fmtDate(l.basis.date)} · ${l.basis.store})` : ''}
+                    {s.profiles.length > 1 ? ` · ${profileOf(s, l.med.profileId)?.name}` : ''}
+                  </span>
+                </span>
+                {l.cents != null ? <b>{fmtCents(l.cents)}</b> : (
+                  <span className="right-col">
+                    <span className="muted tiny">sem preço registrado</span>
+                    <OffersLink med={l.med} compact />
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="muted tiny mt">
+            Calculado com a dose prescrita e o último preço que <b>você registrou como pago</b>. Não é uma cotação: os preços nas farmácias podem ser diferentes.
+            {est.withoutPrice > 0 && ` ${est.withoutPrice === 1 ? '1 remédio sem compra registrada não entra' : `${est.withoutPrice} remédios sem compra registrada não entram`} no total.`}
+          </p>
+        </Card>
+      )}
       {items.length === 0 ? (
         <Card className="empty">
           <p className="muted">Registre suas compras na página de cada remédio para ver quanto gasta por mês.</p>

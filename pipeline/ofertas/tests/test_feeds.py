@@ -52,7 +52,7 @@ class TestAwin(unittest.TestCase):
                 "comerciante_nao_autorizado": 1, "sem_preco": 1,
                 "bloqueado_categoria": {"biologico": 1, "desconhecido": 1, "hospitalar": 1},
                 "promocao_sem_preco_cheio": 1, "promocao_ou_condicao_nao_permitida": 1, "link_removido": 1,
-                "sem_data_da_fonte": 1, "ofertas": 3,
+                "sem_data_da_fonte": 1, "duplicada": 0, "ofertas": 3,
             },
         )
         self.assertEqual(sorted(self.by_id), ["P-OTC", "P-RX"])

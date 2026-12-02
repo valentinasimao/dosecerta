@@ -3,6 +3,7 @@ import { Card } from './ui'
 import { addDays, dateKey, fmtNumber, parseQty, unitName, unitsNeeded } from '@/lib/calc'
 import { checkUnits, presentationCount } from '@/lib/units'
 import { titleCase, useAsync } from '@/lib/catalog/catalog'
+import { loadHistory, packageSpread, summarize } from '@/lib/prices/history'
 import type { CatalogItem } from '@/lib/catalog/types'
 import { fetchAllOffers } from '@/lib/prices/engine'
 import { matchOffer } from '@/lib/prices/matching'
@@ -181,6 +182,8 @@ export function PriceComparison({ item, med }: { item: CatalogItem; med?: Medica
               {ordered.map((o) => <OfferRow key={o.id} o={o} needed={needed} unit={unit} discounts={policy.discounts} affiliate={policy.affiliateLinks} links={policy.pharmacyLinks} />)}
             </ul>
           )}
+          {policy.priceSorting && <SavingsLine offers={retail} />}
+          <HistorySection catalogId={item.id} />
           {unavailable.length > 0 && (
             <details className="mt"><summary className="small">Indisponíveis no momento ({unavailable.length})</summary>
               <ul className="offer-list">{unavailable.map((o) => <OfferRow key={o.id} o={o} needed={0} unit={unit} discounts={policy.discounts} affiliate={false} links={policy.pharmacyLinks} expired />)}</ul>
@@ -330,5 +333,44 @@ function ReportForm({ item, unit, pkg, onDone }: { item: CatalogItem; unit: Unit
       <p className="muted tiny">Fica só neste aparelho. Não pedimos CPF, receita nem nome.</p>
       <div className="row2"><button type="button" className="btn outline" onClick={onDone}>Cancelar</button><button className="btn" type="submit">Salvar</button></div>
     </form>
+  )
+}
+
+/** "Economia potencial": highest vs lowest current package price of this exact presentation. */
+function SavingsLine({ offers }: { offers: Offer[] }) {
+  const r = packageSpread(offers)
+  if (!r || r.diff <= 0) return null
+  return (
+    <p className="savings mt" role="note">
+      Economia potencial entre o maior e o menor preço da embalagem: <b>{fmtCents(r.diff)}</b> ({r.pct.toLocaleString('pt-BR')}%)
+      <span className="muted tiny"> · {r.pharmacies} farmácias com preço atual · sem frete</span>
+    </p>
+  )
+}
+
+/** Price history from real published offers only. Hidden until there is any. */
+function HistorySection({ catalogId }: { catalogId: string }) {
+  const { data } = useAsync(() => loadHistory(catalogId), [catalogId])
+  if (!data) return null
+  const today = dateKey(new Date())
+  const rows = Object.entries(data).map(([id, s]) => summarize(id, s, today)).filter((x) => x != null)
+  if (!rows.length) return null
+  const day = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('pt-BR')
+  return (
+    <details className="mt">
+      <summary className="small">Histórico de preços (90 dias)</summary>
+      <ul className="hist small">
+        {rows.map((r) => (
+          <li key={r.pharmacyId}>
+            <span>
+              {r.nome}
+              <span className="muted tiny"> · menor {fmtCents(r.lowest.cents)} em {day(r.lowest.day)} · maior {fmtCents(r.highest.cents)} · listado até {day(r.visto)}</span>
+            </span>
+            <b>{fmtCents(r.current)}</b>
+          </li>
+        ))}
+      </ul>
+      <p className="muted tiny">Somente preços publicados pelas fontes autorizadas, nos dias em que foram consultados. Dias sem consulta não são preenchidos.</p>
+    </details>
   )
 }

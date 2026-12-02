@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { OffersLink } from '@/components/OffersLink'
 import { AppHeader, buyByText, Card, ProfileChips, StockPill } from '@/components/ui'
 import { addDays, fmtDay, forecast, scheduleFor, units } from '@/lib/calc'
 import { buildIcs } from '@/lib/ics'
@@ -69,11 +70,7 @@ function Alertas() {
                     </div>
                     <StockPill f={f} />
                   </Link>
-                  {m.catalogo ? (
-                    <Link to="/catalogo/$id" params={{ id: m.catalogo.id }} search={{ med: m.id }} className="chip compare-chip">Comparar preços</Link>
-                  ) : (
-                    <Link to="/buscar" search={{ q: m.activeIngredient || m.name }} className="chip compare-chip">Encontrar no catálogo</Link>
-                  )}
+                  <OffersLink med={m} />
                 </li>
               ))}
             </ul>
