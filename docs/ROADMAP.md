@@ -23,6 +23,21 @@ one app:
 | V0.9 | Closed beta (TestFlight / Play internal testing) | Needs paid store accounts (your approval) |
 | V1.0 | Public launch | — |
 
+## Reprioritisation (02/12/2026)
+
+Founder decision: real pharmacy prices and the cheapest-pharmacy comparison are the **highest priority**. Access
+status and the accounts to create are in `docs/PRECOS_REAIS.md`.
+
+| Area | Priority |
+|---|---|
+| Real pharmacy prices (Lomadee, Awin; partnership and SEFAZ requests) | Highest: **blocked on founder accounts** |
+| Cheapest-pharmacy comparison | Highest: built; waiting for data |
+| Price alerts, price history, monthly spend | High |
+| Android and iPhone testing | In parallel |
+| Security validation | Required before real-user release |
+| Cloud accounts and sync (V0.6) | Later |
+| Other medication-management features | On hold |
+
 ## V0.5: what was done
 
 | Milestone | Delivered | Automated verification |
