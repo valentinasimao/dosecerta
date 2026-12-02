@@ -8,6 +8,7 @@ only. They are not published, not on Google Play and not for real patients.
 | # | Date (UTC) | Commit | Workflow run | Download available until | Notes |
 |---|---|---|---|---|---|
 | 1 | 02/12/2026 08:16 | `613998c5c577562c4c8affd1255b83f5c1d46d46` (branch `v0.5-dev`) | https://github.com/valentinasimao/dosecerta/actions/runs/46839825464 | **09/12/2026** (this run still used a 7-day retention) | First native build on GitHub. Includes the audit fixes (V0.5.1-rc1) and "Buscar ofertas", monthly estimate and price history. Built before the switch to reading prices from the public site, so this APK reads price files from inside the package (there are none yet anyway) |
+| 2 | 02/12/2026 08:53 | `39fa186b8df4bedcfbc6d5a3001f1f7e3b16c8bb` (`main`) | https://github.com/valentinasimao/dosecerta/actions/runs/46845575925 | **09/12/2026** (7 days) | **Use this one for José.** Includes everything up to today: the installed app reads current prices from the public site, the publication locks, and test-key support (this build used a throwaway key because the secrets aren't set yet). The APK SHA-256 is in the run's summary |
 
 From build 2 onwards, the run's summary shows the commit and the APK's SHA-256 fingerprint.
 
