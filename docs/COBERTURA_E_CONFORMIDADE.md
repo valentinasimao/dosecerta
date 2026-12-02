@@ -14,12 +14,18 @@ response.
 | Biological | 1,007 |
 | Inactive registration | 1,436 |
 | Category unknown (not shown, by design) | 2,660 |
-| **Allowed to show a retail price** (non-prescription 1,643 + prescription 10,561) | **12,204** |
+| **Shown with retail prices under DoseCerta's current conservative policy** (non-prescription 1,643 + prescription 10,561) | **12,204** |
 | …of which with a barcode that identifies one presentation | **12,076** |
 | Distinct active-ingredient combinations among those 12,076 | **1,087** |
 | Distinct product names among them | 2,748 |
 
-So the target is about **12,000 presentations, not 26,635**. Pharmacies also don't sell every registered presentation
+So under today's policy the target is about **12,000 presentations, not 26,635**.
+
+**Correction (02/12, after the advisor's review):** this is **DoseCerta's own conservative policy**
+(`regulatorio.json`), **not** a legal determination of what may be shown. Some exclusions rest on rules, others are
+caution pending the lawyer, and one is just missing data. The number can go up after legal review (biologicals,
+classified "unknown" items) or down (if prescription listings were considered promotional). See
+`FONTES_ADICIONAIS.md` §2 for the category-by-category basis. Pharmacies also don't sell every registered presentation
 online, and the real overlap will only be known from the first feed.
 
 ## 2. How long the Lomadee API needs

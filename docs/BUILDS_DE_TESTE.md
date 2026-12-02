@@ -9,10 +9,11 @@ only. They are not published, not on Google Play and not for real patients.
 |---|---|---|---|---|---|
 | 1 | 02/12/2026 08:16 | `613998c5c577562c4c8affd1255b83f5c1d46d46` (branch `v0.5-dev`) | https://github.com/valentinasimao/dosecerta/actions/runs/46839825464 | **09/12/2026** (this run still used a 7-day retention) | First native build on GitHub. Includes the audit fixes (V0.5.1-rc1) and "Buscar ofertas", monthly estimate and price history. Built before the switch to reading prices from the public site, so this APK reads price files from inside the package (there are none yet anyway) |
 
-From build 2 onwards:
+From build 2 onwards, the run's summary shows the commit and the APK's SHA-256 fingerprint.
 
-- the download stays available for 90 days, the maximum for a public repository;
-- the run's summary shows the APK's SHA-256 fingerprint.
+**Downloads stay available for only 7 days, on purpose.** In a public repository, any signed-in GitHub user can
+download a run's artifacts. Keeping the APK there for 90 days would effectively publish a test build. The permanent
+copy belongs in a **private draft release** (next section).
 
 ## Keeping a permanent copy (recommended, private, free)
 
@@ -32,18 +33,38 @@ GitHub deletes build downloads after their retention period. To keep build 1 per
 Android build → Run workflow** and choose that commit's tag or branch. The new file is functionally the same app, but
 it is signed with a different throwaway key (next section).
 
-## Important limitation: each build has its own signing key
+## Signing: throwaway key today, fixed test key optional
 
-Each run signs the APK with a new temporary debug key. Android refuses to install a newer build over an older one
-signed with a different key ("App não instalado"). So to update, the tester must:
+**Today:** each run signs the APK with a new temporary debug key. Android refuses to install a newer build over an
+older one signed with a different key ("App não instalado"). So to update, the tester must:
 
 1. In DoseCerta: **Seus dados → Criar backup** (with a password), and save the file outside the app.
 2. Uninstall DoseCerta.
 3. Install the new APK.
 4. **Seus dados → Restaurar** the backup.
 
-This can be fixed for free later by keeping one fixed debug key as a GitHub secret. It isn't needed for the first
-test.
+**Fix, ready in the workflow (free, inactive until you add a secret):**
+
+- If the repository has a secret named `ANDROID_DEBUG_KEYSTORE_B64`, the build uses that single **test** key. New
+  test builds then install over old ones and keep the data.
+- It is a standard Android debug keystore: password `android`, alias `androiddebugkey`, base64-encoded.
+- Tested here with a throwaway key: decoding and validation work.
+
+**How to create it.** Choose one way:
+
+- **(a) I generate it and send you a file containing the base64 text.** You paste it into GitHub → Settings → Secrets
+  and variables → Actions → New repository secret → `ANDROID_DEBUG_KEYSTORE_B64`, then delete the file. Simple, but
+  the key passes through this conversation.
+- **(b) You generate it yourself** once Android Studio is installed on your Windows computer (it includes `keytool`).
+  It's one command, which I'll give you, and the key never leaves your computer and GitHub.
+
+**Rules for this key:**
+
+- It is **only for test builds** shared with José and testers. Google Play will need a separate, properly protected
+  upload key later. Never reuse this one.
+- Anyone holding it could sign an APK that installs over a test build, so keep it only in GitHub Secrets.
+- The first build with the fixed key still needs one last uninstall, because build 1 used a throwaway key. After
+  that, updates keep the data.
 
 ---
 

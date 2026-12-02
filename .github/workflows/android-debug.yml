@@ -27,6 +27,23 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx cap sync android
+      # Optional fixed TEST signing key (docs/BUILDS_DE_TESTE.md). With it, a newer test build installs
+      # over the previous one without uninstalling. Without the secret, Gradle makes a throwaway key as before.
+      # This key is for internal test builds only, never for Google Play (that needs a separate upload key).
+      - name: Fixed debug key (optional)
+        env:
+          ANDROID_DEBUG_KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$ANDROID_DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p ~/.android
+            printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey > /dev/null
+            echo "FIXED_KEY=yes" >> "$GITHUB_ENV"
+            echo "Using the fixed test signing key."
+          else
+            echo "FIXED_KEY=no" >> "$GITHUB_ENV"
+            echo "::notice::No ANDROID_DEBUG_KEYSTORE_B64 secret: this APK gets a throwaway key (updates need uninstall)."
+          fi
       - name: Gradle assembleDebug
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
@@ -34,7 +51,9 @@ jobs:
         with:
           name: DoseCerta-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 90 # maximum for public repositories; keep a permanent copy (docs/BUILDS_DE_TESTE.md)
+          # Short on purpose: in a PUBLIC repository any signed-in GitHub user can download artifacts.
+          # Keep a permanent, private copy as a draft release (docs/BUILDS_DE_TESTE.md).
+          retention-days: 7
       - name: Build record (commit + SHA-256 of the APK)
         run: |
           f=android/app/build/outputs/apk/debug/app-debug.apk
@@ -43,5 +62,9 @@ jobs:
             echo "- Commit: \`${GITHUB_SHA}\` (branch \`${GITHUB_REF_NAME}\`)"
             echo "- APK SHA-256: \`$(sha256sum "$f" | cut -d' ' -f1)\`"
             echo "- Size: $(du -h "$f" | cut -f1)"
-            echo "- Signed with a throwaway debug key made for this run: installing a NEWER build over this one requires uninstalling first (make a DoseCerta backup before)."
+            if [ "$FIXED_KEY" = yes ]; then
+              echo "- Signed with the fixed TEST key: installs over earlier builds signed with the same key."
+            else
+              echo "- Signed with a throwaway debug key made for this run: a NEWER build needs uninstalling this one first (make a DoseCerta backup before)."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"

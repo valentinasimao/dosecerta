@@ -2,6 +2,15 @@
 
 ## Unreleased: real prices first (reprioritisation of 02/12/2026)
 
+Third round (research; advisor review of 02/12):
+
+- `FONTES_ADICIONAIS.md`: robots.txt and terms of use per pharmacy; the "12,076" figure corrected as policy, not law;
+  private serving options; community-price design; contacts.
+- Android workflow: optional fixed **test** signing key (inactive until a secret is added); artifact retention back
+  to 7 days, because artifacts in a public repository are downloadable by any signed-in GitHub user.
+- `MODELOS_PARCERIA.md`: the advisor's e-mail for Cliquefarma and Consulta Remédios; website-permission template
+  (§6).
+
 Second round (no new features: price-data safety and the Android build):
 
 - **Installed app reads current prices from the public site.** Before, it would only have seen prices frozen in the

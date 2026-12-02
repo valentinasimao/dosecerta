@@ -18,7 +18,7 @@ Common rules for every template:
 - [ ] Replace `[e-mail de suporte]` with DoseCerta's dedicated support address. Send everything **from** that
       address.
 - [ ] Send §0 to Lomadee and Awin through each platform's support chat or ticket, after creating the accounts.
-- [ ] Send §2 (Cliquefarma) and §1 (Consulta Remédios) first. One aggregator feed covers many pharmacies.
+- [ ] Send §1–2 (Cliquefarma, Consulta Remédios) first: one aggregator feed covers many pharmacies.
 - [ ] Keep every answer: they are the written permission `COBERTURA_E_CONFORMIDADE.md` §6 asks for.
 
 ---
@@ -60,70 +60,54 @@ Common rules for every template:
 
 ---
 
-## 1. Consulta Remédios (marketplace and comparator)
+## 1 and 2. Cliquefarma and Consulta Remédios (same e-mail; advisor's text, final)
 
-**Where to send:** the "Fale conosco" / contact channels at consultaremedios.com.br (the company is Drogarias On Line
-Agência de Farmácias Ltda., Curitiba-PR), and the company's LinkedIn page asking for the partnerships or business
-development contact.
+**Where to send:**
 
-> **Assunto:** Proposta de parceria — DoseCerta (gestão de medicamentos de uso contínuo)
+- **Cliquefarma:** https://www.cliquefarma.com.br/contato (subject: partnership). Its public partner list includes
+  Drogasil, Droga Raia, Pague Menos, Farmácia Indiana and Promofarma.
+- **Consulta Remédios:** "Canais de Contato" at consultaremedios.com.br, plus a message to the company page on
+  LinkedIn asking for business development or partnerships. The company is Drogarias On Line Agência de Farmácias
+  Ltda., Curitiba-PR.
+- Present DoseCerta as a **distribution partner** that brings recurring refill demand, not as a competitor.
+
+> **Assunto:** Parceria de integração de preços — DoseCerta Brasil
 >
-> Olá, equipe Consulta Remédios,
+> Olá, tudo bem?
 >
-> Sou Valentina Simão, criadora da DoseCerta Brasil, um aplicativo gratuito que ajuda famílias a organizar
-> tratamentos de uso contínuo: registra a prescrição como foi feita, controla o estoque em casa e avisa quando um
-> remédio está acabando. Identificamos cada apresentação pelo catálogo oficial da ANVISA/CMED e pelo código de barras.
+> Sou Valentina Simão, fundadora da DoseCerta Brasil, uma plataforma digital em desenvolvimento voltada à gestão de
+> medicamentos, acompanhamento de tratamentos, controle de estoque doméstico e economia nas compras em farmácias.
 >
-> Quando o estoque de um usuário está acabando, gostaríamos de mostrar onde comprar **exatamente a mesma
-> apresentação**, sem sugerir troca de marca ou de medicamento, e encaminhá-lo ao canal oficial de compra.
+> Já desenvolvemos uma base integrada aos dados oficiais da ANVISA e da CMED, com mais de 26 mil apresentações de
+> medicamentos, identificação por código de barras, lembretes e previsão de reposição.
 >
-> Vocês teriam interesse em uma parceria em que a DoseCerta direcione esses usuários ao Consulta Remédios? Para isso,
-> gostaríamos de entender:
-> 1. se existe API ou feed de ofertas (EAN, preço, farmácia, disponibilidade, data de atualização e link);
-> 2. as condições comerciais (programa de afiliados ou acordo de indicação);
-> 3. as regras para medicamentos sob prescrição, biológicos e controlados.
+> Estamos buscando um parceiro tecnológico para integrar informações atualizadas de preços e disponibilidade de
+> medicamentos.
 >
-> Nossos compromissos: só exibimos preços de fontes autorizadas, com a data da consulta; seguimos a RDC 96/2008;
-> não compartilhamos dados de saúde dos usuários (LGPD, art. 11) e não vendemos dados.
+> Gostaríamos de conversar sobre a possibilidade de:
 >
-> Site: https://valentinasimao.github.io/dosecerta/
+> - Integração por API ou feed de produtos;
+> - Exibição autorizada de preços e ofertas;
+> - Redirecionamento de consumidores para os canais parceiros;
+> - Parceria comercial ou modelo de remuneração por conversão.
 >
-> Atenciosamente,
-> Valentina Simão — DoseCerta Brasil
+> Nosso diferencial é conectar a necessidade de reposição de medicamentos à intenção de compra, gerando oportunidades
+> recorrentes de conversão.
+>
+> Mostramos apenas a mesma apresentação (mesmo código de barras), sem sugerir troca de medicamento, seguimos a RDC
+> 96/2008 e não compartilhamos dados de saúde dos usuários (LGPD).
+>
+> A versão atual da plataforma está disponível em: https://valentinasimao.github.io/dosecerta/
+>
+> Gostaria de saber se existe a possibilidade de uma parceria e com quem poderíamos conversar sobre essa integração.
+>
+> Obrigada!
+>
+> Valentina Simão
+> Fundadora — DoseCerta Brasil
 > [e-mail de suporte]
 
----
-
-## 2. Cliquefarma (comparator)
-
-**Where to send:** https://www.cliquefarma.com.br/contato (choose the business or partnership subject).
-**Why first:** its public partner list includes Drogasil, Droga Raia, Pague Menos, Farmácia Indiana and Promofarma.
-One agreement could cover chains that no affiliate network gives us.
-
-> **Assunto:** Integração de preços — DoseCerta Brasil
->
-> Olá, equipe Cliquefarma,
->
-> Sou Valentina Simão, criadora da DoseCerta Brasil, aplicativo gratuito de gestão de medicamentos de uso contínuo
-> (estoque doméstico, lembretes e previsão de reposição), baseado no catálogo oficial ANVISA/CMED.
->
-> Hoje nossos usuários sabem *quando* precisam comprar, mas não *onde* o mesmo produto está mais barato. Como o
-> Cliquefarma já reúne preços de várias farmácias (entre elas Drogasil, Droga Raia e Pague Menos), uma parceria com
-> vocês levaria ao usuário uma comparação ampla, sempre encaminhando a compra para as lojas parceiras do Cliquefarma.
-> Gostaríamos de saber se é possível:
-> 1. acessar os preços por API ou feed, com EAN, farmácia, data de atualização e link do produto;
-> 2. exibir esses preços no app (web, Android e iOS), com o crédito "Fonte: Cliquefarma";
-> 3. guardar histórico de preços e enviar alertas de redução ao próprio usuário;
-> 4. formalizar um acordo de indicação ou de afiliados.
->
-> Mostramos somente a apresentação exata (mesmo código de barras), sem recomendação de substituição e sem linguagem
-> promocional (RDC 96/2008).
->
-> Site: https://valentinasimao.github.io/dosecerta/
->
-> Obrigada,
-> Valentina Simão — DoseCerta Brasil
-> [e-mail de suporte]
+(The earlier, longer versions of these two e-mails were replaced by this one, the advisor's text.)
 
 ---
 
@@ -143,7 +127,9 @@ One agreement could cover chains that no affiliate network gives us.
 > 1. se a Panvel tem programa de afiliados, e em qual rede (Awin, Lomadee, Rakuten ou próprio);
 > 2. se oferecem feed ou API de produtos com EAN, preço, disponibilidade e data de atualização;
 > 3. se é permitido exibir os preços em aplicativo de comparação e guardar histórico de preços;
-> 4. se existem condições específicas para medicamentos sob prescrição.
+> 4. se existem condições específicas para medicamentos sob prescrição;
+> 5. caso não haja feed ou API, se a Panvel autoriza a leitura automatizada dos preços públicos do site, com
+>    frequência limitada e identificação clara, e em quais condições.
 >
 > Site: https://valentinasimao.github.io/dosecerta/
 >
@@ -168,7 +154,9 @@ One agreement could cover chains that no affiliate network gives us.
 > produto entre farmácias. Gostaríamos de incluir a Ultrafarma, com autorização, e por isso perguntamos:
 > 1. se existe programa de afiliados ou de parceiros;
 > 2. se há feed ou API de produtos (EAN, preço, disponibilidade, data e link do produto);
-> 3. quais são as regras para exibir os preços em aplicativo e para medicamentos sob prescrição.
+> 3. quais são as regras para exibir os preços em aplicativo e para medicamentos sob prescrição;
+> 4. caso não haja feed ou API, se a Ultrafarma autoriza a leitura automatizada dos preços públicos do site, com
+>    frequência limitada e identificação clara, e em quais condições.
 >
 > Seguimos a RDC 96/2008, não sugerimos troca de medicamento e não compartilhamos dados de saúde dos usuários.
 >
@@ -222,3 +210,43 @@ Send one message per state, naming its service:
 **Note for the founder:** an LAI request must be filed as a natural person or a company and may ask for an
 identifier. Check what the state's e-SIC asks for before filing. Don't send CPF or other personal data by plain
 e-mail.
+
+---
+
+## 6. Permission to read public prices from a pharmacy's website (RD Saúde, DPSP, Pague Menos, others)
+
+Use this only for a pharmacy with no usable feed or affiliate data. Their terms (e.g. DPSP) forbid reproducing
+content without prior, express authorisation, so we **ask first** and do nothing without a written yes.
+
+**Where to send:**
+
+- **RD Saúde:** atendimento@drogasil.com.br, asking them to forward to e-commerce or partnerships.
+- **DPSP:** ask the Lomadee account manager first, or Grupo DPSP on LinkedIn.
+- **Pague Menos:** the Awin programme contact first.
+
+> **Assunto:** Autorização para exibir preços públicos do site — DoseCerta Brasil
+>
+> Olá, equipe [empresa],
+>
+> Sou Valentina Simão, fundadora da DoseCerta Brasil, aplicativo gratuito que ajuda famílias a organizar
+> medicamentos de uso contínuo e a saber quando precisam comprar de novo.
+>
+> Gostaríamos de mostrar aos nossos usuários o preço da **mesma apresentação** (mesmo código de barras) no site da
+> [empresa], com link direto para a página do produto no seu site, sem sugerir troca de medicamento e sem
+> linguagem promocional (RDC 96/2008).
+>
+> Os termos de uso do site pedem autorização prévia para reproduzir conteúdo, por isso pedimos antes de qualquer
+> coisa:
+> 1. Vocês oferecem feed ou API de produtos (EAN, preço, disponibilidade, data, link)? É a nossa opção preferida.
+> 2. Se não, vocês autorizam a leitura automatizada dos preços públicos das páginas de produto, uma vez por dia, com
+>    identificação clara do nosso sistema, respeitando o robots.txt, e citando a [empresa] como fonte?
+> 3. Há condições específicas (frequência, páginas, medicamentos sob prescrição, forma de exibição)?
+>
+> Sem uma autorização por escrito, não coletamos nem exibimos preços do site.
+>
+> Site: https://valentinasimao.github.io/dosecerta/
+>
+> Atenciosamente,
+> Valentina Simão — DoseCerta Brasil
+> [e-mail de suporte]
+
