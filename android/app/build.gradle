@@ -16,7 +16,28 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // TEST signing key for debug builds shared with testers (docs/BUILDS_DE_TESTE.md).
+    // Used only when the CI provides it from GitHub Secrets; otherwise Gradle's throwaway debug key
+    // is used as before. Never used for release builds: the future Google Play upload key is a
+    // separate key that must never be mixed with this one.
+    def testKeystore = System.getenv("DOSECERTA_TEST_KEYSTORE")
+    signingConfigs {
+        if (testKeystore) {
+            teste {
+                storeFile file(testKeystore)
+                storeType "pkcs12"
+                storePassword System.getenv("DOSECERTA_TEST_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("DOSECERTA_TEST_KEY_ALIAS")
+                keyPassword System.getenv("DOSECERTA_TEST_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (testKeystore) {
+                signingConfig signingConfigs.teste
+            }
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

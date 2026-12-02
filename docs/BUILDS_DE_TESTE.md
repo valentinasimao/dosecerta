@@ -43,28 +43,16 @@ older one signed with a different key ("App não instalado"). So to update, the 
 3. Install the new APK.
 4. **Seus dados → Restaurar** the backup.
 
-**Fix, ready in the workflow (free, inactive until you add a secret):**
+**Fix, ready in the workflow (free, inactive until you add the secrets):**
 
-- If the repository has a secret named `ANDROID_DEBUG_KEYSTORE_B64`, the build uses that single **test** key. New
-  test builds then install over old ones and keep the data.
-- It is a standard Android debug keystore: password `android`, alias `androiddebugkey`, base64-encoded.
-- Tested here with a throwaway key: decoding and validation work.
-
-**How to create it.** Choose one way:
-
-- **(a) I generate it and send you a file containing the base64 text.** You paste it into GitHub → Settings → Secrets
-  and variables → Actions → New repository secret → `ANDROID_DEBUG_KEYSTORE_B64`, then delete the file. Simple, but
-  the key passes through this conversation.
-- **(b) You generate it yourself** once Android Studio is installed on your Windows computer (it includes `keytool`).
-  It's one command, which I'll give you, and the key never leaves your computer and GitHub.
-
-**Rules for this key:**
-
-- It is **only for test builds** shared with José and testers. Google Play will need a separate, properly protected
-  upload key later. Never reuse this one.
-- Anyone holding it could sign an APK that installs over a test build, so keep it only in GitHub Secrets.
-- The first build with the fixed key still needs one last uninstall, because build 1 used a throwaway key. After
-  that, updates keep the data.
+- Follow **`CHAVE_TESTE_WINDOWS.md`**. You generate a **test** key on your own Windows computer with Java's
+  `keytool`; no Android Studio needed.
+- You add it to GitHub Secrets as `ANDROID_TEST_KEYSTORE_B64`, `ANDROID_TEST_KEYSTORE_PASSWORD` and
+  `ANDROID_TEST_KEY_ALIAS`, then trigger a build.
+- The key and its password never pass through the chat or the repository.
+- It is only for test builds. The future Google Play upload key is separate.
+- The first build with the fixed key needs one last uninstall, because build 1 used a throwaway key. After that,
+  updates keep the data.
 
 ---
 
