@@ -21,3 +21,6 @@ capturas/
 *.cer
 android/key.properties
 coverage/
+
+# Cached API responses (Lomadee): kept by actions/cache in CI, never committed
+.cache/

@@ -22,7 +22,7 @@ ITEMS = {
     "P-RX": {"tarja": "Tarja Vermelha", "tipo": "Genérico", "anvisa": ACTIVE},
     "P-BIO": {"tarja": "Tarja Vermelha", "tipo": "Biológico", "anvisa": ACTIVE},
 }
-STORES = {"901": {"nome": "Farmácia Teste A", "dominios": ["example.com"]}}
+STORES = {"901": {"nome": "Farmácia Teste A", "dominios": ["example.com"], "aprovado": True}}
 
 
 class FakeClock:
@@ -196,6 +196,18 @@ class TestLomadeeAdapter(unittest.TestCase):
 
 
 class TestHistory(unittest.TestCase):
+    def test_store_no_longer_approved_has_its_history_deleted(self):
+        prev = {"P1": {"awin:1": {"nome": "A", "p": [["2026-11-01", 1000]], "visto": "2026-11-30"},
+                       "awin:2": {"nome": "B", "p": [["2026-11-01", 900]], "visto": "2026-11-30"}}}
+        h = historico.merge(prev, {"P1": {"awin:2": {"nome": "B", "cents": 800}}}, "2026-12-01", allowed={"awin:1"})
+        self.assertEqual(list(h["P1"]), ["awin:1"])
+        self.assertEqual(historico.merge(prev, {}, "2026-12-01", allowed=set()), {})
+
+    def test_allowed_set_follows_switch_and_approval(self):
+        cfg = {"publicacao_habilitada": True, "awin": {"1": {"aprovado": True}, "2": {"aprovado": False}, "comentario": "x"}, "lomadee": {"9": {"aprovado": True}}}
+        self.assertEqual(historico.allowed_pharmacies(cfg), {"awin:1", "lomadee:9"})
+        self.assertEqual(historico.allowed_pharmacies({**cfg, "publicacao_habilitada": False}), set())
+
     def test_points_only_when_price_changes_and_keeps_last_seen(self):
         h = historico.merge({}, {"P1": {"awin:1": {"nome": "A", "cents": 1000}}}, "2026-11-01")
         h = historico.merge(h, {"P1": {"awin:1": {"nome": "A", "cents": 1000}}}, "2026-11-02")

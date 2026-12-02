@@ -157,7 +157,7 @@ def build_offers(provider: str, source: str, records: list[dict], eans: dict[str
     by_id: dict[str, list[dict]] = {}
     rep = {
         "linhas": len(records), "sem_ean": 0, "gtin_invalido": 0, "ean_fora_do_catalogo": 0, "ean_ambiguo": 0,
-        "comerciante_nao_autorizado": 0, "sem_preco": 0, "bloqueado_categoria": {}, "promocao_sem_preco_cheio": 0,
+        "comerciante_nao_autorizado": 0, "comerciante_nao_aprovado": 0, "sem_preco": 0, "bloqueado_categoria": {}, "promocao_sem_preco_cheio": 0,
         "promocao_ou_condicao_nao_permitida": 0, "link_removido": 0, "sem_data_da_fonte": 0, "duplicada": 0, "ofertas": 0,
     }
     seen: set[str] = set()
@@ -181,6 +181,9 @@ def build_offers(provider: str, source: str, records: list[dict], eans: dict[str
         merchant = merchants.get(merchant_id)
         if not merchant:
             rep["comerciante_nao_autorizado"] += 1
+            continue
+        if merchant.get("aprovado") is not True:  # listed, but its programme/permission isn't confirmed yet
+            rep["comerciante_nao_aprovado"] += 1
             continue
         price = r.get("price")
         if not price:
@@ -270,6 +273,21 @@ def write_offers(provider: str, by_id: dict[str, list[dict]], report: dict, out:
     return pdir
 
 
+def load_merchants(network: str) -> tuple[dict[str, dict], bool]:
+    """(stores for this network, global publication switch). Both must allow a store before it is published."""
+    d = json.loads((Path(__file__).parent / "comerciantes.json").read_text(encoding="utf-8"))
+    return {k: v for k, v in d.get(network, {}).items() if isinstance(v, dict)}, d.get("publicacao_habilitada") is True
+
+
+def publish_or_dry_run(provider: str, by_id: dict, rep: dict, out: Path, now: str, enabled: bool) -> None:
+    """Writes the offer files only when publication is switched on; otherwise reports what WOULD be published."""
+    rep["publicado"] = enabled
+    if enabled:
+        write_offers(provider, by_id, rep, out, now)
+    else:
+        print(f"::notice::{provider}: publicação desligada (comerciantes.json → publicacao_habilitada=false). Ensaio: {rep['ofertas']} oferta(s) seriam publicadas; nada foi escrito.")
+
+
 def read_feed_bytes(args) -> bytes:
     if args.file:
         return Path(args.file).read_bytes()
@@ -294,9 +312,9 @@ def main(argv=None) -> int:
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     eans = load_catalog_eans(a.catalogo)
     wanted = {i for r in rows for i in lookup(digits(pick(r, AWIN_COLUMNS["ean"])), eans)}
-    merchants = json.loads((Path(__file__).parent / "comerciantes.json").read_text(encoding="utf-8"))["awin"]
+    merchants, enabled = load_merchants("awin")
     by_id, rep = awin_offers(rows, eans, now, items=load_catalog_items(a.catalogo, wanted), merchants=merchants)
-    write_offers(a.provider, by_id, rep, a.out, now)
+    publish_or_dry_run(a.provider, by_id, rep, a.out, now, enabled)
     print(json.dumps(rep, ensure_ascii=False))
     return 0
 

@@ -35,7 +35,9 @@ ITEMS = {
     "P-UNK": {"tarja": None, "tipo": "Novo", "anvisa": ACTIVE},
     "P-HOSP": {"tarja": "Tarja Vermelha", "tipo": "Genérico", "restricao_hospitalar": True, "anvisa": ACTIVE},
 }
-MERCHANTS = json.loads((Path(__file__).parents[1] / "comerciantes.json").read_text(encoding="utf-8"))["awin"]
+REAL_FILE = json.loads((Path(__file__).parents[1] / "comerciantes.json").read_text(encoding="utf-8"))
+# Conversion tests use the real store list marked as approved (the real file keeps them unapproved).
+MERCHANTS = {k: {**v, "aprovado": True} for k, v in REAL_FILE["awin"].items() if isinstance(v, dict)}
 
 
 class TestAwin(unittest.TestCase):
@@ -49,7 +51,7 @@ class TestAwin(unittest.TestCase):
             self.rep,
             {
                 "linhas": 14, "sem_ean": 1, "gtin_invalido": 1, "ean_fora_do_catalogo": 1, "ean_ambiguo": 1,
-                "comerciante_nao_autorizado": 1, "sem_preco": 1,
+                "comerciante_nao_autorizado": 1, "comerciante_nao_aprovado": 0, "sem_preco": 1,
                 "bloqueado_categoria": {"biologico": 1, "desconhecido": 1, "hospitalar": 1},
                 "promocao_sem_preco_cheio": 1, "promocao_ou_condicao_nao_permitida": 1, "link_removido": 1,
                 "sem_data_da_fonte": 1, "duplicada": 0, "ofertas": 3,
@@ -130,3 +132,32 @@ class TestParityWithApp(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPublicationSwitch(unittest.TestCase):
+    """Integrations stay off until the founder approves: the REAL configuration publishes nothing."""
+
+    def test_real_configuration_has_publication_off_and_no_store_approved(self):
+        self.assertIs(REAL_FILE["publicacao_habilitada"], False)
+        for net in ("awin", "lomadee"):
+            for k, v in REAL_FILE.get(net, {}).items():
+                if isinstance(v, dict):
+                    self.assertIs(v.get("aprovado"), False, f"{net}:{k}")
+
+    def test_listed_but_unapproved_store_is_refused(self):
+        rows = list(csv.DictReader(FIX.open(encoding="utf-8")))
+        unapproved = {k: {**v, "aprovado": False} for k, v in MERCHANTS.items()}
+        by_id, rep = awin_offers(rows, EANS, NOW, items=ITEMS, merchants=unapproved, today=TODAY)
+        self.assertEqual(rep["ofertas"], 0)
+        self.assertGreater(rep["comerciante_nao_aprovado"], 0)
+
+    def test_switch_off_writes_nothing_even_with_offers(self):
+        from pipeline.ofertas.feeds import publish_or_dry_run
+        with tempfile.TemporaryDirectory() as d:
+            rep = {"ofertas": 3}
+            publish_or_dry_run("awin", {"P": [{"x": 1}]}, rep, Path(d), NOW, enabled=False)
+            self.assertEqual(list(Path(d).iterdir()), [])
+            self.assertIs(rep["publicado"], False)
+            publish_or_dry_run("awin", {"P": [{"x": 1}]}, rep, Path(d), NOW, enabled=True)
+            self.assertTrue((Path(d) / "awin" / "meta.json").exists())
+

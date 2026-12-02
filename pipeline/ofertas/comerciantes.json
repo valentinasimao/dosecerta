@@ -1,40 +1,47 @@
 {
   "comentario": "Lojas autorizadas por fonte. Só ofertas destas lojas são publicadas, e só links para os domínios listados. Inclua uma loja depois que o programa de afiliados dela aprovar a DoseCerta e confirme o domínio no painel da rede. IDs da Awin conferidos em docs/PESQUISA_FARMACIAS.md; domínios marcados 'confirmar' ainda não foram verificados no painel.",
+  "publicacao_habilitada": false,
+  "comentario_publicacao": "Interruptor geral. false = o pipeline consulta as fontes e imprime o relatório, mas NÃO publica nenhuma oferta (ensaio). Só mude para true quando a fundadora aprovar, depois de: (1) programa da farmácia aprovado na rede, (2) permissão confirmada para comparar/exibir/guardar histórico, (3) revisão jurídica (REGULACAO.md). Cada loja também precisa de \"aprovado\": true.",
   "awin": {
     "64086": {
       "nome": "Pague Menos",
       "dominios": [
         "paguemenos.com.br"
       ],
-      "status": "confirmar domínio no painel"
+      "status": "confirmar domínio no painel",
+      "aprovado": false
     },
     "47165": {
       "nome": "Drogaria Venancio",
       "dominios": [
         "drogariavenancio.com.br"
       ],
-      "status": "confirmar domínio no painel"
+      "status": "confirmar domínio no painel",
+      "aprovado": false
     },
     "123268": {
       "nome": "Preço Popular",
       "dominios": [
         "precopopular.com.br"
       ],
-      "status": "confirmar domínio no painel"
+      "status": "confirmar domínio no painel",
+      "aprovado": false
     },
     "122836": {
       "nome": "Drogaria Indiana",
       "dominios": [
         "drogariaindiana.com.br"
       ],
-      "status": "confirmar domínio no painel"
+      "status": "confirmar domínio no painel",
+      "aprovado": false
     },
     "68224": {
       "nome": "Drogal",
       "dominios": [
         "drogal.com.br"
       ],
-      "status": "confirmar domínio no painel"
+      "status": "confirmar domínio no painel",
+      "aprovado": false
     }
   },
   "lomadee": {

@@ -13,9 +13,58 @@ Common rules for every template:
 
 ---
 
+## Before sending
+
+- [ ] Replace `[e-mail de suporte]` with DoseCerta's dedicated support address. Send everything **from** that
+      address.
+- [ ] Send §0 to Lomadee and Awin through each platform's support chat or ticket, after creating the accounts.
+- [ ] Send §2 (Cliquefarma) and §1 (Consulta Remédios) first. One aggregator feed covers many pharmacies.
+- [ ] Keep every answer: they are the written permission `COBERTURA_E_CONFORMIDADE.md` §6 asks for.
+
+---
+
+## 0. Lomadee and Awin: permission questions (send after registering)
+
+**Where to send:** the support chat or ticket inside each platform (Lomadee: help in the dashboard; Awin: "Suporte"
+→ "Abrir um chamado").
+
+> **Assunto:** Permissões de uso de dados de produtos — DoseCerta Brasil (comparação de preços)
+>
+> Olá!
+>
+> Acabei de me cadastrar como afiliada com a DoseCerta Brasil, uma plataforma de gestão de medicamentos e comparação
+> de preços entre farmácias. Antes de integrar qualquer oferta, gostaria de confirmar por escrito o que o programa
+> permite:
+>
+> 1. Acesso a APIs ou feeds de produtos com preços atualizados, e a frequência recomendada de atualização.
+> 2. Identificação de produtos por EAN/GTIN.
+> 3. Comparação de preços de produtos idênticos entre diferentes farmácias.
+> 4. Exibição das ofertas em aplicativos Android, iOS e na web.
+> 5. **Publicação diária dos preços em arquivos estáticos públicos** (sem servidor), que o aplicativo baixa para
+>    mostrar a comparação. Esses arquivos ficam acessíveis na internet.
+> 6. **Armazenamento de histórico de preços** (somente mudanças de preço, por até 400 dias) e exibição desse
+>    histórico ao usuário.
+> 7. Envio de alertas de redução de preço ao próprio usuário.
+> 8. Prazo exigido para remover dados quando uma loja sai do programa ou solicita a remoção (hoje removemos em
+>    minutos).
+> 9. Uso de links de afiliados para monetização, e se há condições específicas para medicamentos sob prescrição.
+> 10. Se o cadastro pode ser feito como pessoa física (resido atualmente na Espanha e sou brasileira).
+> 11. (Somente Lomadee) Uso recomendado da API para consultas diárias em lote, dentro do limite de 10 requisições
+>     por minuto, e se a busca retorna todas as apresentações de um princípio ativo, com paginação.
+>
+> Site: https://valentinasimao.github.io/dosecerta/
+>
+> Obrigada!
+> Valentina Simão — DoseCerta Brasil
+> [e-mail de suporte]
+
+---
+
 ## 1. Consulta Remédios (marketplace and comparator)
 
-**Where to send:** the "Parcerias" or "Seja parceiro" channel on their website, or their company page on LinkedIn.
+**Where to send:** the "Fale conosco" / contact channels at consultaremedios.com.br (the company is Drogarias On Line
+Agência de Farmácias Ltda., Curitiba-PR), and the company's LinkedIn page asking for the partnerships or business
+development contact.
 
 > **Assunto:** Proposta de parceria — DoseCerta (gestão de medicamentos de uso contínuo)
 >
@@ -45,9 +94,11 @@ Common rules for every template:
 
 ---
 
-## 2. Cliquefarma (comparator, Afya group)
+## 2. Cliquefarma (comparator)
 
-**Where to send:** the contact or "Anuncie" form on cliquefarma.com.br, or Afya's partnerships channel.
+**Where to send:** https://www.cliquefarma.com.br/contato (choose the business or partnership subject).
+**Why first:** its public partner list includes Drogasil, Droga Raia, Pague Menos, Farmácia Indiana and Promofarma.
+One agreement could cover chains that no affiliate network gives us.
 
 > **Assunto:** Integração de preços — DoseCerta Brasil
 >
@@ -57,7 +108,9 @@ Common rules for every template:
 > (estoque doméstico, lembretes e previsão de reposição), baseado no catálogo oficial ANVISA/CMED.
 >
 > Hoje nossos usuários sabem *quando* precisam comprar, mas não *onde* o mesmo produto está mais barato. Como o
-> Cliquefarma já reúne preços de várias farmácias, gostaríamos de saber se é possível:
+> Cliquefarma já reúne preços de várias farmácias (entre elas Drogasil, Droga Raia e Pague Menos), uma parceria com
+> vocês levaria ao usuário uma comparação ampla, sempre encaminhando a compra para as lojas parceiras do Cliquefarma.
+> Gostaríamos de saber se é possível:
 > 1. acessar os preços por API ou feed, com EAN, farmácia, data de atualização e link do produto;
 > 2. exibir esses preços no app (web, Android e iOS), com o crédito "Fonte: Cliquefarma";
 > 3. guardar histórico de preços e enviar alertas de redução ao próprio usuário;

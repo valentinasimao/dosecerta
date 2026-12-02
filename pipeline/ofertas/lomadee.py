@@ -7,8 +7,8 @@ response format inside an approved account. Until then:
   - the response fields are read through candidate names (LOMADEE_FIELDS), like the Awin columns;
   - `--descrever` prints only the FIELD NAMES and types of one response (no values, no token), so
     the mapping can be checked and corrected after the first real call;
-  - nothing is published unless the store is listed under "lomadee" in comerciantes.json, which is
-    empty until each pharmacy's programme approves DoseCerta.
+  - nothing is published unless publicacao_habilitada is true AND the store is listed under
+    "lomadee" in comerciantes.json with "aprovado": true (both off today).
 
 Why a batch job and not one request per user search: the API allows 10 requests/minute for the
 whole account. A daily job queries a fixed list of common continuous-use medicines (consultas.txt)
@@ -36,7 +36,7 @@ import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
-from pipeline.ofertas.feeds import _iso, build_offers, cents, digits, load_catalog_eans, load_catalog_items, lookup, write_offers
+from pipeline.ofertas.feeds import _iso, build_offers, cents, digits, load_catalog_eans, load_catalog_items, load_merchants, lookup, publish_or_dry_run
 from pipeline.ofertas.rede import AuthError, Budget, BudgetExceeded, DiskCache, RateLimiter, SourceError, get_json
 
 HERE = Path(__file__).parent
@@ -214,15 +214,14 @@ def main(argv=None) -> int:
         print(f"::error::{e}")
         return 1
 
-    merchants = json.loads((HERE / "comerciantes.json").read_text(encoding="utf-8")).get("lomadee", {})
-    merchants = {k: v for k, v in merchants.items() if isinstance(v, dict)}
+    merchants, enabled = load_merchants("lomadee")
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     eans = load_catalog_eans(a.catalogo)
     wanted = {i for r in records for i in lookup(r["ean"], eans)}
     by_id, rep = build_offers("lomadee", "API de produtos Lomadee", records, eans, now, items=load_catalog_items(a.catalogo, wanted),
                               merchants=merchants, affiliate_domains=["lomadee.com", "lomadee.com.br", "redir.lomadee.com"])
     rep["requisicoes"] = stats
-    write_offers("lomadee", by_id, rep, a.out, now)
+    publish_or_dry_run("lomadee", by_id, rep, a.out, now, enabled)
     print(json.dumps(rep, ensure_ascii=False))
     return 0
 

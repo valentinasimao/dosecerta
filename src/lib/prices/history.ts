@@ -1,4 +1,5 @@
 import { shard } from '@/lib/catalog/shard'
+import { priceDataBase } from '@/config/dados'
 import type { Cents } from './money'
 import type { Offer } from './types'
 
@@ -26,10 +27,10 @@ interface HistoryMeta {
   fragmentos?: string[]
 }
 
-const BASE = 'ofertas/historico/'
 let meta: Promise<HistoryMeta | null> | null = null
 
 export async function loadHistory(catalogId: string, fetcher: typeof fetch = fetch): Promise<Record<string, PriceSeries> | null> {
+  const BASE = `${priceDataBase()}ofertas/historico/`
   meta ??= fetcher(BASE + 'meta.json', { cache: 'no-cache' })
     .then((r) => (r.ok ? (r.json() as Promise<HistoryMeta>) : null))
     .catch(() => null)

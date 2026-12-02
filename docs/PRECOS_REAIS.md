@@ -166,6 +166,9 @@ If you ever think a token leaked: generate a new one in the network's dashboard,
 
 ## 8. Real-price launch checklist
 
+Coverage, API time, costs, freshness and the network-terms questions are in `COBERTURA_E_CONFORMIDADE.md`.
+
+
 | # | Step | Who | Status |
 |---|---|---|---|
 | 1 | Register with Lomadee | You | To do |

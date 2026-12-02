@@ -1,9 +1,10 @@
 /* DoseCerta service worker — offline app + offline catalogue.
  * - Pages and catalogo/meta.json: network first, cached copy when offline.
+ * - ofertas/ (pharmacy prices, price history): never cached — always the current publication.
  * - Built assets and catalogue shards (catalogo/<versao>/…): cache first — their paths change with every version.
  * - The big search index (busca.json) is not cached here: the app keeps it in IndexedDB.
  * Bump VERSION to drop old caches. */
-const VERSION = 'dosecerta-v2'
+const VERSION = 'dosecerta-v3' // v3: drops any cached price files from v2
 
 // Cache the app shell and every screen's code up front, so any screen opens offline after the first visit.
 self.addEventListener('install', (event) => {
@@ -61,6 +62,10 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode === 'navigate') return event.respondWith(networkFirst(req, './index.html'))
   if (url.pathname.endsWith('/busca.json')) return // IndexedDB holds it
+  // Pharmacy offers and price history are never kept for offline use: a price must come from the
+  // current publication (and disappear at once if a source asks for removal). Buying needs a
+  // connection anyway.
+  if (url.pathname.includes('/ofertas/')) return
   if (url.pathname.endsWith('/catalogo/meta.json')) return event.respondWith(networkFirst(req))
   if (url.pathname.includes('/assets/') || /\/catalogo\/[^/]+\/(p|ean)\//.test(url.pathname)) return event.respondWith(cacheFirst(req))
   event.respondWith(networkFirst(req))

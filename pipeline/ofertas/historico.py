@@ -7,6 +7,9 @@ Format (sharded by presentation like the catalogue):
   ofertas/historico/meta.json         {"atualizado_em", "arquivos": "{shard}.json", "dias_mantidos"}
   ofertas/historico/NN.json           {"<GGREM>": {"<pharmacyId>": {"nome", "p": [["YYYY-MM-DD", cents], …], "visto": "YYYY-MM-DD"}}}
 
+Only stores currently approved (comerciantes.json, with publication on) are kept: a store that
+leaves the programme or is un-approved has its whole history deleted on the next run.
+
 A point is added only when the price CHANGES (plus the first observation); "visto" is the last day
 the source still listed the offer. Points older than `dias_mantidos` are pruned, but the most recent
 one is always kept so the current level is never lost.
@@ -57,8 +60,21 @@ def current_offers(ofertas_dir: Path) -> dict[str, dict[str, dict]]:
     return out
 
 
-def merge(prev: dict, current: dict[str, dict[str, dict]], today: str, keep_days: int = DIAS) -> dict:
-    hist = {pid: {ph: {"nome": v["nome"], "p": [list(x) for x in v["p"]], "visto": v["visto"]} for ph, v in by.items()} for pid, by in prev.items()}
+def allowed_pharmacies(config: dict) -> set[str]:
+    """pharmacyIds whose data may be kept: only approved stores, and only while publication is on."""
+    if config.get("publicacao_habilitada") is not True:
+        return set()
+    return {f"{net}:{k}" for net in ("awin", "lomadee") for k, v in config.get(net, {}).items() if isinstance(v, dict) and v.get("aprovado") is True}
+
+
+def merge(prev: dict, current: dict[str, dict[str, dict]], today: str, keep_days: int = DIAS, allowed: set[str] | None = None) -> dict:
+    """
+    `allowed`: when given, history of any pharmacy NOT in it is deleted now (store left the programme,
+    approval withdrawn, or the network asked for removal — Awin terms 4.6/15.2.1: remove immediately).
+    """
+    keep = (lambda ph: True) if allowed is None else (lambda ph: ph in allowed)
+    hist = {pid: {ph: {"nome": v["nome"], "p": [list(x) for x in v["p"]], "visto": v["visto"]} for ph, v in by.items() if keep(ph)} for pid, by in prev.items()}
+    current = {pid: {ph: o for ph, o in by.items() if keep(ph)} for pid, by in current.items()}
     for pid, by in current.items():
         for ph, o in by.items():
             h = hist.setdefault(pid, {}).setdefault(ph, {"nome": o["nome"], "p": [], "visto": today})
@@ -149,8 +165,11 @@ def main(argv=None) -> int:
     if not current and not prev:
         print("Sem ofertas reais nesta execução e sem histórico anterior — nada a publicar.")
         return 0
+    # NOTE: when every store is removed, an EMPTY history is written on purpose, so the published
+    # copy is replaced (deleted) instead of lingering on the site.
     now = datetime.now(timezone.utc)
-    hist = merge(prev, current, now.date().isoformat(), a.dias)
+    config = json.loads((Path(__file__).parent / "comerciantes.json").read_text(encoding="utf-8"))
+    hist = merge(prev, current, now.date().isoformat(), a.dias, allowed=allowed_pharmacies(config))
     write(hist, a.ofertas / "historico", now.isoformat(timespec="seconds"), a.dias)
     print(json.dumps({"apresentacoes": len(hist), "ofertas_hoje": sum(len(v) for v in current.values())}))
     return 0

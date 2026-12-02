@@ -1,4 +1,5 @@
 import { shard } from '@/lib/catalog/shard'
+import { priceDataBase } from '@/config/dados'
 import type { Offer, PriceProvider, PriceQuery } from '../types'
 
 /*
@@ -17,7 +18,7 @@ interface FeedMeta {
 }
 
 export function feedProvider(opts: { id: string; name: string; notConfigured: string; maxAgeMinutes?: number }): PriceProvider {
-  const base = `ofertas/${opts.id}/`
+  const base = `${priceDataBase()}ofertas/${opts.id}/`
   let meta: Promise<FeedMeta | null> | null = null
   const loadMeta = () =>
     (meta ??= fetch(base + 'meta.json', { cache: 'no-cache' })

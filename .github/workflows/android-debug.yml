@@ -34,4 +34,14 @@ jobs:
         with:
           name: DoseCerta-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 7
+          retention-days: 90 # maximum for public repositories; keep a permanent copy (docs/BUILDS_DE_TESTE.md)
+      - name: Build record (commit + SHA-256 of the APK)
+        run: |
+          f=android/app/build/outputs/apk/debug/app-debug.apk
+          {
+            echo "### DoseCerta Android debug build"
+            echo "- Commit: \`${GITHUB_SHA}\` (branch \`${GITHUB_REF_NAME}\`)"
+            echo "- APK SHA-256: \`$(sha256sum "$f" | cut -d' ' -f1)\`"
+            echo "- Size: $(du -h "$f" | cut -f1)"
+            echo "- Signed with a throwaway debug key made for this run: installing a NEWER build over this one requires uninstalling first (make a DoseCerta backup before)."
+          } >> "$GITHUB_STEP_SUMMARY"

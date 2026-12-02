@@ -2,6 +2,19 @@
 
 ## Unreleased: real prices first (reprioritisation of 02/12/2026)
 
+Second round (no new features: price-data safety and the Android build):
+
+- **Installed app reads current prices from the public site.** Before, it would only have seen prices frozen in the
+  package. The CSP allows that one origin.
+- **Three locks on publication:** credentials, the global `publicacao_habilitada` switch (dry run when off), and
+  per-store `aprovado`. All closed.
+- **A store that is no longer approved has its price history deleted** on the next run. Price files are never cached
+  offline (service worker v3 deletes old caches).
+- **Android build:** downloads kept 90 days; build summary with commit and SHA-256; `docs/BUILDS_DE_TESTE.md`
+  (build record, permanent private copy, José's instructions).
+- **Docs:** `COBERTURA_E_CONFORMIDADE.md` (coverage, API time, cost, freshness, network terms, repository check,
+  locks). `MODELOS_PARCERIA.md` now has §0 for Lomadee and Awin and a sending checklist.
+
 - **"Buscar ofertas"** on low-stock medicines on the home screen, in Alertas, on the medicine page and in Gastos. It
   opens the comparison for the exact presentation, or searches the catalogue by barcode or name.
 - **Monthly spend estimate (next 30 days)** in Gastos and on each medicine's page. It uses the prescribed schedule ×
